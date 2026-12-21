@@ -13,7 +13,7 @@
         extend: {
           colors: {
             brand: { 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
-          }e
+          }
         }
       }
     }
@@ -1270,20 +1270,38 @@
     }
 
     async function generateInvite() {
+      const btn = document.getElementById('genInviteBtn');
+      if (btn) btn.disabled = true;
       const { data: code, error } = await sb.rpc('create_invite_code');
-      if (error) return toast('Error: ' + error.message);
+      if (btn) btn.disabled = false;
+      if (error) return toast('Error al generar invitación: ' + error.message);
       await navigator.clipboard.writeText(code).catch(() => {});
       toast(`Código copiado: ${code}`);
-      loadInvites();
+      await loadInvites();
     }
     async function copyCode(code) { await navigator.clipboard.writeText(code).catch(() => {}); toast(`Copiado: ${code}`); }
     async function loadInvites() {
       const stats = document.getElementById('invitesStats');
       const body = document.getElementById('invitesBody');
+      const btn = document.getElementById('genInviteBtn');
       if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-400">Inicia sesión.</td></tr>'; }
-      const { data: prof } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
-      const { data: codes } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
-      stats.innerHTML = `<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Disponibles</p><p class="text-2xl font-bold text-brand-400">${prof?.invites_left ?? 0}</p></div>`;
+
+      const { data: prof, error: profErr } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
+      const { data: codes, error: codesErr } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
+
+      if (profErr || codesErr) {
+        const msg = (profErr || codesErr)?.message || 'Error cargando invitaciones';
+        stats.innerHTML = `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300 col-span-full">Error: ${msg}</div>`;
+      } else {
+        const left = prof?.invites_left ?? 0;
+        stats.innerHTML = `<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>`;
+        if (btn) {
+          btn.disabled = left <= 0;
+          btn.classList.toggle('opacity-50', left <= 0);
+          btn.classList.toggle('cursor-not-allowed', left <= 0);
+        }
+      }
+
       body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-zinc-400">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-zinc-800 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Sin códigos aún.</td></tr>';
     }
 
