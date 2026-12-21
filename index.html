@@ -739,15 +739,11 @@
       e.preventDefault();
       if (!currentUser) return;
       const cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '');
-      const nextRole = (currentProfile?.role === 'owner' || currentProfile?.role === 'seller' || currentProfile?.role === 'verified_seller')
-        ? currentProfile.role
-        : (cleanPhone ? 'phone_verified' : 'new_user');
       const { error } = await sb.from('profiles').update({
-        whatsapp_phone: cleanPhone || null,
-        role: nextRole
+        whatsapp_phone: cleanPhone || null
       }).eq('id', currentUser.id);
       if (error) return toast('Error al guardar: ' + error.message);
-      currentProfile = { ...currentProfile, whatsapp_phone: cleanPhone || null, role: nextRole };
+      currentProfile = { ...currentProfile, whatsapp_phone: cleanPhone || null };
       renderAuthArea();
       toast(cleanPhone ? 'WhatsApp guardado · Rol: Teléfono verificado' : 'WhatsApp eliminado');
     });
