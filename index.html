@@ -13,7 +13,7 @@
         extend: {
           colors: {
             brand: { 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
-          }
+          }e
         }
       }
     }
@@ -177,7 +177,7 @@
             <label class="block text-xs text-zinc-400 mb-1">Número de WhatsApp (con prefijo, ej. 34600111222)</label>
             <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
           </div>
-          <div id="profWhatsappVerifiedBadge" class="hidden flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-2">
+          <div id="profWhatsappVerifiedBadge" style="display:none" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs items-center justify-between gap-2">
             <span>Teléfono verificado: <strong id="profWhatsappDisplay" class="font-mono text-emerald-200"></strong></span>
           </div>
           <div id="profProvinceWrap" class="flex-1 min-w-[180px]">
@@ -186,7 +186,7 @@
               <option value="">Selecciona provincia...</option>
             </select>
           </div>
-          <div id="profProvinceLockedBadge" class="hidden flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-zinc-800/80 border border-zinc-700 text-zinc-300 text-xs flex items-center justify-between gap-2">
+          <div id="profProvinceLockedBadge" style="display:none" class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-zinc-800/80 border border-zinc-700 text-zinc-300 text-xs items-center justify-between gap-2">
             <span>Provincia: <strong id="profProvinceDisplay" class="text-zinc-100"></strong></span>
           </div>
           <button id="profSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
@@ -563,6 +563,13 @@
       if (currentUser) {
         const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
         currentProfile = data;
+        if (currentProfile) {
+          const waEl = document.getElementById('profWhatsapp');
+          const provEl = document.getElementById('profProvince');
+          if (waEl) waEl.value = currentProfile.whatsapp_phone || '';
+          if (provEl) provEl.value = currentProfile.province || '';
+          syncWhatsappSettingsUI();
+        }
       }
       renderAuthArea();
       loadMarket();
@@ -887,22 +894,41 @@
 
       const btn = document.getElementById('profSaveBtn');
 
-      if (wrap) wrap.classList.toggle('hidden', verified);
-      if (badge) badge.classList.toggle('hidden', !verified);
+      if (wrap) {
+        wrap.classList.toggle('hidden', verified);
+        wrap.style.display = verified ? 'none' : '';
+      }
+      if (badge) {
+        badge.classList.toggle('hidden', !verified);
+        badge.style.display = verified ? '' : 'none';
+      }
       if (disp) {
         const rawP = String(currentProfile?.whatsapp_phone || '');
         disp.textContent = rawP.replace(/^\+?34/, '').replace(/[^0-9]/g, '') || rawP;
       }
 
-      if (provWrap) provWrap.classList.toggle('hidden', hasProv);
-      if (provBadge) provBadge.classList.toggle('hidden', !hasProv);
+      if (provWrap) {
+        provWrap.classList.toggle('hidden', hasProv);
+        provWrap.style.display = hasProv ? 'none' : '';
+      }
+      if (provBadge) {
+        provBadge.classList.toggle('hidden', !hasProv);
+        provBadge.style.display = hasProv ? '' : 'none';
+      }
       if (provDisp) provDisp.textContent = currentProfile?.province || '';
+
+      const waInput = document.getElementById('profWhatsapp');
+      const provSelect = document.getElementById('profProvince');
+      if (waInput) waInput.disabled = verified;
+      if (provSelect) provSelect.disabled = hasProv;
 
       if (btn) {
         if (verified && hasProv) {
           btn.classList.add('hidden');
+          btn.style.display = 'none';
         } else {
           btn.classList.remove('hidden');
+          btn.style.display = '';
           btn.textContent = verified ? 'Guardar provincia' : (hasProv ? 'Guardar WhatsApp' : 'Guardar ajustes');
         }
       }
@@ -940,6 +966,7 @@
         if (cleanProv) updatePayload.province = cleanProv;
       }
       if (Object.keys(updatePayload).length === 0) {
+        syncWhatsappSettingsUI();
         return toast('Los datos ya están guardados y no son editables.');
       }
 
