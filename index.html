@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PokéNodo — Comunidad & Tienda</title>
+  <title>PokéNodo — Mercadillo & Tienda</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -18,24 +18,34 @@
       }
     }
   </script>
+  <style>
+    .binder-grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    @media (min-width: 768px) {
+      .binder-grid-3x3 { gap: 1rem; }
+    }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans">
+<body class="bg-zinc-950 text-zinc-100 min-h-screen pb-20 md:pb-8 font-sans">
 
   <!-- NAVBAR -->
-  <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+  <header class="border-b border-zinc-800 bg-zinc-900/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2 font-bold text-xl tracking-tight">
         <span class="w-3 h-3 rounded-full bg-brand-400 inline-block"></span>
         <span>Poké<span class="text-brand-400">Nodo</span></span>
       </div>
 
       <nav class="hidden md:flex items-center gap-1 text-sm">
+        <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="market">Mercadillo</button>
+        <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="my_sales">Mis Cartas en Venta</button>
+        <button onclick="showTab('wishlist')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="wishlist">Wishlist</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="store">Tienda</button>
-        <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="market">Mercadillo C2C</button>
-        <button onclick="showTab('binder')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="binder">Mi Álbum</button>
         <button onclick="showTab('invites')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="invites">Invitaciones</button>
-        <button onclick="showTab('ranking')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="ranking">Rankings</button>
-        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-brand-500/15 text-brand-400 border border-brand-500/30" data-tab="owner">Panel Owner</button>
+        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-brand-500/15 text-brand-400 border border-brand-500/30" data-tab="owner">Owner</button>
       </nav>
 
       <div id="authArea" class="flex items-center gap-2 text-sm">
@@ -43,27 +53,66 @@
         <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Registrarse</button>
       </div>
     </div>
-    <!-- Nav móvil -->
-    <div class="md:hidden flex overflow-x-auto gap-1 px-4 pb-2 text-xs">
-      <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg bg-zinc-800 whitespace-nowrap" data-tab="store">Tienda</button>
-      <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800 whitespace-nowrap" data-tab="market">Mercadillo</button>
-      <button onclick="showTab('binder')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800 whitespace-nowrap" data-tab="binder">Mi Álbum</button>
-      <button onclick="showTab('invites')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800 whitespace-nowrap" data-tab="invites">Invitaciones</button>
-      <button onclick="showTab('ranking')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800 whitespace-nowrap" data-tab="ranking">Rankings</button>
-      <button id="ownerNavBtnMobile" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-brand-500/15 text-brand-400 whitespace-nowrap" data-tab="owner">Owner</button>
-    </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6">
-    <!-- AVISO GLOBAL -->
-    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm shadow-xl"></div>
+  <!-- BOTTOM NAV MÓVIL -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-zinc-900/95 border-t border-zinc-800 flex justify-around py-2 text-[11px]">
+    <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-brand-400 font-semibold"><span>Mercado</span></button>
+    <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>En Venta</span></button>
+    <button onclick="showTab('wishlist')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Wishlist</span></button>
+    <button onclick="showTab('store')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Tienda</span></button>
+    <button onclick="showTab('invites')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Invites</span></button>
+  </nav>
 
-    <!-- TAB: TIENDA -->
-    <section id="tab-store" class="tab-section space-y-5">
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm shadow-xl"></div>
+
+    <!-- MERCADILLO C2C (AHORA ES LA PORTADA PRINCIPAL) -->
+    <section id="tab-market" class="tab-section space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-2xl font-bold">Tienda Híbrida</h1>
-          <p class="text-zinc-400 text-sm">Stock propio con envío 24/48h y catálogo bajo pedido (dropshipping).</p>
+          <h1 class="text-2xl font-bold">Mercadillo de la Comunidad</h1>
+          <p class="text-zinc-400 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 text-sm">Vista 3x3 / Lista</button>
+          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Publicar carta</button>
+        </div>
+      </div>
+      <div id="marketGrid" class="binder-grid-3x3"></div>
+    </section>
+
+    <!-- MIS CARTAS EN VENTA (CARPETA 3x3 PERSONAL) -->
+    <section id="tab-my_sales" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Mis Cartas en Venta</h2>
+          <p class="text-zinc-400 text-sm">Tu carpeta 3x3 pública. Añade cartas desde el catálogo con precio sugerido de Cardmarket.</p>
+        </div>
+        <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Subir carta a la venta</button>
+      </div>
+      <div id="mySalesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <div id="mySalesGrid" class="binder-grid-3x3"></div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section id="tab-wishlist" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Mi Wishlist</h2>
+          <p class="text-zinc-400 text-sm">Cartas que buscas para completar sets o intercambiar en el grupo.</p>
+        </div>
+        <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
+      </div>
+      <div id="wishlistGrid" class="binder-grid-3x3"></div>
+    </section>
+
+    <!-- TIENDA -->
+    <section id="tab-store" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Tienda Híbrida</h2>
+          <p class="text-zinc-400 text-sm">Stock propio (envío 24/48h) y catálogo bajo pedido (dropshipping).</p>
         </div>
         <div class="flex gap-2 text-xs">
           <button onclick="loadStore('all')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Todo</button>
@@ -74,37 +123,12 @@
       <div id="storeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB: MERCADILLO C2C -->
-    <section id="tab-market" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Mercadillo C2C</h2>
-          <p class="text-zinc-400 text-sm">Compra, venta y cambios entre miembros de la comunidad.</p>
-        </div>
-        <button onclick="openListingModal()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Publicar anuncio</button>
-      </div>
-      <div id="marketGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- TAB: MI ÁLBUM -->
-    <section id="tab-binder" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Mi Álbum Digital</h2>
-          <p class="text-zinc-400 text-sm">Guarda tus cartas como privadas o hazlas públicas para aparecer en el ranking.</p>
-        </div>
-        <button onclick="openCardModal()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Añadir carta</button>
-      </div>
-      <div id="binderStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-      <div id="binderGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- TAB: INVITACIONES -->
+    <!-- INVITACIONES -->
     <section id="tab-invites" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold">Mis Invitaciones</h2>
-          <p class="text-zinc-400 text-sm">Cada miembro dispone de 5 invitaciones para traer gente de confianza a la comunidad.</p>
+          <p class="text-zinc-400 text-sm">Cada miembro dispone de 5 invitaciones para traer gente de confianza.</p>
         </div>
         <button id="genInviteBtn" onclick="generateInvite()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Generar código</button>
       </div>
@@ -124,36 +148,14 @@
       </div>
     </section>
 
-    <!-- TAB: RANKINGS -->
-    <section id="tab-ranking" class="tab-section hidden space-y-5">
-      <div>
-        <h2 class="text-2xl font-bold">Rankings de la Comunidad</h2>
-        <p class="text-zinc-400 text-sm">Basado en el valor estimado de las cartas marcadas como públicas.</p>
-      </div>
-      <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
-        <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-zinc-400 border-b border-zinc-800">
-            <tr>
-              <th class="px-4 py-3">#</th>
-              <th class="px-4 py-3">Usuario</th>
-              <th class="px-4 py-3">Rol</th>
-              <th class="px-4 py-3">Cartas Públicas</th>
-              <th class="px-4 py-3 text-right">Valor Estimado</th>
-            </tr>
-          </thead>
-          <tbody id="rankingBody" class="divide-y divide-zinc-800"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TAB: PANEL OWNER -->
+    <!-- PANEL OWNER -->
     <section id="tab-owner" class="tab-section hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-brand-400">Panel de Gestión (Owner)</h2>
-          <p class="text-zinc-400 text-sm">Solo visible para tu rol. Controla inventario dual, costes reales y márgenes.</p>
+          <p class="text-zinc-400 text-sm">Solo visible para owner. Stock dual, costes reales y márgenes.</p>
         </div>
-        <button onclick="openProductModal()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
+        <button onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
       </div>
       <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
         <table class="w-full text-sm text-left">
@@ -174,85 +176,85 @@
   </main>
 
   <!-- MODAL AUTH -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6 space-y-4">
       <div class="flex justify-between items-center">
         <h3 id="authModalTitle" class="text-lg font-bold">Iniciar sesión</h3>
         <button onclick="closeModal('authModal')" class="text-zinc-400 hover:text-white">✕</button>
       </div>
       <form id="authForm" class="space-y-3">
-        <input id="authUsername" type="text" placeholder="Nombre de usuario (ej. AshMadrid)" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-        <input id="authInvite" type="text" placeholder="Código de invitación (ej. POKE-XXXX)" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm uppercase" />
+        <input id="authUsername" type="text" placeholder="Nombre de usuario" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+        <input id="authInvite" type="text" placeholder="Código de invitación (POKE-...)" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm uppercase" />
         <input id="authEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-        <input id="authPassword" type="password" required placeholder="Contraseña (mín. 6 caracteres)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+        <input id="authPassword" type="password" required placeholder="Contraseña" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
         <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">Continuar</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL AÑADIR CARTA -->
-  <div id="cardModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold">Añadir carta al álbum</h3>
-        <button onclick="closeModal('cardModal')" class="text-zinc-400 hover:text-white">✕</button>
-      </div>
-      <form id="cardForm" class="space-y-3 text-sm">
-        <input id="cName" required placeholder="Nombre (ej. Charizard ex)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <input id="cSet" required placeholder="Expansión (ej. 151 / Prismatic Evolutions)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <div class="grid grid-cols-3 gap-2">
-          <input id="cLang" value="ES" placeholder="Idioma" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          <select id="cCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option>NM</option><option>EX</option><option>GD</option><option>PL</option>
-          </select>
-          <input id="cPrice" type="number" step="0.01" placeholder="Valor €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+  <!-- MODAL CATÁLOGO VISUAL (TCGdex) -->
+  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 md:p-6">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="catalogTitle" class="text-lg font-bold">Publicar carta (Catálogo TCGdex)</h3>
+          <p class="text-xs text-zinc-400">Elige la colección y toca la carta para ponerla a la venta o en tu wishlist.</p>
         </div>
-        <label class="flex items-center gap-2 text-zinc-300">
-          <input id="cPublic" type="checkbox" checked class="accent-brand-400" /> Hacer pública (cuenta para el ranking)
-        </label>
-        <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar carta</button>
-      </form>
+        <div class="flex items-center gap-2">
+          <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm max-w-xs">
+            <option value="">Cargando colecciones...</option>
+          </select>
+          <input id="cardSearch" oninput="filterCatalogCards()" placeholder="Buscar carta o nº..." class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm w-44" />
+          <button onclick="closeModal('catalogModal')" class="px-2.5 py-2 text-zinc-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div id="catalogGrid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
     </div>
   </div>
 
-  <!-- MODAL NUEVO ANUNCIO C2C -->
-  <div id="listingModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold">Publicar en Mercadillo</h3>
-        <button onclick="closeModal('listingModal')" class="text-zinc-400 hover:text-white">✕</button>
+  <!-- MODAL PUBLICAR CARTA SELECCIONADA -->
+  <div id="cardConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center gap-4">
+        <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="space-y-1 text-sm">
+          <h4 id="ccName" class="font-bold text-base"></h4>
+          <p id="ccSet" class="text-xs text-zinc-400"></p>
+          <p id="ccMarketHint" class="text-xs text-emerald-400"></p>
+        </div>
       </div>
-      <form id="listingForm" class="space-y-3 text-sm">
-        <input id="lTitle" required placeholder="Título (ej. Umbreon VMAX Alt Art)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <div class="grid grid-cols-2 gap-2">
-          <select id="lType" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option value="sale">Venta</option>
-            <option value="trade">Cambio</option>
+      <form id="cardConfirmForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="ccLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <div id="marketFieldsWrap" class="space-y-3">
+          <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="sale">En Venta</option>
+            <option value="trade">Para Cambio</option>
             <option value="both">Venta / Cambio</option>
           </select>
-          <input id="lPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="lLang" value="ES" placeholder="Idioma" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          <select id="lCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option>NM</option><option>EX</option><option>GD</option><option>PL</option>
-          </select>
-        </div>
-        <textarea id="lDesc" rows="2" placeholder="Detalles, contacto o qué buscas para cambio..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
-        <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar anuncio</button>
+        <button id="ccSubmitBtn" type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar en Mercadillo</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL NUEVO PRODUCTO TIENDA (OWNER) -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="text-lg font-bold text-brand-400">Nuevo producto (Tienda)</h3>
         <button onclick="closeModal('productModal')" class="text-zinc-400 hover:text-white">✕</button>
       </div>
       <form id="productForm" class="space-y-3 text-sm">
-        <input id="pTitle" required placeholder="Nombre (ej. ETB Prismatic Evolutions)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="pTitle" required placeholder="Nombre del producto" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
         <div class="grid grid-cols-2 gap-2">
           <select id="pOrigin" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
             <option value="trastero">Trastero (24h)</option>
@@ -264,14 +266,13 @@
           <input id="pCost" type="number" step="0.01" required placeholder="Coste real €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
           <input id="pPrice" type="number" step="0.01" required placeholder="PVP €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
         </div>
-        <input id="pSupplier" placeholder="Proveedor (opcional si dropshipping)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Añadir a la tienda</button>
+        <input id="pSupplier" placeholder="Proveedor (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Añadir</button>
       </form>
     </div>
   </div>
 
   <script>
-    // 🔌 CONEXIÓN A TU SUPABASE
     const SUPABASE_URL = 'https://nhzvnuimhutkxuxgbnfe.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_auc1WjdtzH3sTvgBmMWhQA_mQs_Bp9j';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -279,6 +280,13 @@
     let currentUser = null;
     let currentProfile = null;
     let authMode = 'login';
+    let catalogMode = 'market';
+    let catalogCardsCache = [];
+    let selectedCatalogCard = null;
+    let baseMarketPrice = 0;
+    let compactMarket = true;
+
+    const COND_MULT = { NM: 1.0, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.4 };
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -286,25 +294,23 @@
       el.classList.remove('hidden');
       setTimeout(() => el.classList.add('hidden'), 3200);
     }
-
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function showTab(tab) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
-      if (tab === 'store') loadStore('all');
       if (tab === 'market') loadMarket();
-      if (tab === 'binder') loadBinder();
+      if (tab === 'my_sales') loadMySales();
+      if (tab === 'wishlist') loadWishlist();
+      if (tab === 'store') loadStore('all');
       if (tab === 'invites') loadInvites();
-      if (tab === 'ranking') loadRanking();
       if (tab === 'owner') loadOwnerProducts();
     }
 
-    // AUTH CON INVITACIÓN
     function openAuthModal(mode) {
       authMode = mode;
-      document.getElementById('authModalTitle').textContent = mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta (con invitación)';
+      document.getElementById('authModalTitle').textContent = mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta (invitación)';
       document.getElementById('authUsername').classList.toggle('hidden', mode === 'login');
       document.getElementById('authInvite').classList.toggle('hidden', mode === 'login');
       document.getElementById('authInvite').required = (mode === 'signup');
@@ -322,16 +328,13 @@
         const { data: valid, error: valErr } = await sb.rpc('validate_invite_code', { p_code: inviteCode });
         if (valErr || !valid) return toast('Código de invitación inválido o ya usado.');
 
-        const { data: signData, error } = await sb.auth.signUp({ email, password, options: { data: { username } } });
+        const { data: signData, error } = await sb.auth.signUp({
+          email, password,
+          options: { data: { username }, emailRedirectTo: window.location.origin + window.location.pathname }
+        });
         if (error) return toast('Error: ' + error.message);
-
-        if (signData.session) {
-          const { error: redErr } = await sb.rpc('redeem_invite_code', { p_code: inviteCode });
-          if (redErr) toast('Cuenta creada, pero aviso al canjear código: ' + redErr.message);
-          else toast('¡Bienvenido! Cuenta creada e invitación canjeada.');
-        } else {
-          toast('Cuenta creada. Revisa tu email para confirmar.');
-        }
+        if (signData.session) await sb.rpc('redeem_invite_code', { p_code: inviteCode });
+        toast('Registro completado.');
       } else {
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return toast('Error: ' + error.message);
@@ -343,11 +346,8 @@
 
     async function logout() {
       await sb.auth.signOut();
-      currentUser = null;
-      currentProfile = null;
-      renderAuthArea();
-      showTab('store');
-      toast('Sesión cerrada');
+      currentUser = null; currentProfile = null;
+      renderAuthArea(); showTab('market');
     }
 
     async function initSession() {
@@ -358,15 +358,15 @@
         currentProfile = data;
       }
       renderAuthArea();
-      loadStore('all');
+      loadMarket();
     }
 
     function roleBadge(role) {
       const map = {
-        owner: '<span class="px-2 py-0.5 rounded text-xs bg-brand-400/20 text-brand-400 border border-brand-400/30">Owner</span>',
-        mod: '<span class="px-2 py-0.5 rounded text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30">Admin</span>',
-        verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Verificado</span>',
-        user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">Coleccionista</span>'
+        owner: '<span class="px-2 py-0.5 rounded text-xs bg-brand-400/20 text-brand-400">Owner</span>',
+        mod: '<span class="px-2 py-0.5 rounded text-xs bg-purple-500/20 text-purple-300">Admin</span>',
+        verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Verificado</span>',
+        user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">User</span>'
       };
       return map[role] || map.user;
     }
@@ -375,222 +375,281 @@
       const area = document.getElementById('authArea');
       const isOwner = currentProfile?.role === 'owner';
       document.getElementById('ownerNavBtn').classList.toggle('hidden', !isOwner);
-      document.getElementById('ownerNavBtnMobile').classList.toggle('hidden', !isOwner);
-
       if (currentUser && currentProfile) {
-        area.innerHTML = `
-          <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
-          ${roleBadge(currentProfile.role)}
-          <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 hover:bg-zinc-800 text-xs">Salir</button>
-        `;
+        area.innerHTML = `<span class="hidden sm:inline font-medium">${currentProfile.username}</span>${roleBadge(currentProfile.role)}<button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-xs">Salir</button>`;
       } else {
-        area.innerHTML = `
-          <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700 hover:bg-zinc-800">Entrar</button>
-          <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Registrarse</button>
-        `;
+        area.innerHTML = `<button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700">Entrar</button><button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-zinc-950 font-semibold">Registrarse</button>`;
       }
     }
 
-    // INVITACIONES
-    async function generateInvite() {
+    // CATÁLOGO VISUAL TCGdex (PARA PUBLICAR EN VENTA O WISHLIST)
+    async function openCatalogModal(mode = 'market') {
       if (!currentUser) return openAuthModal('login');
-      const { data: code, error } = await sb.rpc('create_invite_code');
-      if (error) return toast('Error: ' + error.message);
-      await navigator.clipboard.writeText(code).catch(() => {});
-      toast(`Código generado y copiado: ${code}`);
-      const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-      currentProfile = prof;
-      loadInvites();
-    }
-
-    async function copyCode(code) {
-      await navigator.clipboard.writeText(code).catch(() => {});
-      toast(`Copiado: ${code}`);
-    }
-
-    async function loadInvites() {
-      const stats = document.getElementById('invitesStats');
-      const body = document.getElementById('invitesBody');
-      if (!currentUser) {
-        stats.innerHTML = '';
-        return body.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-400">Inicia sesión para gestionar tus invitaciones.</td></tr>`;
+      catalogMode = mode;
+      const isWish = mode === 'wishlist';
+      document.getElementById('catalogTitle').textContent = isWish ? 'Añadir a Wishlist (TCGdex)' : 'Publicar carta en venta (TCGdex)';
+      document.getElementById('marketFieldsWrap').classList.toggle('hidden', isWish);
+      document.getElementById('ccSubmitBtn').textContent = isWish ? 'Guardar en Wishlist' : 'Publicar en Mercadillo';
+      openModal('catalogModal');
+      const sel = document.getElementById('setSelect');
+      if (sel.options.length <= 1) {
+        const res = await fetch('https://api.tcgdex.net/v2/es/sets');
+        const sets = await res.json();
+        sel.innerHTML = sets.slice().reverse().map(s => `<option value="${s.id}">${s.name} (${s.cardCount?.official ?? '?'})</option>`).join('');
+        if (sets.length) loadSetCards(sel.value);
       }
-      const { data: prof } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
-      const left = prof?.invites_left ?? 0;
-      const { data: codes } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
+    }
 
-      stats.innerHTML = `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Generadas</p><p class="text-2xl font-bold">${codes?.length || 0}</p></div>
-      `;
-      document.getElementById('genInviteBtn').disabled = left <= 0;
-      document.getElementById('genInviteBtn').classList.toggle('opacity-50', left <= 0);
+    async function loadSetCards(setId) {
+      if (!setId) return;
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Cargando cartas...</p>';
+      const res = await fetch(`https://api.tcgdex.net/v2/es/sets/${setId}`);
+      const data = await res.json();
+      catalogCardsCache = data.cards || [];
+      renderCatalogCards(catalogCardsCache);
+    }
 
-      if (!codes?.length) return body.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Aún no has generado ningún código.</td></tr>`;
-      body.innerHTML = codes.map(c => `
-        <tr class="hover:bg-zinc-800/40">
-          <td class="px-4 py-3 font-mono font-semibold text-brand-400">${c.code}</td>
-          <td class="px-4 py-3">${c.used_by ? '<span class="text-zinc-500">Usado</span>' : '<span class="text-emerald-400">Disponible</span>'}</td>
-          <td class="px-4 py-3 text-xs text-zinc-400">${new Date(c.created_at).toLocaleDateString('es-ES')}</td>
-          <td class="px-4 py-3 text-right">
-            ${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">Copiar</button>` : '—'}
-          </td>
-        </tr>
+    function filterCatalogCards() {
+      const q = document.getElementById('cardSearch').value.trim().toLowerCase();
+      const filtered = !q ? catalogCardsCache : catalogCardsCache.filter(c =>
+        (c.name || '').toLowerCase().includes(q) || String(c.localId || '').toLowerCase().includes(q)
+      );
+      renderCatalogCards(filtered);
+    }
+
+    function getCardImage(imageBase, lang = 'es') {
+      if (!imageBase) return '';
+      if (/\.(webp|png|jpg|jpeg)(\?|$)/i.test(imageBase)) return imageBase;
+      const clean = imageBase.replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      return `${clean}/high.webp`;
+    }
+    function handleCardImgError(imgEl, cardId, lang = 'es') {
+      const step = Number(imgEl.dataset.fallbackStep || '0');
+      const base = (imgEl.dataset.base || '').replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      if (step === 0 && base) {
+        imgEl.dataset.fallbackStep = '1';
+        imgEl.src = `${base}/low.webp`;
+        return;
+      }
+      if (step === 1 && base) {
+        imgEl.dataset.fallbackStep = '2';
+        imgEl.src = `${base}/high.png`;
+        return;
+      }
+      if (step === 2 && cardId) {
+        imgEl.dataset.fallbackStep = '3';
+        imgEl.src = `https://assets.tcgdex.net/en/${cardId.split('-')[0] || 'base1'}/${cardId}/high.webp`;
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.classList.add('opacity-20');
+    }
+    function renderCatalogCards(cards) {
+      const grid = document.getElementById('catalogGrid');
+      grid.innerHTML = cards.slice(0, 120).map(c => {
+        const img = getCardImage(c.image);
+        return `
+          <button onclick="selectCatalogCard('${c.id}')" class="group rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-brand-400 transition">
+            <div class="aspect-[2.5/3.5] rounded-lg overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center">
+              ${img ? `<img src="${img}" data-base="${c.image || ''}" onerror="handleCardImgError(this, '${c.id}')" alt="${c.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />` : '<span class="text-[10px] text-zinc-600">Sin img</span>'}
+            </div>
+            <p class="text-xs font-semibold truncate">${c.name}</p>
+            <p class="text-[11px] text-zinc-500">#${c.localId || ''}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function selectCatalogCard(cardId) {
+      const res = await fetch(`https://api.tcgdex.net/v2/es/cards/${cardId}`);
+      const card = await res.json();
+      selectedCatalogCard = card;
+      const cm = card.pricing?.cardmarket || {};
+      baseMarketPrice = Number(cm.trend || cm.avg7 || cm.avg || cm.low || 0);
+
+      const ccEl = document.getElementById('ccImg');
+      ccEl.dataset.base = card.image || '';
+      ccEl.dataset.fallbackStep = '0';
+      ccEl.onerror = () => handleCardImgError(ccEl, card.id);
+      ccEl.src = getCardImage(card.image);
+      document.getElementById('ccName').textContent = `${card.name} #${card.localId || ''}`;
+      document.getElementById('ccSet').textContent = card.set?.name || '';
+      document.getElementById('ccMarketHint').textContent = baseMarketPrice > 0
+        ? `Ref. Cardmarket: ${baseMarketPrice.toFixed(2)} €`
+        : 'Sin precio Cardmarket (ponlo a mano)';
+      applyConditionPrice();
+      openModal('cardConfirmModal');
+    }
+
+    function applyConditionPrice() {
+      const cond = document.getElementById('ccCond').value;
+      const mult = COND_MULT[cond] ?? 1;
+      document.getElementById('ccPrice').value = baseMarketPrice > 0 ? (baseMarketPrice * mult).toFixed(2) : '';
+    }
+
+    document.getElementById('cardConfirmForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedCatalogCard) return;
+      const imgUrl = getCardImage(selectedCatalogCard.image) || null;
+      const price = Number(document.getElementById('ccPrice').value || 0);
+      const lang = document.getElementById('ccLang').value;
+      const cond = document.getElementById('ccCond').value;
+
+      if (catalogMode === 'wishlist') {
+        const { error } = await sb.from('wishlist_cards').insert({
+          user_id: currentUser.id,
+          api_card_id: selectedCatalogCard.id,
+          card_name: selectedCatalogCard.name,
+          set_name: selectedCatalogCard.set?.name || '',
+          preferred_lang: lang,
+          max_price: price || null,
+          image_url: imgUrl
+        });
+        if (error) return toast('Error: ' + error.message);
+        toast('Añadida a tu Wishlist');
+        closeModal('cardConfirmModal');
+        closeModal('catalogModal');
+        loadWishlist();
+      } else {
+        const { error } = await sb.from('marketplace_listings').insert({
+          seller_id: currentUser.id,
+          title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
+          set_name: selectedCatalogCard.set?.name || null,
+          language: lang,
+          condition: cond,
+          price: price,
+          type: document.getElementById('ccType').value,
+          description: document.getElementById('ccDesc').value,
+          image_url: imgUrl
+        });
+        if (error) return toast('Error: ' + error.message);
+        toast('Carta publicada en el Mercadillo');
+        closeModal('cardConfirmModal');
+        closeModal('catalogModal');
+        document.getElementById('ccDesc').value = '';
+        loadMarket();
+        loadMySales();
+      }
+    });
+
+    // MERCADILLO C2C
+    function toggleMarketView() {
+      compactMarket = !compactMarket;
+      document.getElementById('marketGrid').className = compactMarket ? 'binder-grid-3x3' : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4';
+    }
+
+    async function loadMarket() {
+      const { data, error } = await sb.from('marketplace_listings').select('*, profiles(username, role)').eq('status', 'active').order('created_at', { ascending: false });
+      const grid = document.getElementById('marketGrid');
+      if (error) return grid.innerHTML = `<p class="text-red-400 text-sm col-span-full">Error: ${error.message}</p>`;
+      if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Aún no hay cartas publicadas. ¡Sé el primero con "+ Publicar carta"!</p>';
+      const canMod = ['owner', 'mod'].includes(currentProfile?.role);
+      grid.innerHTML = data.map(l => `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
+          <div>
+            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
+            <p class="text-[11px] text-zinc-500 truncate">${l.profiles?.username || 'Usuario'}</p>
+          </div>
+          ${l.description ? `<p class="text-[11px] text-zinc-400 line-clamp-2 border-t border-zinc-800 pt-1.5">${l.description}</p>` : ''}
+          ${(canMod || currentUser?.id === l.seller_id) ? `<button onclick="removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
+        </div>
       `).join('');
     }
 
-    // TIENDA
+    // MIS CARTAS EN VENTA
+    async function loadMySales() {
+      const grid = document.getElementById('mySalesGrid');
+      const stats = document.getElementById('mySalesStats');
+      if (!currentUser) {
+        stats.innerHTML = '';
+        return grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>';
+      }
+      const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).eq('status', 'active').order('created_at', { ascending: false });
+      const items = data || [];
+      const total = items.reduce((a, x) => a + Number(x.price || 0), 0);
+      stats.innerHTML = `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
+      `;
+      if (!items.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
+      grid.innerHTML = items.map(l => `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
+          <div>
+            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${Number(l.price).toFixed(2)} €</span></p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="markSold('${l.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[11px] font-semibold">Vendida</button>
+            <button onclick="removeListing('${l.id}')" class="flex-1 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px]">Retirar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function markSold(id) {
+      await sb.from('marketplace_listings').update({ status: 'sold' }).eq('id', id);
+      toast('Marcada como vendida');
+      loadMySales(); loadMarket();
+    }
+
+    async function removeListing(id) {
+      await sb.from('marketplace_listings').update({ status: 'removed' }).eq('id', id);
+      toast('Anuncio retirado');
+      loadMySales(); loadMarket();
+    }
+
+    // WISHLIST
+    async function loadWishlist() {
+      const grid = document.getElementById('wishlistGrid');
+      if (!currentUser) return grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tu Wishlist.</p>';
+      const { data, error } = await sb.from('wishlist_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      if (error) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Ejecuta wishlist_migration.sql en Supabase.</p>';
+      if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Tu Wishlist está vacía.</p>';
+      grid.innerHTML = data.map(w => `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 space-y-2">
+          ${w.image_url ? `<img src="${w.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${w.card_name}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
+          <p class="text-xs font-semibold truncate">${w.card_name}</p>
+          <p class="text-[11px] text-zinc-400">${w.set_name} · ${w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre'}</p>
+        </div>
+      `).join('');
+    }
+
+    // TIENDA, INVITACIONES, OWNER
     async function loadStore(filter = 'all') {
       let query = sb.from('store_products').select('*').eq('is_active', true).order('created_at', { ascending: false });
       if (filter !== 'all') query = query.eq('origin', filter);
       const { data, error } = await query;
       const grid = document.getElementById('storeGrid');
       if (error) return grid.innerHTML = `<p class="text-red-400 text-sm">Error: ${error.message}</p>`;
-      if (!data?.length) return grid.innerHTML = `<p class="text-zinc-500 text-sm col-span-full">Aún no hay productos en la tienda. Añádelos desde el Panel Owner.</p>`;
-
-      grid.innerHTML = data.map(p => `
+      grid.innerHTML = (data || []).map(p => `
         <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">
-                ${p.origin === 'trastero' ? 'Trastero · 24h' : 'Dropshipping'}
-              </span>
-              <span class="text-xs text-zinc-400">Stock: ${p.stock}</span>
-            </div>
-            <h3 class="font-semibold text-base">${p.title}</h3>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
-            <span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span>
-            <button onclick="toast('Reserva registrada (próximo paso: pasarela / Telegram)')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Reservar</button>
-          </div>
+          <div><span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${p.origin}</span><h3 class="font-semibold mt-2">${p.title}</h3></div>
+          <div class="flex items-center justify-between pt-2 border-t border-zinc-800"><span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span><span class="text-xs text-zinc-400">Stock: ${p.stock}</span></div>
         </div>
-      `).join('');
+      `).join('') || '<p class="text-zinc-500 text-sm col-span-full">Sin productos aún.</p>';
     }
 
-    // MERCADILLO C2C
-    function openListingModal() {
-      if (!currentUser) return openAuthModal('login');
-      openModal('listingModal');
-    }
-
-    document.getElementById('listingForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { error } = await sb.from('marketplace_listings').insert({
-        seller_id: currentUser.id,
-        title: document.getElementById('lTitle').value,
-        type: document.getElementById('lType').value,
-        price: Number(document.getElementById('lPrice').value || 0),
-        language: document.getElementById('lLang').value,
-        condition: document.getElementById('lCond').value,
-        description: document.getElementById('lDesc').value
-      });
+    async function generateInvite() {
+      const { data: code, error } = await sb.rpc('create_invite_code');
       if (error) return toast('Error: ' + error.message);
-      closeModal('listingModal');
-      e.target.reset();
-      toast('Anuncio publicado');
-      loadMarket();
-    });
-
-    async function removeListing(id) {
-      await sb.from('marketplace_listings').update({ status: 'removed' }).eq('id', id);
-      toast('Anuncio retirado');
-      loadMarket();
+      await navigator.clipboard.writeText(code).catch(() => {});
+      toast(`Código copiado: ${code}`);
+      loadInvites();
     }
-
-    async function loadMarket() {
-      const { data, error } = await sb.from('marketplace_listings').select('*, profiles(username, role)').eq('status', 'active').order('created_at', { ascending: false });
-      const grid = document.getElementById('marketGrid');
-      if (error) return grid.innerHTML = `<p class="text-red-400 text-sm">Error: ${error.message}</p>`;
-      if (!data?.length) return grid.innerHTML = `<p class="text-zinc-500 text-sm col-span-full">No hay anuncios activos todavía.</p>`;
-
-      const canMod = ['owner', 'mod'].includes(currentProfile?.role);
-      grid.innerHTML = data.map(l => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs text-zinc-400">
-              <span>${l.language} · ${l.condition} · ${l.type === 'sale' ? 'Venta' : l.type === 'trade' ? 'Cambio' : 'Venta/Cambio'}</span>
-              ${l.profiles ? roleBadge(l.profiles.role) : ''}
-            </div>
-            <h3 class="font-semibold">${l.title}</h3>
-            <p class="text-xs text-zinc-400">${l.description || 'Sin descripción'}</p>
-            <p class="text-xs text-zinc-500">Vendedor: <span class="text-zinc-300">${l.profiles?.username || 'Usuario'}</span></p>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-zinc-800">
-            <span class="font-bold text-brand-400">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'A convenir'}</span>
-            ${(canMod || currentUser?.id === l.seller_id) ? `<button onclick="removeListing('${l.id}')" class="text-xs text-red-400 hover:underline">Retirar</button>` : ''}
-          </div>
-        </div>
-      `).join('');
+    async function copyCode(code) { await navigator.clipboard.writeText(code).catch(() => {}); toast(`Copiado: ${code}`); }
+    async function loadInvites() {
+      const stats = document.getElementById('invitesStats');
+      const body = document.getElementById('invitesBody');
+      if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-400">Inicia sesión.</td></tr>'; }
+      const { data: prof } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
+      const { data: codes } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
+      stats.innerHTML = `<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Disponibles</p><p class="text-2xl font-bold text-brand-400">${prof?.invites_left ?? 0}</p></div>`;
+      body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-zinc-400">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-zinc-800 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Sin códigos aún.</td></tr>';
     }
-
-    // MI ÁLBUM
-    function openCardModal() {
-      if (!currentUser) return openAuthModal('login');
-      openModal('cardModal');
-    }
-
-    document.getElementById('cardForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const { error } = await sb.from('collection_cards').insert({
-        user_id: currentUser.id,
-        card_name: document.getElementById('cName').value,
-        set_name: document.getElementById('cSet').value,
-        language: document.getElementById('cLang').value,
-        condition: document.getElementById('cCond').value,
-        estimated_price: Number(document.getElementById('cPrice').value || 0),
-        is_public: document.getElementById('cPublic').checked
-      });
-      if (error) return toast('Error: ' + error.message);
-      closeModal('cardModal');
-      e.target.reset();
-      toast('Carta añadida al álbum');
-      loadBinder();
-    });
-
-    async function loadBinder() {
-      const grid = document.getElementById('binderGrid');
-      const stats = document.getElementById('binderStats');
-      if (!currentUser) {
-        stats.innerHTML = '';
-        return grid.innerHTML = `<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para gestionar tu álbum digital.</p>`;
-      }
-      const { data } = await sb.from('collection_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      const totalVal = (data || []).reduce((acc, c) => acc + Number(c.estimated_price || 0), 0);
-      stats.innerHTML = `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Cartas</p><p class="text-2xl font-bold">${data?.length || 0}</p></div>
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Valor estimado</p><p class="text-2xl font-bold text-brand-400">${totalVal.toFixed(2)} €</p></div>
-      `;
-      if (!data?.length) return grid.innerHTML = `<p class="text-zinc-500 text-sm col-span-full">Todavía no has añadido cartas.</p>`;
-      grid.innerHTML = data.map(c => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span class="text-zinc-400">${c.set_name} · ${c.language} · ${c.condition}</span>
-            <span class="${c.is_public ? 'text-emerald-400' : 'text-zinc-500'}">${c.is_public ? 'Pública' : 'Privada'}</span>
-          </div>
-          <h3 class="font-semibold">${c.card_name}</h3>
-          <p class="font-bold text-brand-400">${Number(c.estimated_price).toFixed(2)} €</p>
-        </div>
-      `).join('');
-    }
-
-    // RANKINGS
-    async function loadRanking() {
-      const { data } = await sb.from('community_rankings').select('*').limit(50);
-      const body = document.getElementById('rankingBody');
-      if (!data?.length) return body.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-zinc-500">Aún no hay datos en el ranking.</td></tr>`;
-      body.innerHTML = data.map((r, i) => `
-        <tr class="hover:bg-zinc-800/40">
-          <td class="px-4 py-3 font-bold text-brand-400">#${i + 1}</td>
-          <td class="px-4 py-3 font-medium">${r.username}</td>
-          <td class="px-4 py-3">${roleBadge(r.role)}</td>
-          <td class="px-4 py-3">${r.total_cards}</td>
-          <td class="px-4 py-3 text-right font-semibold">${Number(r.total_value).toFixed(2)} €</td>
-        </tr>
-      `).join('');
-    }
-
-    // PANEL OWNER
-    function openProductModal() { openModal('productModal'); }
 
     document.getElementById('productForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -603,29 +662,15 @@
         supplier_name: document.getElementById('pSupplier').value
       });
       if (error) return toast('Error: ' + error.message);
-      closeModal('productModal');
-      e.target.reset();
-      toast('Producto añadido a la tienda');
-      loadOwnerProducts();
+      closeModal('productModal'); e.target.reset(); toast('Producto añadido'); loadOwnerProducts();
     });
 
     async function loadOwnerProducts() {
       const { data } = await sb.from('store_products').select('*').order('created_at', { ascending: false });
-      const body = document.getElementById('ownerProductsBody');
-      if (!data?.length) return body.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-zinc-500">Sin productos aún.</td></tr>`;
-      body.innerHTML = data.map(p => {
+      document.getElementById('ownerProductsBody').innerHTML = (data || []).map(p => {
         const margin = Number(p.price) - Number(p.cost_price);
-        return `
-          <tr>
-            <td class="px-4 py-3 font-medium">${p.title}</td>
-            <td class="px-4 py-3 text-xs">${p.origin}</td>
-            <td class="px-4 py-3">${p.stock}</td>
-            <td class="px-4 py-3 text-zinc-400">${Number(p.cost_price).toFixed(2)} €</td>
-            <td class="px-4 py-3 font-semibold">${Number(p.price).toFixed(2)} €</td>
-            <td class="px-4 py-3 font-semibold ${margin >= 0 ? 'text-emerald-400' : 'text-red-400'}">${margin.toFixed(2)} €</td>
-          </tr>
-        `;
-      }).join('');
+        return `<tr><td class="px-4 py-3">${p.title}</td><td class="px-4 py-3 text-xs">${p.origin}</td><td class="px-4 py-3">${p.stock}</td><td class="px-4 py-3 text-zinc-400">${Number(p.cost_price).toFixed(2)} €</td><td class="px-4 py-3">${Number(p.price).toFixed(2)} €</td><td class="px-4 py-3 ${margin >= 0 ? 'text-emerald-400' : 'text-red-400'}">${margin.toFixed(2)} €</td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-zinc-500">Sin productos.</td></tr>';
     }
 
     initSession();
