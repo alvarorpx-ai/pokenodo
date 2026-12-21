@@ -6,6 +6,56 @@
   <title>PokéNodo — Mercadillo & Tienda</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- MODAL PUBLICACIÓN MANUAL -->
+  <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
+        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="manualListingForm" class="space-y-3 text-sm">
+        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="mLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <select id="mCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <option value="sale">En Venta</option>
+          <option value="trade">Para Cambio</option>
+          <option value="both">Venta / Cambio</option>
+        </select>
+        <div class="space-y-1.5">
+          <label class="block text-xs text-zinc-400">Foto de la carta desde galería (opcional)</label>
+          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+        </div>
+        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERFIL DEL VENDEDOR -->
+  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+        <div id="sellerHeader" class="flex items-center gap-2 flex-wrap"></div>
+        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-zinc-400 border-b border-zinc-800/70 flex flex-wrap gap-4"></div>
+      <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -74,9 +124,10 @@
           <h1 class="text-2xl font-bold">Mercadillo de la Comunidad</h1>
           <p class="text-zinc-400 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 text-sm">Vista 3x3 / Lista</button>
-          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Publicar carta</button>
+          <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg border border-brand-400/50 text-brand-400 hover:bg-brand-400/10 text-sm font-medium">+ Manual</button>
+          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Catálogo</button>
         </div>
       </div>
       <div id="marketGrid" class="binder-grid-3x3"></div>
@@ -215,13 +266,16 @@
   <!-- MODAL PUBLICAR CARTA SELECCIONADA -->
   <div id="cardConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center gap-4">
-        <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-zinc-950 border border-zinc-800" />
-        <div class="space-y-1 text-sm">
-          <h4 id="ccName" class="font-bold text-base"></h4>
-          <p id="ccSet" class="text-xs text-zinc-400"></p>
-          <p id="ccMarketHint" class="text-xs text-emerald-400"></p>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-4">
+          <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-zinc-950 border border-zinc-800" />
+          <div class="space-y-1 text-sm">
+            <h4 id="ccName" class="font-bold text-base"></h4>
+            <p id="ccSet" class="text-xs text-zinc-400"></p>
+            <p id="ccMarketHint" class="text-xs text-emerald-400"></p>
+          </div>
         </div>
+        <button type="button" onclick="closeModal('cardConfirmModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
       </div>
       <form id="cardConfirmForm" class="space-y-3 text-sm">
         <div class="grid grid-cols-3 gap-2">
@@ -239,9 +293,16 @@
             <option value="trade">Para Cambio</option>
             <option value="both">Venta / Cambio</option>
           </select>
+          <div class="space-y-1.5">
+            <label class="block text-xs text-zinc-400">Foto propia de la carta (opcional, desde galería/cámara)</label>
+            <input id="ccPhotoFile" type="file" accept="image/*" onchange="previewCustomPhoto(this)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+          </div>
           <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
         </div>
-        <button id="ccSubmitBtn" type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar en Mercadillo</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('cardConfirmModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button id="ccSubmitBtn" type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar en Mercadillo</button>
+        </div>
       </form>
     </div>
   </div>
@@ -512,6 +573,7 @@
         closeModal('catalogModal');
         loadWishlist();
       } else {
+        const finalImgUrl = await uploadCardPhotoIfAny('ccPhotoFile', imgUrl);
         const { error } = await sb.from('marketplace_listings').insert({
           seller_id: currentUser.id,
           title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
@@ -521,8 +583,10 @@
           price: price,
           type: document.getElementById('ccType').value,
           description: document.getElementById('ccDesc').value,
-          image_url: imgUrl
+          image_url: finalImgUrl
         });
+        customPhotoDataUrl = null;
+        document.getElementById('ccPhotoFile').value = '';
         if (error) return toast('Error: ' + error.message);
         toast('Carta publicada en el Mercadillo');
         closeModal('cardConfirmModal');
@@ -532,6 +596,106 @@
         loadMySales();
       }
     });
+
+
+    let customPhotoDataUrl = null;
+    function previewCustomPhoto(input) {
+      const file = input.files?.[0];
+      if (!file) { customPhotoDataUrl = null; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        customPhotoDataUrl = reader.result;
+        const ccEl = document.getElementById('ccImg');
+        ccEl.onerror = null;
+        ccEl.src = customPhotoDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadCardPhotoIfAny(fileInputId, fallbackUrl = null) {
+      const input = document.getElementById(fileInputId);
+      const file = input?.files?.[0];
+      if (!file) return fallbackUrl;
+      try {
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error } = await sb.storage.from('card-photos').upload(path, file, { upsert: false });
+        if (!error) {
+          const { data } = sb.storage.from('card-photos').getPublicUrl(path);
+          if (data?.publicUrl) return data.publicUrl;
+        }
+      } catch (_) {}
+      // Respaldo local si aún no creaste el bucket card-photos en Storage
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result || fallbackUrl);
+        reader.onerror = () => resolve(fallbackUrl);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openManualListingModal() {
+      if (!currentUser) return openAuthModal('login');
+      openModal('manualListingModal');
+    }
+
+    document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const photoUrl = await uploadCardPhotoIfAny('mPhotoFile', null);
+      const { error } = await sb.from('marketplace_listings').insert({
+        seller_id: currentUser.id,
+        title: document.getElementById('mTitle').value.trim(),
+        set_name: document.getElementById('mSet').value.trim() || null,
+        language: document.getElementById('mLang').value,
+        condition: document.getElementById('mCond').value,
+        price: Number(document.getElementById('mPrice').value || 0),
+        type: document.getElementById('mType').value,
+        description: document.getElementById('mDesc').value.trim(),
+        image_url: photoUrl
+      });
+      if (error) return toast('Error: ' + error.message);
+      closeModal('manualListingModal');
+      e.target.reset();
+      toast('Carta publicada manualmente');
+      loadMarket(); loadMySales();
+    });
+
+    async function openSellerProfile(sellerId) {
+      if (!sellerId) return;
+      openModal('sellerModal');
+      const [{ data: prof }, { data: listings }] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', sellerId).single(),
+        sb.from('marketplace_listings').select('*').eq('seller_id', sellerId).eq('status', 'active').order('created_at', { ascending: false })
+      ]);
+      document.getElementById('sellerHeader').innerHTML = `
+        <h3 class="text-lg font-bold">${prof?.username || 'Vendedor'}</h3>
+        ${prof?.role ? roleBadge(prof.role) : ''}
+      `;
+      const contacts = [];
+      if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
+      if (prof?.whatsapp_phone) contacts.push(`WhatsApp: ${prof.whatsapp_phone}`);
+      document.getElementById('sellerMeta').innerHTML = `
+        <span>Intercambios: <strong class="text-zinc-200">${prof?.total_trades ?? 0}</strong></span>
+        <span>Reputación: <strong class="text-zinc-200">${Number(prof?.reputation_score ?? 0).toFixed(1)}</strong></span>
+        <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
+        ${contacts.length ? `<span class="text-emerald-400">${contacts.join(' · ')}</span>` : ''}
+      `;
+      const grid = document.getElementById('sellerListingsGrid');
+      if (!listings?.length) {
+        grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
+        return;
+      }
+      grid.innerHTML = listings.map(l => `
+        <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-2.5 flex flex-col justify-between gap-2">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-900" />` : ''}
+          <div>
+            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
+          </div>
+          ${l.description ? `<p class="text-[11px] text-zinc-500 line-clamp-2">${l.description}</p>` : ''}
+        </div>
+      `).join('');
+    }
 
     // MERCADILLO C2C
     function toggleMarketView() {
@@ -545,16 +709,19 @@
       if (error) return grid.innerHTML = `<p class="text-red-400 text-sm col-span-full">Error: ${error.message}</p>`;
       if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Aún no hay cartas publicadas. ¡Sé el primero con "+ Publicar carta"!</p>';
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
-      grid.innerHTML = data.map(l => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2">
-          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
+      grid.innerHTML = data.map((l, idx) => `
+        <div onclick="openSellerProfile('${l.seller_id}')" class="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400/70 transition">
+          <div class="relative">
+            ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
+            ${idx < 6 ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brand-400 text-zinc-950 text-[10px] font-bold">Reciente</span>' : ''}
+          </div>
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
             <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
-            <p class="text-[11px] text-zinc-500 truncate">${l.profiles?.username || 'Usuario'}</p>
+            <p class="text-[11px] text-emerald-400 truncate hover:underline">Ver vendedor: ${l.profiles?.username || 'Usuario'}</p>
           </div>
           ${l.description ? `<p class="text-[11px] text-zinc-400 line-clamp-2 border-t border-zinc-800 pt-1.5">${l.description}</p>` : ''}
-          ${(canMod || currentUser?.id === l.seller_id) ? `<button onclick="removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
+          ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
         </div>
       `).join('');
     }
