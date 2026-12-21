@@ -284,7 +284,11 @@
           <h3 id="catalogTitle" class="text-lg font-bold">Publicar carta (Catálogo TCGdex)</h3>
           <p class="text-xs text-zinc-400">Elige la colección y toca la carta para ponerla a la venta o en tu wishlist.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="catalogLang" onchange="reloadCatalogSets()" class="px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+          </select>
           <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm max-w-xs">
             <option value="">Cargando colecciones...</option>
           </select>
@@ -637,6 +641,28 @@
     }
 
     // CATÁLOGO VISUAL TCGdex (PARA PUBLICAR EN VENTA O WISHLIST)
+    let currentCatalogLang = 'es';
+    let currentCatalogSetId = '';
+
+    async function reloadCatalogSets() {
+      currentCatalogLang = document.getElementById('catalogLang')?.value || 'es';
+      const sel = document.getElementById('setSelect');
+      sel.innerHTML = '<option value="">Cargando colecciones...</option>';
+      const res = await fetch(`https://api.tcgdex.net/v2/${currentCatalogLang}/sets`);
+      const sets = await res.json();
+      sel.innerHTML = sets.slice().reverse().map(s => {
+        const total = s.cardCount?.total ?? s.cardCount?.official ?? '?';
+        return `<option value="${s.id}">${s.name} (${total})</option>`;
+      }).join('');
+      if (sets.length) {
+        const targetId = currentCatalogSetId && [...sel.options].some(o => o.value === currentCatalogSetId)
+          ? currentCatalogSetId
+          : sel.value;
+        sel.value = targetId;
+        await loadSetCards(targetId);
+      }
+    }
+
     async function openCatalogModal(mode = 'market') {
       if (!currentUser) return openAuthModal('login');
       if (mode === 'market' && !requirePhoneForListing()) return;
@@ -648,20 +674,43 @@
       openModal('catalogModal');
       const sel = document.getElementById('setSelect');
       if (sel.options.length <= 1) {
-        const res = await fetch('https://api.tcgdex.net/v2/es/sets');
-        const sets = await res.json();
-        sel.innerHTML = sets.slice().reverse().map(s => `<option value="${s.id}">${s.name} (${s.cardCount?.official ?? '?'})</option>`).join('');
-        if (sets.length) loadSetCards(sel.value);
+        await reloadCatalogSets();
       }
     }
 
     async function loadSetCards(setId) {
       if (!setId) return;
+      currentCatalogSetId = setId;
+      const lang = document.getElementById('catalogLang')?.value || 'es';
       const grid = document.getElementById('catalogGrid');
       grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Cargando cartas...</p>';
-      const res = await fetch(`https://api.tcgdex.net/v2/es/sets/${setId}`);
-      const data = await res.json();
-      catalogCardsCache = data.cards || [];
+
+      let data = null;
+      try {
+        const res = await fetch(`https://api.tcgdex.net/v2/${lang}/sets/${setId}`);
+        if (res.ok) data = await res.json();
+      } catch (_) {}
+
+      let cards = data?.cards || [];
+      // Si el set en ES viene vacío (ej. promos/sets nuevos), probar automáticamente en EN
+      if (!cards.length && lang !== 'en') {
+        try {
+          const resEn = await fetch(`https://api.tcgdex.net/v2/en/sets/${setId}`);
+          if (resEn.ok) {
+            const dataEn = await resEn.json();
+            if (dataEn?.cards?.length) {
+              cards = dataEn.cards.map(c => ({ ...c, _fallbackLang: 'en' }));
+              toast('Este set no está completo en ES; mostrando cartas en EN.');
+            }
+          }
+        } catch (_) {}
+      }
+
+      catalogCardsCache = cards;
+      if (!cards.length) {
+        grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Esta colección aún no tiene cartas indexadas en TCGdex. Cambia a EN o usa "+ Manual".</p>';
+        return;
+      }
       renderCatalogCards(catalogCardsCache);
     }
 
@@ -673,15 +722,34 @@
       renderCatalogCards(filtered);
     }
 
-    function getCardImage(imageBase, lang = 'es') {
-      if (!imageBase) return '';
-      if (/\.(webp|png|jpg|jpeg)(\?|$)/i.test(imageBase)) return imageBase;
-      const clean = imageBase.replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
-      return `${clean}/high.webp`;
+    function buildAssetBase(cardOrBase, setId = '', localId = '', lang = 'es') {
+      if (cardOrBase && typeof cardOrBase === 'string') {
+        return cardOrBase.replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      }
+      if (cardOrBase?.image) {
+        return String(cardOrBase.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      }
+      if (setId && localId) {
+        const series = setId.replace(/[0-9].*$/, '') || 'sv';
+        return `https://assets.tcgdex.net/${lang}/${series}/${setId}/${localId}`;
+      }
+      return '';
     }
-    function handleCardImgError(imgEl, cardId, lang = 'es') {
+
+    function getCardImage(imageBase, lang = 'es') {
+      const base = buildAssetBase(imageBase, '', '', lang);
+      if (!base) return '';
+      if (/\.(webp|png|jpg|jpeg)(\?|$)/i.test(base)) return base;
+      return `${base}/high.webp`;
+    }
+
+    function handleCardImgError(imgEl, cardId, setId = '', localId = '') {
       const step = Number(imgEl.dataset.fallbackStep || '0');
+      const lang = document.getElementById('catalogLang')?.value || 'es';
       const base = (imgEl.dataset.base || '').replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      const setPrefix = setId || (cardId ? cardId.split('-')[0] : '');
+      const series = setPrefix.replace(/[0-9].*$/, '') || 'base';
+
       if (step === 0 && base) {
         imgEl.dataset.fallbackStep = '1';
         imgEl.src = `${base}/low.webp`;
@@ -692,22 +760,30 @@
         imgEl.src = `${base}/high.png`;
         return;
       }
-      if (step === 2 && cardId) {
+      if (step === 2 && setPrefix && localId) {
         imgEl.dataset.fallbackStep = '3';
-        imgEl.src = `https://assets.tcgdex.net/en/${cardId.split('-')[0] || 'base1'}/${cardId}/high.webp`;
+        imgEl.src = `https://assets.tcgdex.net/${lang}/${series}/${setPrefix}/${localId}/high.webp`;
+        return;
+      }
+      if (step === 3 && setPrefix && localId) {
+        imgEl.dataset.fallbackStep = '4';
+        imgEl.src = `https://assets.tcgdex.net/en/${series}/${setPrefix}/${localId}/high.webp`;
         return;
       }
       imgEl.onerror = null;
       imgEl.classList.add('opacity-20');
     }
+
     function renderCatalogCards(cards) {
       const grid = document.getElementById('catalogGrid');
-      grid.innerHTML = cards.slice(0, 120).map(c => {
-        const img = getCardImage(c.image);
+      const lang = document.getElementById('catalogLang')?.value || 'es';
+      grid.innerHTML = cards.map(c => {
+        const base = buildAssetBase(c, currentCatalogSetId, c.localId || '', c._fallbackLang || lang);
+        const img = base ? `${base}/high.webp` : '';
         return `
-          <button onclick="selectCatalogCard('${c.id}')" class="group rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-brand-400 transition">
+          <button onclick="selectCatalogCard('${c.id}', '${c._fallbackLang || lang}')" class="group rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-brand-400 transition">
             <div class="aspect-[2.5/3.5] rounded-lg overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center">
-              ${img ? `<img src="${img}" data-base="${c.image || ''}" onerror="handleCardImgError(this, '${c.id}')" alt="${c.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />` : '<span class="text-[10px] text-zinc-600">Sin img</span>'}
+              ${img ? `<img src="${img}" data-base="${base}" onerror="handleCardImgError(this, '${c.id}', '${currentCatalogSetId}', '${c.localId || ''}')" alt="${c.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />` : '<span class="text-[10px] text-zinc-600">Sin img</span>'}
             </div>
             <p class="text-xs font-semibold truncate">${c.name}</p>
             <p class="text-[11px] text-zinc-500">#${c.localId || ''}</p>
@@ -716,8 +792,12 @@
       }).join('');
     }
 
-    async function selectCatalogCard(cardId) {
-      const res = await fetch(`https://api.tcgdex.net/v2/es/cards/${cardId}`);
+    async function selectCatalogCard(cardId, preferredLang = null) {
+      const lang = preferredLang || document.getElementById('catalogLang')?.value || 'es';
+      let res = await fetch(`https://api.tcgdex.net/v2/${lang}/cards/${cardId}`);
+      if (!res.ok && lang !== 'en') {
+        res = await fetch(`https://api.tcgdex.net/v2/en/cards/${cardId}`);
+      }
       const card = await res.json();
       selectedCatalogCard = card;
       const cm = card.pricing?.cardmarket || {};
