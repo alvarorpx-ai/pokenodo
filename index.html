@@ -118,22 +118,12 @@
 
       <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
         <h3 class="font-bold text-base">Contacto y Perfil</h3>
-        <form id="profileForm" class="grid sm:grid-cols-3 gap-3 text-sm">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Usuario</label>
-            <input id="profUsername" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">WhatsApp (con prefijo, ej. 34600111222)</label>
+        <form id="profileForm" class="flex flex-wrap items-end gap-3 text-sm">
+          <div class="flex-1 min-w-[220px]">
+            <label class="block text-xs text-zinc-400 mb-1">Número de WhatsApp (con prefijo, ej. 34600111222)</label>
             <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
           </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Telegram (opcional)</label>
-            <input id="profTelegram" placeholder="@usuario" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          </div>
-          <div class="sm:col-span-3 flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
-          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar WhatsApp</button>
         </form>
       </div>
 
@@ -452,14 +442,47 @@
       loadMarket();
     }
 
-    function roleBadge(role) {
+    function getEffectiveRole(profile) {
+      if (!profile) return 'new_user';
+      if (profile.role === 'owner') return 'owner';
+      if (profile.role === 'seller' || profile.role === 'verified_seller') {
+        return 'seller';
+      }
+      const hasPhone = Boolean(String(profile.whatsapp_phone || '').replace(/[^0-9]/g, ''));
+      if (hasPhone || profile.role === 'phone_verified') {
+        return 'phone_verified';
+      }
+      return 'new_user';
+    }
+
+    function roleBadge(roleOrProfile) {
+      const role = typeof roleOrProfile === 'object' ? getEffectiveRole(roleOrProfile) : roleOrProfile;
       const map = {
         owner: '<span class="px-2 py-0.5 rounded text-xs bg-brand-400/20 text-brand-400">Owner</span>',
-        mod: '<span class="px-2 py-0.5 rounded text-xs bg-purple-500/20 text-purple-300">Admin</span>',
-        verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Verificado</span>',
-        user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">User</span>'
+        seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
+        verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
+        phone_verified: '<span class="px-2 py-0.5 rounded text-xs bg-sky-500/20 text-sky-300">Teléfono verificado</span>',
+        new_user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">Usuario nuevo</span>',
+        user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">Usuario nuevo</span>'
       };
-      return map[role] || map.user;
+      return map[role] || map.new_user;
+    }
+
+    function hasVerifiedPhone() {
+      return Boolean(String(currentProfile?.whatsapp_phone || '').replace(/[^0-9]/g, ''));
+    }
+
+    function requirePhoneForListing() {
+      if (!currentUser) {
+        openAuthModal('login');
+        return false;
+      }
+      if (!hasVerifiedPhone()) {
+        toast('Añade tu número de WhatsApp en Ajustes para poder publicar anuncios.');
+        showTab('settings');
+        return false;
+      }
+      return true;
     }
 
     function renderAuthArea() {
@@ -469,7 +492,7 @@
       if (currentUser && currentProfile) {
         area.innerHTML = `
           <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
-          ${roleBadge(currentProfile.role)}
+          ${roleBadge(currentProfile)}
           <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg border border-zinc-700 text-zinc-200 hover:border-brand-400 hover:text-brand-400 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
@@ -483,6 +506,7 @@
     // CATÁLOGO VISUAL TCGdex (PARA PUBLICAR EN VENTA O WISHLIST)
     async function openCatalogModal(mode = 'market') {
       if (!currentUser) return openAuthModal('login');
+      if (mode === 'market' && !requirePhoneForListing()) return;
       catalogMode = mode;
       const isWish = mode === 'wishlist';
       document.getElementById('catalogTitle').textContent = isWish ? 'Añadir a Wishlist (TCGdex)' : 'Publicar carta en venta (TCGdex)';
@@ -672,7 +696,7 @@
     }
 
     function openManualListingModal() {
-      if (!currentUser) return openAuthModal('login');
+      if (!requirePhoneForListing()) return;
       openModal('manualListingModal');
     }
 
@@ -706,9 +730,7 @@
       const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
       if (prof) {
         currentProfile = prof;
-        document.getElementById('profUsername').value = prof.username || '';
         document.getElementById('profWhatsapp').value = prof.whatsapp_phone || '';
-        document.getElementById('profTelegram').value = prof.telegram_handle || '';
       }
       await Promise.all([loadWishlist(), loadInvites()]);
     }
@@ -717,17 +739,17 @@
       e.preventDefault();
       if (!currentUser) return;
       const cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '');
-      const cleanTg = document.getElementById('profTelegram').value.trim().replace(/^@/, '');
-      const cleanUser = document.getElementById('profUsername').value.trim();
+      const nextRole = (currentProfile?.role === 'owner' || currentProfile?.role === 'seller' || currentProfile?.role === 'verified_seller')
+        ? currentProfile.role
+        : (cleanPhone ? 'phone_verified' : 'new_user');
       const { error } = await sb.from('profiles').update({
-        username: cleanUser,
         whatsapp_phone: cleanPhone || null,
-        telegram_handle: cleanTg || null
+        role: nextRole
       }).eq('id', currentUser.id);
       if (error) return toast('Error al guardar: ' + error.message);
-      currentProfile = { ...currentProfile, username: cleanUser, whatsapp_phone: cleanPhone || null, telegram_handle: cleanTg || null };
+      currentProfile = { ...currentProfile, whatsapp_phone: cleanPhone || null, role: nextRole };
       renderAuthArea();
-      toast('Ajustes guardados');
+      toast(cleanPhone ? 'WhatsApp guardado · Rol: Teléfono verificado' : 'WhatsApp eliminado');
     });
 
     function buildWhatsAppUrl(phone, cardTitle = '') {
@@ -746,7 +768,7 @@
       ]);
       document.getElementById('sellerHeader').innerHTML = `
         <h3 class="text-lg font-bold">${prof?.username || 'Vendedor'}</h3>
-        ${prof?.role ? roleBadge(prof.role) : ''}
+        ${prof ? roleBadge(prof) : ''}
       `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
@@ -840,7 +862,13 @@
     }
 
     async function markSold(id) {
-      await sb.from('marketplace_listings').update({ status: 'sold' }).eq('id', id);
+      const { error } = await sb.from('marketplace_listings').update({ status: 'sold' }).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      if (currentUser) {
+        const nextSales = Number(currentProfile?.sales_count ?? 0) + 1;
+        await sb.from('profiles').update({ sales_count: nextSales }).eq('id', currentUser.id).catch(() => {});
+        currentProfile = { ...currentProfile, sales_count: nextSales };
+      }
       toast('Marcada como vendida');
       loadMySales(); loadMarket();
     }
