@@ -6,57 +6,6 @@
   <title>PokéNodo — Mercadillo & Tienda</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-
-  <!-- MODAL PUBLICACIÓN MANUAL -->
-  <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
-        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
-      </div>
-      <form id="manualListingForm" class="space-y-3 text-sm">
-        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <div class="grid grid-cols-3 gap-2">
-          <select id="mLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option>ES</option><option>EN</option><option>JP</option>
-          </select>
-          <select id="mCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
-          </select>
-          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        </div>
-        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-          <option value="sale">En Venta</option>
-          <option value="trade">Para Cambio</option>
-          <option value="both">Venta / Cambio</option>
-        </select>
-        <div class="space-y-1.5">
-          <label class="block text-xs text-zinc-400">Foto de la carta desde galería (opcional)</label>
-          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
-        </div>
-        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL PERFIL DEL VENDEDOR -->
-  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
-        <div id="sellerHeader" class="flex items-center gap-2 flex-wrap"></div>
-        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
-      </div>
-      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-zinc-400 border-b border-zinc-800/70 flex flex-wrap gap-4 items-center"></div>
-      <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -115,7 +64,7 @@
   <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm shadow-xl"></div>
 
-    <!-- MERCADILLO C2C (AHORA ES LA PORTADA PRINCIPAL) -->
+    <!-- MERCADILLO C2C -->
     <section id="tab-market" class="tab-section space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -131,7 +80,7 @@
       <div id="marketGrid" class="binder-grid-3x3"></div>
     </section>
 
-    <!-- MIS CARTAS EN VENTA (CARPETA 3x3 PERSONAL) -->
+    <!-- MIS CARTAS EN VENTA -->
     <section id="tab-my_sales" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -143,7 +92,6 @@
       <div id="mySalesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
     </section>
-
 
     <!-- TIENDA -->
     <section id="tab-store" class="tab-section hidden space-y-5">
@@ -161,15 +109,13 @@
       <div id="storeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-
-    <!-- AJUSTES (PERFIL, WISHLIST E INVITACIONES) -->
+    <!-- AJUSTES -->
     <section id="tab-settings" class="tab-section hidden space-y-6">
       <div>
         <h2 class="text-2xl font-bold">Ajustes de Cuenta</h2>
         <p class="text-zinc-400 text-sm">Configura tu WhatsApp/Telegram para ventas, revisa tu Wishlist y gestiona tus invitaciones.</p>
       </div>
 
-      <!-- Perfil y contacto -->
       <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
         <h3 class="font-bold text-base">Contacto y Perfil</h3>
         <form id="profileForm" class="grid sm:grid-cols-3 gap-3 text-sm">
@@ -191,7 +137,6 @@
         </form>
       </div>
 
-      <!-- Wishlist dentro de Ajustes -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -203,7 +148,6 @@
         <div id="wishlistGrid" class="binder-grid-3x3"></div>
       </div>
 
-      <!-- Invitaciones dentro de Ajustes -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -273,7 +217,7 @@
     </div>
   </div>
 
-  <!-- MODAL CATÁLOGO VISUAL (TCGdex) -->
+  <!-- MODAL CATÁLOGO VISUAL -->
   <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 md:p-6">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
@@ -337,7 +281,56 @@
     </div>
   </div>
 
-  <!-- MODAL NUEVO PRODUCTO TIENDA (OWNER) -->
+  <!-- MODAL PUBLICACIÓN MANUAL -->
+  <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
+        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="manualListingForm" class="space-y-3 text-sm">
+        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="mLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <select id="mCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <option value="sale">En Venta</option>
+          <option value="trade">Para Cambio</option>
+          <option value="both">Venta / Cambio</option>
+        </select>
+        <div class="space-y-1.5">
+          <label class="block text-xs text-zinc-400">Foto de la carta desde galería (opcional)</label>
+          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+        </div>
+        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PERFIL DEL VENDEDOR -->
+  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+        <div id="sellerHeader" class="flex items-center gap-2 flex-wrap"></div>
+        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-zinc-400 border-b border-zinc-800/70 flex flex-wrap gap-4 items-center"></div>
+      <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO PRODUCTO TIENDA -->
   <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex justify-between items-center">
@@ -439,18 +432,7 @@
         toast('Sesión iniciada');
       }
       closeModal('authModal');
-      sb.auth.onAuthStateChange(async (_event, session) => {
-      currentUser = session?.user || null;
-      if (currentUser) {
-        const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-        currentProfile = data;
-      } else {
-        currentProfile = null;
-      }
-      renderAuthArea();
-    });
-
-    initSession();
+      await initSession();
     });
 
     async function logout() {
@@ -768,13 +750,17 @@
       `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
-      const waUrl = buildWhatsAppUrl(prof?.whatsapp_phone, listingTitle || (listings?.[0]?.title || 'una carta'));
+      const rawPhone = prof?.whatsapp_phone || '';
+      const waUrl = buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta'));
+      const waActionHtml = waUrl
+        ? `<a href="${waUrl}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition">Escribir por WhatsApp</a>`
+        : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 border border-zinc-700">Sin WhatsApp en perfil</span>`;
       document.getElementById('sellerMeta').innerHTML = `
         <span>Intercambios: <strong class="text-zinc-200">${prof?.total_trades ?? 0}</strong></span>
         <span>Reputación: <strong class="text-zinc-200">${Number(prof?.reputation_score ?? 0).toFixed(1)}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
-        ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400">Escribir por WhatsApp</a>` : ''}
+        ${waActionHtml}
       `;
       const grid = document.getElementById('sellerListingsGrid');
       if (!listings?.length) {
@@ -937,6 +923,7 @@
     }
 
     initSession();
+
   </script>
 </body>
 </html>
