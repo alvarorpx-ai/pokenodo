@@ -77,6 +77,60 @@
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Catálogo</button>
         </div>
       </div>
+      <!-- BARRA DE FILTROS DEL MERCADILLO -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <input id="fSearch" oninput="applyMarketFilters()" placeholder="Buscar carta por nombre o #nº..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm pr-14" />
+            <button type="button" onclick="document.getElementById('fSearch').value=''; applyMarketFilters()" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-zinc-400 hover:text-white px-1.5 py-0.5 rounded bg-zinc-800">Limpiar</button>
+          </div>
+          <input id="fMinPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Mín €" class="w-24 px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+          <input id="fMaxPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Máx €" class="w-24 px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+          <select id="fSort" onchange="applyMarketFilters()" class="px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+            <option value="recent">Más recientes</option>
+            <option value="price_asc">Precio: menor a mayor</option>
+            <option value="price_desc">Precio: mayor a menor</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="fType" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="">Tipo: Todos</option>
+            <option value="sale">Venta</option>
+            <option value="trade">Cambio</option>
+            <option value="both">Venta / Cambio</option>
+          </select>
+          <select id="fLang" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="">Idioma: Todos</option>
+            <option value="ES">ES</option>
+            <option value="EN">EN</option>
+            <option value="JP">JP</option>
+          </select>
+          <select id="fCond" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="">Estado: Todos</option>
+            <option value="NM">NM</option>
+            <option value="EX">EX</option>
+            <option value="GD">GD</option>
+            <option value="PL">PL</option>
+            <option value="PO">PO</option>
+          </select>
+          <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 max-w-[160px]">
+            <option value="">Provincia: Todas</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 cursor-pointer">
+            <input id="fWishlistOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-brand-400" />
+            <span>En mi Wishlist</span>
+          </label>
+          <div class="ml-auto flex gap-1.5">
+            <button type="button" onclick="setPricePreset('', '5')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">≤ 5 €</button>
+            <button type="button" onclick="setPricePreset('5', '20')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">5–20 €</button>
+            <button type="button" onclick="setPricePreset('20', '')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">20 €+</button>
+            <button type="button" onclick="resetMarketFilters()" class="px-2 py-1 rounded-md border border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-[11px]">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="marketCount" class="text-xs text-zinc-400"></div>
       <div id="marketGrid" class="binder-grid-3x3"></div>
     </section>
 
@@ -119,11 +173,17 @@
       <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
         <h3 class="font-bold text-base">Contacto y Perfil</h3>
         <form id="profileForm" class="flex flex-wrap items-end gap-3 text-sm">
-          <div class="flex-1 min-w-[220px]">
+          <div class="flex-1 min-w-[200px]">
             <label class="block text-xs text-zinc-400 mb-1">Número de WhatsApp (con prefijo, ej. 34600111222)</label>
             <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
           </div>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar WhatsApp</button>
+          <div class="flex-1 min-w-[180px]">
+            <label class="block text-xs text-zinc-400 mb-1">Provincia</label>
+            <select id="profProvince" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+              <option value="">Selecciona provincia...</option>
+            </select>
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
         </form>
       </div>
 
@@ -199,6 +259,9 @@
       </div>
       <form id="authForm" class="space-y-3">
         <input id="authUsername" type="text" placeholder="Nombre de usuario" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+        <select id="authProvince" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+          <option value="">Selecciona tu provincia</option>
+        </select>
         <input id="authInvite" type="text" placeholder="Código de invitación (POKE-...)" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm uppercase" />
         <input id="authEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
         <input id="authPassword" type="password" required placeholder="Contraseña" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
@@ -308,6 +371,47 @@
     </div>
   </div>
 
+
+  <!-- MODAL EDITAR ANUNCIO -->
+  <div id="editListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Editar anuncio</h3>
+        <button type="button" onclick="closeModal('editListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="editListingForm" class="space-y-3 text-sm">
+        <input id="eId" type="hidden" />
+        <input id="eTitle" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="eLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <select id="eCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="ePrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="eType" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="sale">En Venta</option>
+            <option value="trade">Para Cambio</option>
+            <option value="both">Venta / Cambio</option>
+          </select>
+          <select id="eStatus" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="active">Activa</option>
+            <option value="reserved">Reservada</option>
+            <option value="sold">Vendida</option>
+          </select>
+        </div>
+        <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('editListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL PERFIL DEL VENDEDOR -->
   <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
@@ -369,6 +473,16 @@
 
     const COND_MULT = { NM: 1.0, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.4 };
 
+    const SPAIN_PROVINCES = [
+      'Álava','Albacete','Alicante','Almería','Asturias','Ávila','Badajoz','Barcelona','Burgos','Cáceres',
+      'Cádiz','Cantabria','Castellón','Ceuta','Ciudad Real','Córdoba','Cuenca','Girona','Granada','Guadalajara',
+      'Guipúzcoa','Huelva','Huesca','Illes Balears','Jaén','La Coruña','La Rioja','Las Palmas','León','Lérida',
+      'Lugo','Madrid','Málaga','Melilla','Murcia','Navarra','Ourense','Palencia','Pontevedra','Salamanca',
+      'Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid',
+      'Vizcaya','Zamora','Zaragoza'
+    ];
+
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -393,6 +507,8 @@
       authMode = mode;
       document.getElementById('authModalTitle').textContent = mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta (invitación)';
       document.getElementById('authUsername').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authProvince').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authProvince').required = (mode === 'signup');
       document.getElementById('authInvite').classList.toggle('hidden', mode === 'login');
       document.getElementById('authInvite').required = (mode === 'signup');
       openModal('authModal');
@@ -403,6 +519,7 @@
       const email = document.getElementById('authEmail').value;
       const password = document.getElementById('authPassword').value;
       const username = document.getElementById('authUsername').value.trim();
+      const province = document.getElementById('authProvince').value;
       const inviteCode = document.getElementById('authInvite').value.trim().toUpperCase();
 
       if (authMode === 'signup') {
@@ -414,7 +531,10 @@
           options: { data: { username }, emailRedirectTo: window.location.origin + window.location.pathname }
         });
         if (error) return toast('Error: ' + error.message);
-        if (signData.session) await sb.rpc('redeem_invite_code', { p_code: inviteCode });
+        if (signData.session) {
+          await sb.rpc('redeem_invite_code', { p_code: inviteCode });
+          if (province) await sb.from('profiles').update({ province }).eq('id', signData.user.id);
+        }
         toast('Registro completado.');
       } else {
         const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -673,14 +793,35 @@
       reader.readAsDataURL(file);
     }
 
+    async function compressImageFile(file, maxSide = 1280, quality = 0.8) {
+      return await new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) { height = Math.round(height * (maxSide / width)); width = maxSide; }
+            else { width = Math.round(width * (maxSide / height)); height = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
     async function uploadCardPhotoIfAny(fileInputId, fallbackUrl = null) {
       const input = document.getElementById(fileInputId);
-      const file = input?.files?.[0];
-      if (!file) return fallbackUrl;
+      const rawFile = input?.files?.[0];
+      if (!rawFile) return fallbackUrl;
+      const file = await compressImageFile(rawFile);
       try {
-        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-        const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
-        const { error } = await sb.storage.from('card-photos').upload(path, file, { upsert: false });
+        const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error } = await sb.storage.from('card-photos').upload(path, file, { upsert: false, contentType: 'image/jpeg' });
         if (!error) {
           const { data } = sb.storage.from('card-photos').getPublicUrl(path);
           if (data?.publicUrl) return data.publicUrl;
@@ -731,6 +872,7 @@
       if (prof) {
         currentProfile = prof;
         document.getElementById('profWhatsapp').value = prof.whatsapp_phone || '';
+        document.getElementById('profProvince').value = prof.province || '';
       }
       await Promise.all([loadWishlist(), loadInvites()]);
     }
@@ -739,13 +881,15 @@
       e.preventDefault();
       if (!currentUser) return;
       const cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '');
+      const cleanProv = document.getElementById('profProvince').value || null;
       const { error } = await sb.from('profiles').update({
-        whatsapp_phone: cleanPhone || null
+        whatsapp_phone: cleanPhone || null,
+        province: cleanProv
       }).eq('id', currentUser.id);
       if (error) return toast('Error al guardar: ' + error.message);
-      currentProfile = { ...currentProfile, whatsapp_phone: cleanPhone || null };
+      currentProfile = { ...currentProfile, whatsapp_phone: cleanPhone || null, province: cleanProv };
       renderAuthArea();
-      toast(cleanPhone ? 'WhatsApp guardado · Rol: Teléfono verificado' : 'WhatsApp eliminado');
+      toast(cleanPhone ? 'Ajustes guardados · Rol: Teléfono verificado' : 'Ajustes guardados');
     });
 
     function buildWhatsAppUrl(phone, cardTitle = '') {
@@ -769,13 +913,18 @@
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
       const rawPhone = prof?.whatsapp_phone || '';
+      const displayPhone = String(rawPhone).replace(/^\+?34/, '').replace(/[^0-9]/g, '');
       const waUrl = buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta'));
       const waActionHtml = waUrl
-        ? `<a href="${waUrl}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition">Escribir por WhatsApp</a>`
+        ? `<div class="ml-auto flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 font-mono text-[11px]">${displayPhone || rawPhone}</span>
+            <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-zinc-200 hover:bg-zinc-800 text-[11px]">Copiar nº</button>
+            <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
+           </div>`
         : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 border border-zinc-700">Sin WhatsApp en perfil</span>`;
       document.getElementById('sellerMeta').innerHTML = `
+        ${prof?.province ? `<span>Provincia: <strong class="text-zinc-200">${prof.province}</strong></span>` : ''}
         <span>Intercambios: <strong class="text-zinc-200">${prof?.total_trades ?? 0}</strong></span>
-        <span>Reputación: <strong class="text-zinc-200">${Number(prof?.reputation_score ?? 0).toFixed(1)}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
         ${waActionHtml}
@@ -803,27 +952,111 @@
       document.getElementById('marketGrid').className = compactMarket ? 'binder-grid-3x3' : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4';
     }
 
+    let marketListingsCache = [];
+    let wishlistNamesCache = new Set();
+
+    function populateProvinceSelects() {
+      const opts = SPAIN_PROVINCES.map(p => `<option value="${p}">${p}</option>`).join('');
+      const f = document.getElementById('fProvince');
+      const a = document.getElementById('authProvince');
+      const p = document.getElementById('profProvince');
+      if (f && f.options.length <= 1) f.insertAdjacentHTML('beforeend', opts);
+      if (a && a.options.length <= 1) a.insertAdjacentHTML('beforeend', opts);
+      if (p && p.options.length <= 1) p.insertAdjacentHTML('beforeend', opts);
+    }
+
+    function setPricePreset(minV, maxV) {
+      document.getElementById('fMinPrice').value = minV;
+      document.getElementById('fMaxPrice').value = maxV;
+      applyMarketFilters();
+    }
+
+    function resetMarketFilters() {
+      ['fSearch','fMinPrice','fMaxPrice','fType','fLang','fCond','fProvince'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('fSort').value = 'recent';
+      document.getElementById('fWishlistOnly').checked = false;
+      applyMarketFilters();
+    }
+
+    function isWishlistMatch(title) {
+      const t = String(title || '').toLowerCase();
+      for (const name of wishlistNamesCache) {
+        if (name && t.includes(name)) return true;
+      }
+      return false;
+    }
+
     async function loadMarket() {
-      const { data, error } = await sb.from('marketplace_listings').select('*, profiles(username, role)').eq('status', 'active').order('created_at', { ascending: false });
+      populateProvinceSelects();
+      const [{ data, error }, wishRes] = await Promise.all([
+        sb.from('marketplace_listings').select('*, profiles(username, role, province)').in('status', ['active', 'reserved']).order('created_at', { ascending: false }),
+        currentUser ? sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id) : Promise.resolve({ data: [] })
+      ]);
       const grid = document.getElementById('marketGrid');
       if (error) return grid.innerHTML = `<p class="text-red-400 text-sm col-span-full">Error: ${error.message}</p>`;
-      if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Aún no hay cartas publicadas. ¡Sé el primero con "+ Publicar carta"!</p>';
+      marketListingsCache = data || [];
+      wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
+      applyMarketFilters();
+    }
+
+    function applyMarketFilters() {
+      const grid = document.getElementById('marketGrid');
+      const countEl = document.getElementById('marketCount');
+      const q = (document.getElementById('fSearch')?.value || '').trim().toLowerCase();
+      const minP = document.getElementById('fMinPrice')?.value;
+      const maxP = document.getElementById('fMaxPrice')?.value;
+      const type = document.getElementById('fType')?.value || '';
+      const lang = document.getElementById('fLang')?.value || '';
+      const cond = document.getElementById('fCond')?.value || '';
+      const prov = document.getElementById('fProvince')?.value || '';
+      const sort = document.getElementById('fSort')?.value || 'recent';
+      const wishOnly = Boolean(document.getElementById('fWishlistOnly')?.checked);
+
+      let list = marketListingsCache.filter(l => {
+        if (q && !(String(l.title || '').toLowerCase().includes(q) || String(l.set_name || '').toLowerCase().includes(q))) return false;
+        const price = Number(l.price || 0);
+        if (minP !== '' && price < Number(minP)) return false;
+        if (maxP !== '' && price > Number(maxP)) return false;
+        if (type && l.type !== type) return false;
+        if (lang && l.language !== lang) return false;
+        if (cond && l.condition !== cond) return false;
+        if (prov && (l.profiles?.province || '') !== prov) return false;
+        if (wishOnly && !isWishlistMatch(l.title)) return false;
+        return true;
+      });
+
+      if (sort === 'price_asc') list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      if (sort === 'price_desc') list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+
+      if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
+      if (!list.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">No hay cartas que coincidan con esos filtros.</p>';
+
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
-      grid.innerHTML = data.map((l, idx) => `
-        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400/70 transition">
+      grid.innerHTML = list.map((l, idx) => {
+        const wishHit = isWishlistMatch(l.title);
+        const isReserved = l.status === 'reserved';
+        return `
+        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-zinc-800'} bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
           <div class="relative">
-            ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
-            ${idx < 6 ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brand-400 text-zinc-950 text-[10px] font-bold">Reciente</span>' : ''}
+            ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
+            <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
+              ${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold">Reservada</span>' : (idx < 6 && sort === 'recent' ? '<span class="px-1.5 py-0.5 rounded bg-brand-400 text-zinc-950 text-[10px] font-bold">Reciente</span>' : '')}
+              ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+            </div>
           </div>
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
             <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
-            <p class="text-[11px] text-emerald-400 truncate hover:underline">Ver vendedor: ${l.profiles?.username || 'Usuario'}</p>
+            <p class="text-[11px] text-emerald-400 truncate hover:underline">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</p>
           </div>
           ${l.description ? `<p class="text-[11px] text-zinc-400 line-clamp-2 border-t border-zinc-800 pt-1.5">${l.description}</p>` : ''}
           ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // MIS CARTAS EN VENTA
@@ -834,8 +1067,9 @@
         stats.innerHTML = '';
         return grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>';
       }
-      const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).eq('status', 'active').order('created_at', { ascending: false });
+      const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).in('status', ['active', 'reserved']).order('created_at', { ascending: false });
       const items = data || [];
+      window._mySalesCache = items;
       const total = items.reduce((a, x) => a + Number(x.price || 0), 0);
       stats.innerHTML = `
         <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
@@ -849,12 +1083,55 @@
             <p class="text-xs font-semibold truncate">${l.title}</p>
             <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${Number(l.price).toFixed(2)} €</span></p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="markSold('${l.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[11px] font-semibold">Vendida</button>
-            <button onclick="removeListing('${l.id}')" class="flex-1 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-[11px]">Retirar</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[11px] font-semibold">Editar</button>
+            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-500 text-zinc-950' : 'bg-amber-500/20 text-amber-300'} text-[11px] font-semibold">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
+            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[11px] font-semibold">Vendida</button>
+            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-zinc-800 text-red-300 text-[11px]">Retirar</button>
           </div>
         </div>
       `).join('');
+    }
+
+
+    function openEditListingModal(id) {
+      const l = (window._mySalesCache || []).find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('eId').value = l.id;
+      document.getElementById('eTitle').value = l.title || '';
+      document.getElementById('eLang').value = l.language || 'ES';
+      document.getElementById('eCond').value = l.condition || 'NM';
+      document.getElementById('ePrice').value = l.price ?? '';
+      document.getElementById('eType').value = l.type || 'sale';
+      document.getElementById('eStatus').value = l.status || 'active';
+      document.getElementById('eDesc').value = l.description || '';
+      openModal('editListingModal');
+    }
+
+    document.getElementById('editListingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('eId').value;
+      const { error } = await sb.from('marketplace_listings').update({
+        title: document.getElementById('eTitle').value.trim(),
+        language: document.getElementById('eLang').value,
+        condition: document.getElementById('eCond').value,
+        price: Number(document.getElementById('ePrice').value || 0),
+        type: document.getElementById('eType').value,
+        status: document.getElementById('eStatus').value,
+        description: document.getElementById('eDesc').value.trim()
+      }).eq('id', id);
+      if (error) return toast('Error al editar: ' + error.message);
+      closeModal('editListingModal');
+      toast('Anuncio actualizado');
+      loadMySales(); loadMarket();
+    });
+
+    async function toggleReserve(id, currentStatus) {
+      const next = currentStatus === 'reserved' ? 'active' : 'reserved';
+      const { error } = await sb.from('marketplace_listings').update({ status: next }).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast(next === 'reserved' ? 'Marcada como reservada' : 'Reserva liberada');
+      loadMySales(); loadMarket();
     }
 
     async function markSold(id) {
@@ -946,6 +1223,7 @@
       }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-zinc-500">Sin productos.</td></tr>';
     }
 
+    populateProvinceSelects();
     initSession();
 
   </script>
