@@ -644,22 +644,84 @@
     let currentCatalogLang = 'es';
     let currentCatalogSetId = '';
 
+    function inferSetYear(setObj) {
+      const rawDate = setObj?.releaseDate || setObj?.date || '';
+      const m = String(rawDate).match(/(\d{4})/);
+      if (m) return m[1];
+      const id = String(setObj?.id || '').toLowerCase();
+      if (id.startsWith('me')) return '2025–2026';
+      if (id.startsWith('sv')) return '2023–2025';
+      if (id.startsWith('swsh')) return '2020–2023';
+      if (id.startsWith('sm')) return '2017–2019';
+      if (id.startsWith('xy')) return '2014–2016';
+      if (id.startsWith('bw')) return '2011–2013';
+      if (id.startsWith('hgss') || id.startsWith('col')) return '2009–2010';
+      if (id.startsWith('dp') || id.startsWith('pl')) return '2006–2009';
+      if (id.startsWith('ex')) return '2003–2006';
+      if (id.startsWith('base') || id.startsWith('neo') || id.startsWith('gym') || id.startsWith('ecard')) return '1999–2003';
+      return 'Sin fecha';
+    }
+
+    async function enrichSetsWithYear(sets, lang) {
+      const batchSize = 8;
+      const out = new Array(sets.length);
+      for (let i = 0; i < sets.length; i += batchSize) {
+        const chunk = sets.slice(i, i + batchSize);
+        const results = await Promise.all(chunk.map(async (s) => {
+          try {
+            const r = await fetch(`https://api.tcgdex.net/v2/${lang}/sets/${s.id}`);
+            if (r.ok) {
+              const d = await r.json();
+              return { ...s, releaseDate: d?.releaseDate || s.releaseDate || '' };
+            }
+          } catch (_) {}
+          return s;
+        }));
+        results.forEach((item, idx) => { out[i + idx] = item; });
+      }
+      return out;
+    }
+
     async function reloadCatalogSets() {
       currentCatalogLang = document.getElementById('catalogLang')?.value || 'es';
       const sel = document.getElementById('setSelect');
       sel.innerHTML = '<option value="">Cargando colecciones...</option>';
       const res = await fetch(`https://api.tcgdex.net/v2/${currentCatalogLang}/sets`);
-      const sets = await res.json();
-      sel.innerHTML = sets.slice().reverse().map(s => {
-        const total = s.cardCount?.total ?? s.cardCount?.official ?? '?';
-        return `<option value="${s.id}">${s.name} (${total})</option>`;
+      const rawSets = await res.json();
+      const enriched = await enrichSetsWithYear(rawSets, currentCatalogLang);
+
+      const groups = new Map();
+      for (const s of enriched) {
+        const year = inferSetYear(s);
+        if (!groups.has(year)) groups.set(year, []);
+        groups.get(year).push(s);
+      }
+
+      const sortedYears = [...groups.keys()].sort((a, b) => {
+        const na = parseInt(a, 10);
+        const nb = parseInt(b, 10);
+        if (!isNaN(na) && !isNaN(nb)) return nb - na;
+        if (!isNaN(na)) return -1;
+        if (!isNaN(nb)) return 1;
+        return String(b).localeCompare(String(a));
+      });
+
+      sel.innerHTML = sortedYears.map(year => {
+        const items = groups.get(year).slice().reverse().map(s => {
+          const total = s.cardCount?.total ?? s.cardCount?.official ?? '?';
+          return `<option value="${s.id}">${s.name} (${total})</option>`;
+        }).join('');
+        return `<optgroup label="${year}">${items}</optgroup>`;
       }).join('');
-      if (sets.length) {
+
+      if (enriched.length) {
         const targetId = currentCatalogSetId && [...sel.options].some(o => o.value === currentCatalogSetId)
           ? currentCatalogSetId
-          : sel.value;
-        sel.value = targetId;
-        await loadSetCards(targetId);
+          : sel.options[0]?.value;
+        if (targetId) {
+          sel.value = targetId;
+          await loadSetCards(targetId);
+        }
       }
     }
 
@@ -777,7 +839,8 @@
     function renderCatalogCards(cards) {
       const grid = document.getElementById('catalogGrid');
       const lang = document.getElementById('catalogLang')?.value || 'es';
-      grid.innerHTML = cards.map(c => {
+      const countBadge = `<div class="col-span-full flex items-center justify-between text-xs text-zinc-400 pb-1 border-b border-zinc-800/70"><span>Mostrando <strong class="text-zinc-200">${cards.length}</strong> cartas de la colección</span><span>Desplázate para verlas todas</span></div>`;
+      grid.innerHTML = countBadge + cards.map(c => {
         const base = buildAssetBase(c, currentCatalogSetId, c.localId || '', c._fallbackLang || lang);
         const img = base ? `${base}/high.webp` : '';
         return `
