@@ -7,55 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- MODAL PUBLICACIÓN MANUAL -->
-  <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
-        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
-      </div>
-      <form id="manualListingForm" class="space-y-3 text-sm">
-        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <div class="grid grid-cols-3 gap-2">
-          <select id="mLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option>ES</option><option>EN</option><option>JP</option>
-          </select>
-          <select id="mCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
-          </select>
-          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        </div>
-        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
-          <option value="sale">En Venta</option>
-          <option value="trade">Para Cambio</option>
-          <option value="both">Venta / Cambio</option>
-        </select>
-        <div class="space-y-1.5">
-          <label class="block text-xs text-zinc-400">Foto de la carta desde galería (opcional)</label>
-          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
-        </div>
-        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL PERFIL DEL VENDEDOR -->
-  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
-        <div id="sellerHeader" class="flex items-center gap-2 flex-wrap"></div>
-        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
-      </div>
-      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-zinc-400 border-b border-zinc-800/70 flex flex-wrap gap-4"></div>
-      <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -92,9 +43,7 @@
       <nav class="hidden md:flex items-center gap-1 text-sm">
         <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="market">Mercadillo</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="my_sales">Mis Cartas en Venta</button>
-        <button onclick="showTab('wishlist')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="wishlist">Wishlist</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="store">Tienda</button>
-        <button onclick="showTab('invites')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="invites">Invitaciones</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-brand-500/15 text-brand-400 border border-brand-500/30" data-tab="owner">Owner</button>
       </nav>
 
@@ -109,9 +58,8 @@
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-zinc-900/95 border-t border-zinc-800 flex justify-around py-2 text-[11px]">
     <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-brand-400 font-semibold"><span>Mercado</span></button>
     <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>En Venta</span></button>
-    <button onclick="showTab('wishlist')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Wishlist</span></button>
     <button onclick="showTab('store')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Tienda</span></button>
-    <button onclick="showTab('invites')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Invites</span></button>
+    <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Ajustes</span></button>
   </nav>
 
   <main class="max-w-7xl mx-auto px-4 py-6">
@@ -146,17 +94,6 @@
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
     </section>
 
-    <!-- WISHLIST -->
-    <section id="tab-wishlist" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Mi Wishlist</h2>
-          <p class="text-zinc-400 text-sm">Cartas que buscas para completar sets o intercambiar en el grupo.</p>
-        </div>
-        <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
-      </div>
-      <div id="wishlistGrid" class="binder-grid-3x3"></div>
-    </section>
 
     <!-- TIENDA -->
     <section id="tab-store" class="tab-section hidden space-y-5">
@@ -196,6 +133,73 @@
           </thead>
           <tbody id="invitesBody" class="divide-y divide-zinc-800"></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- AJUSTES (PERFIL, WISHLIST E INVITACIONES) -->
+    <section id="tab-settings" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold">Ajustes de Cuenta</h2>
+        <p class="text-zinc-400 text-sm">Configura tu WhatsApp/Telegram para ventas, revisa tu Wishlist y gestiona tus invitaciones.</p>
+      </div>
+
+      <!-- Perfil y contacto -->
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
+        <h3 class="font-bold text-base">Contacto y Perfil</h3>
+        <form id="profileForm" class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Usuario</label>
+            <input id="profUsername" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">WhatsApp (con prefijo, ej. 34600111222)</label>
+            <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Telegram (opcional)</label>
+            <input id="profTelegram" placeholder="@usuario" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          </div>
+          <div class="sm:col-span-3 flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Wishlist dentro de Ajustes -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-bold">Mi Wishlist</h3>
+            <p class="text-zinc-400 text-xs">Cartas que buscas para completar sets o intercambiar.</p>
+          </div>
+          <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
+        </div>
+        <div id="wishlistGrid" class="binder-grid-3x3"></div>
+      </div>
+
+      <!-- Invitaciones dentro de Ajustes -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-bold">Mis Invitaciones</h3>
+            <p class="text-zinc-400 text-xs">Cada miembro dispone de 5 invitaciones para traer gente de confianza.</p>
+          </div>
+          <button id="genInviteBtn" onclick="generateInvite()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Generar código</button>
+        </div>
+        <div id="invitesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-zinc-400 border-b border-zinc-800">
+              <tr>
+                <th class="px-4 py-3">Código</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="invitesBody" class="divide-y divide-zinc-800"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -437,7 +441,14 @@
       const isOwner = currentProfile?.role === 'owner';
       document.getElementById('ownerNavBtn').classList.toggle('hidden', !isOwner);
       if (currentUser && currentProfile) {
-        area.innerHTML = `<span class="hidden sm:inline font-medium">${currentProfile.username}</span>${roleBadge(currentProfile.role)}<button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-xs">Salir</button>`;
+        area.innerHTML = `
+          <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
+          ${roleBadge(currentProfile.role)}
+          <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg border border-zinc-700 text-zinc-200 hover:border-brand-400 hover:text-brand-400 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-xs">Salir</button>
+        `;
       } else {
         area.innerHTML = `<button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700">Entrar</button><button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-zinc-950 font-semibold">Registrarse</button>`;
       }
@@ -660,7 +671,47 @@
       loadMarket(); loadMySales();
     });
 
-    async function openSellerProfile(sellerId) {
+
+    async function loadSettings() {
+      if (!currentUser) {
+        document.getElementById('wishlistGrid').innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tu configuración.</p>';
+        return;
+      }
+      const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (prof) {
+        currentProfile = prof;
+        document.getElementById('profUsername').value = prof.username || '';
+        document.getElementById('profWhatsapp').value = prof.whatsapp_phone || '';
+        document.getElementById('profTelegram').value = prof.telegram_handle || '';
+      }
+      await Promise.all([loadWishlist(), loadInvites()]);
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '');
+      const cleanTg = document.getElementById('profTelegram').value.trim().replace(/^@/, '');
+      const cleanUser = document.getElementById('profUsername').value.trim();
+      const { error } = await sb.from('profiles').update({
+        username: cleanUser,
+        whatsapp_phone: cleanPhone || null,
+        telegram_handle: cleanTg || null
+      }).eq('id', currentUser.id);
+      if (error) return toast('Error al guardar: ' + error.message);
+      currentProfile = { ...currentProfile, username: cleanUser, whatsapp_phone: cleanPhone || null, telegram_handle: cleanTg || null };
+      renderAuthArea();
+      toast('Ajustes guardados');
+    });
+
+    function buildWhatsAppUrl(phone, cardTitle = '') {
+      const digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (!digits) return null;
+      const text = encodeURIComponent(`Hola! Vi tu carta "${cardTitle}" en PokéNodo, ¿sigue disponible?`);
+      return `https://wa.me/${digits}?text=${text}`;
+    }
+
+    async function openSellerProfile(sellerId, listingTitle = '') {
       if (!sellerId) return;
       openModal('sellerModal');
       const [{ data: prof }, { data: listings }] = await Promise.all([
@@ -673,12 +724,13 @@
       `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
-      if (prof?.whatsapp_phone) contacts.push(`WhatsApp: ${prof.whatsapp_phone}`);
+      const waUrl = buildWhatsAppUrl(prof?.whatsapp_phone, listingTitle || (listings?.[0]?.title || 'una carta'));
       document.getElementById('sellerMeta').innerHTML = `
         <span>Intercambios: <strong class="text-zinc-200">${prof?.total_trades ?? 0}</strong></span>
         <span>Reputación: <strong class="text-zinc-200">${Number(prof?.reputation_score ?? 0).toFixed(1)}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
-        ${contacts.length ? `<span class="text-emerald-400">${contacts.join(' · ')}</span>` : ''}
+        ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
+        ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400">Escribir por WhatsApp</a>` : ''}
       `;
       const grid = document.getElementById('sellerListingsGrid');
       if (!listings?.length) {
@@ -710,7 +762,7 @@
       if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Aún no hay cartas publicadas. ¡Sé el primero con "+ Publicar carta"!</p>';
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
       grid.innerHTML = data.map((l, idx) => `
-        <div onclick="openSellerProfile('${l.seller_id}')" class="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400/70 transition">
+        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400/70 transition">
           <div class="relative">
             ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
             ${idx < 6 ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brand-400 text-zinc-950 text-[10px] font-bold">Reciente</span>' : ''}
