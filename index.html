@@ -229,6 +229,37 @@
       </div>
       <div id="mySalesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
+
+      <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Confirmar compra con código de un solo uso</h3>
+          <p class="text-xs text-slate-600">Introduce el código que te dio el vendedor para validar el trato y enviar tu valoración (la revisará un moderador).</p>
+          <form id="tradeRedeemForm" class="space-y-2 text-xs">
+            <div class="flex gap-2">
+              <input id="tradeCodeInput" required placeholder="TRATO-XXXXXX" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 uppercase font-mono" />
+              <select id="tradeRatingInput" class="px-2.5 py-2 rounded-lg border border-slate-300">
+                <option value="5">5 ★</option>
+                <option value="4">4 ★</option>
+                <option value="3">3 ★</option>
+                <option value="2">2 ★</option>
+                <option value="1">1 ★</option>
+              </select>
+            </div>
+            <input id="tradeCommentInput" placeholder="Comentario corto del trato (opcional)" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            <button type="submit" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Confirmar trato y valorar</button>
+          </form>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900">Historial de ventas y códigos</h3>
+            <button type="button" onclick="loadSalesHistory()" class="text-xs text-red-600 font-semibold hover:underline">Actualizar</button>
+          </div>
+          <div id="salesHistoryList" class="space-y-2 text-xs max-h-60 overflow-y-auto">
+            <p class="text-slate-500">Sin ventas registradas aún.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TIENDA -->
@@ -346,6 +377,46 @@
               </tr>
             </thead>
             <tbody id="modReportsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Valoraciones pendientes de verificación</h3>
+          <button type="button" onclick="loadPendingReviews()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Vendedor</th>
+                <th class="px-4 py-3">Nota</th>
+                <th class="px-4 py-3">Comentario</th>
+                <th class="px-4 py-3 text-right">Verificación</th>
+              </tr>
+            </thead>
+            <tbody id="modReviewsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerUsersSection" class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Gestión de Usuarios y Roles (Owner)</h3>
+          <button type="button" onclick="loadOwnerUsers()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Provincia</th>
+                <th class="px-4 py-3">Tratos</th>
+                <th class="px-4 py-3">Rol</th>
+              </tr>
+            </thead>
+            <tbody id="ownerUsersBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -648,6 +719,9 @@
             Ver perfil del vendedor y contacto
           </button>
           <div class="flex gap-2">
+            <button id="ldShareBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold text-xs hover:bg-slate-100 transition">
+              Compartir
+            </button>
             <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
               Reportar anuncio
             </button>
@@ -782,7 +856,7 @@
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
-      if (tab === 'owner') { loadOwnerProducts(); loadModReports(); }
+      if (tab === 'owner') { loadOwnerProducts(); loadModReports(); loadPendingReviews(); loadOwnerUsers(); }
     }
 
     function openAuthModal(mode) {
@@ -881,6 +955,8 @@
       renderAuthArea();
       loadNotifications().catch(() => {});
       await loadMarket();
+      const qListing = new URLSearchParams(window.location.search).get('listing');
+      if (qListing && marketListingsCache.some(x => String(x.id) === String(qListing))) openListingDetail(qListing);
       sessionInitialized = true;
 
       // Reintento breve por si Supabase terminó de refrescar el token justo después de pintar
@@ -1918,6 +1994,144 @@
       loadMarket();
     }
 
+
+    // -------- COMPARTIR ANUNCIO --------
+    async function shareListing(id, title = '') {
+      const url = `${window.location.origin}${window.location.pathname}?listing=${encodeURIComponent(id)}`;
+      await navigator.clipboard.writeText(url).catch(() => {});
+      if (navigator.share) {
+        navigator.share({ title: `PokéNodo — ${title}`, url }).catch(() => {});
+      }
+      toast('Enlace del anuncio copiado');
+    }
+
+    // -------- CÓDIGO DE UN SOLO USO + HISTORIAL + VALORACIONES --------
+    document.getElementById('tradeRedeemForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return openAuthModal('login');
+      const code = document.getElementById('tradeCodeInput').value.trim().toUpperCase();
+      const rating = Number(document.getElementById('tradeRatingInput').value || 5);
+      const comment = document.getElementById('tradeCommentInput').value.trim();
+      const { data, error } = await sb.rpc('confirm_trade_by_code', {
+        p_code: code,
+        p_rating: rating,
+        p_comment: comment
+      });
+      if (error) return toast('Error: ' + error.message);
+      if (!data?.ok) return toast(data?.error || 'No se pudo confirmar el código');
+      e.target.reset();
+      toast('Trato confirmado. Valoración enviada a moderación.');
+      loadSalesHistory();
+    });
+
+    async function loadSalesHistory() {
+      const el = document.getElementById('salesHistoryList');
+      if (!el || !currentUser) return;
+      const { data, error } = await sb
+        .from('trade_confirmations')
+        .select('*, marketplace_listings(title)')
+        .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false })
+        .limit(25);
+      if (error) {
+        el.innerHTML = '<p class="text-slate-500">Ejecuta pokenodo_v3_34_migration.sql para ver el historial.</p>';
+        return;
+      }
+      if (!data?.length) {
+        el.innerHTML = '<p class="text-slate-500">Sin ventas registradas aún.</p>';
+        return;
+      }
+      el.innerHTML = data.map(t => `
+        <div class="rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 truncate">${t.marketplace_listings?.title || 'Anuncio'}</p>
+            <p class="text-[11px] text-slate-500">Código: <span class="font-mono">${t.trade_code || '—'}</span> · ${Number(t.sale_price || 0).toFixed(2)} €</p>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span>
+        </div>
+      `).join('');
+    }
+
+    // -------- MODERACIÓN: VALORACIONES VERIFICADAS + USUARIOS Y ROLES --------
+    async function loadPendingReviews() {
+      const body = document.getElementById('modReviewsBody');
+      if (!body) return;
+      const { data, error } = await sb
+        .from('trade_confirmations')
+        .select('id, seller_id, rating, comment, review_status, profiles!trade_confirmations_seller_id_fkey(username)')
+        .eq('status', 'confirmed')
+        .eq('review_status', 'pending_mod')
+        .order('confirmed_at', { ascending: false })
+        .limit(30);
+      if (error) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin valoraciones pendientes o migración pendiente.</td></tr>';
+        return;
+      }
+      if (!data?.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin valoraciones por verificar.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${r.profiles?.username || r.seller_id}</td>
+          <td class="px-4 py-2.5 text-xs font-bold text-amber-700">${r.rating || 5} ★</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${r.comment || '—'}</td>
+          <td class="px-4 py-2.5 text-right space-x-1">
+            <button onclick="moderateReview('${r.id}', true)" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Aprobar</button>
+            <button onclick="moderateReview('${r.id}', false)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Rechazar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function moderateReview(tradeId, approve) {
+      const { data, error } = await sb.rpc('moderate_trade_review', { p_trade_id: tradeId, p_approve: approve });
+      if (error || !data?.ok) return toast('Error al verificar valoración');
+      toast(approve ? 'Valoración aprobada' : 'Valoración rechazada');
+      loadPendingReviews();
+    }
+
+    async function loadOwnerUsers() {
+      const sec = document.getElementById('ownerUsersSection');
+      const body = document.getElementById('ownerUsersBody');
+      if (!sec || !body) return;
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      sec.classList.toggle('hidden', !isOwnerOnly);
+      if (!isOwnerOnly) return;
+
+      const { data, error } = await sb
+        .from('profiles')
+        .select('id, username, province, total_trades, role')
+        .order('username', { ascending: true })
+        .limit(100);
+      if (error) {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">${error.message}</td></tr>`;
+        return;
+      }
+      body.innerHTML = (data || []).map(u => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${u.username || u.id}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${u.province || '—'}</td>
+          <td class="px-4 py-2.5 text-xs">${u.total_trades ?? 0}</td>
+          <td class="px-4 py-2.5 text-right">
+            <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
+              <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
+              <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
+              <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
+              <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
+              <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateUserRole(userId, role) {
+      const { error } = await sb.from('profiles').update({ role }).eq('id', userId);
+      if (error) return toast('Error al cambiar rol: ' + error.message);
+      toast('Rol actualizado');
+    }
+
     function openListingDetail(id) {
       const l = marketListingsCache.find(x => String(x.id) === String(id));
       if (!l) return;
@@ -1990,6 +2204,8 @@
       if (offerInput) offerInput.value = Number(l.price || 0) > 0 ? (Number(l.price) * 0.9).toFixed(2) : '';
       const offerBtn = document.getElementById('ldOfferBtn');
       if (offerBtn) offerBtn.onclick = () => sendOfferWhatsApp(l);
+      const shareBtn = document.getElementById('ldShareBtn');
+      if (shareBtn) shareBtn.onclick = () => shareListing(l.id, l.title);
       const repBtn = document.getElementById('ldReportBtn');
       if (repBtn) repBtn.onclick = () => reportListing(l.id);
       openModal('listingDetailModal');
@@ -2106,6 +2322,7 @@
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
       `;
+      loadSalesHistory().catch(() => {});
       if (!items.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
       grid.innerHTML = items.map(l => `
         <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition">
@@ -2166,15 +2383,22 @@
     }
 
     async function markSold(id) {
+      const listing = (window._mySalesCache || []).find(x => String(x.id) === String(id));
       const { error } = await sb.from('marketplace_listings').update({ status: 'sold' }).eq('id', id);
       if (error) return toast('Error: ' + error.message);
+      const code = 'TRATO-' + Math.random().toString(36).substring(2, 8).toUpperCase();
       if (currentUser) {
-        const nextSales = Number(currentProfile?.sales_count ?? 0) + 1;
-        await sb.from('profiles').update({ sales_count: nextSales }).eq('id', currentUser.id).catch(() => {});
-        currentProfile = { ...currentProfile, sales_count: nextSales };
+        await sb.from('trade_confirmations').insert({
+          listing_id: id,
+          seller_id: currentUser.id,
+          trade_code: code,
+          sale_price: Number(listing?.price || 0),
+          status: 'pending'
+        }).catch(() => {});
       }
-      toast('Marcada como vendida');
-      loadMySales(); loadMarket();
+      await navigator.clipboard.writeText(code).catch(() => {});
+      toast(`Vendida · Código de un solo uso copiado: ${code}`);
+      loadMySales(); loadMarket(); loadSalesHistory();
     }
 
     async function removeListing(id) {
@@ -2187,9 +2411,17 @@
       if (error) return toast('Error: ' + error.message);
       if (!data?.length) return toast('Supabase no cambió nada (revisa permisos/enum).');
 
+      const removedItem = marketListingsCache.find(l => String(l.id) === String(id));
+      if (removedItem?.image_url && removedItem.image_url.includes('/card-photos/')) {
+        const marker = '/card-photos/';
+        const relPath = removedItem.image_url.split(marker)[1]?.split('?')[0];
+        if (relPath) {
+          sb.storage.from('card-photos').remove([relPath]).catch(() => {});
+        }
+      }
       marketListingsCache = marketListingsCache.filter(l => l.id !== id);
       applyMarketFilters();
-      toast('Anuncio retirado');
+      toast('Anuncio retirado y foto limpiada');
       loadMySales();
       loadMarket();
     }
