@@ -624,7 +624,7 @@
           <p id="ldDesc" class="text-sm text-slate-700 border-t border-slate-200 pt-3 whitespace-pre-line"></p>
         </div>
         <div class="space-y-2.5 border-t border-slate-200 pt-3">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
+          <div id="ldOfferWrap" class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
             <div class="flex items-center justify-between text-[11px] text-slate-600">
               <span class="font-semibold text-slate-800">Hacer oferta rápida por WhatsApp</span>
               <div class="flex gap-1">
@@ -638,6 +638,11 @@
                 Enviar oferta por WhatsApp
               </button>
             </div>
+          </div>
+          <div id="ldOfferLocked" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 space-y-2">
+            <p class="font-semibold">WhatsApp protegido</p>
+            <p id="ldOfferLockedMsg" class="text-[11px] text-amber-800">Inicia sesión con una cuenta con teléfono verificado para ver el WhatsApp o enviar ofertas.</p>
+            <button id="ldOfferLockedBtn" type="button" class="w-full py-1.5 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 transition">Iniciar sesión</button>
           </div>
           <button id="ldSellerBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
             Ver perfil del vendedor y contacto
@@ -1563,16 +1568,19 @@
       `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
+      const canSeeWhatsApp = Boolean(currentUser && hasVerifiedPhone());
       const rawPhone = prof?.whatsapp_phone || '';
       const displayPhone = String(rawPhone).replace(/^\+?34/, '').replace(/[^0-9]/g, '');
-      const waUrl = buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta'));
-      const waActionHtml = waUrl
-        ? `<div class="ml-auto flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-[11px]">${displayPhone || rawPhone}</span>
-            <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-slate-800 hover:bg-slate-100 text-[11px]">Copiar nº</button>
-            <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
-           </div>`
-        : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`;
+      const waUrl = canSeeWhatsApp ? buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta')) : null;
+      const waActionHtml = !canSeeWhatsApp
+        ? `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 font-semibold">Verifica tu teléfono para ver el WhatsApp</span>`
+        : (waUrl
+          ? `<div class="ml-auto flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-[11px]">${displayPhone || rawPhone}</span>
+              <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-slate-800 hover:bg-slate-100 text-[11px]">Copiar nº</button>
+              <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
+             </div>`
+          : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`);
       document.getElementById('sellerMeta').innerHTML = `
         ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
         <span>Intercambios: <strong class="text-slate-800">${prof?.total_trades ?? 0}</strong></span>
@@ -1795,6 +1803,16 @@
     }
 
     async function sendOfferWhatsApp(listing) {
+      if (!currentUser) {
+        toast('Inicia sesión para poder contactar por WhatsApp con el vendedor.');
+        closeModal('listingDetailModal');
+        return openAuthModal('login');
+      }
+      if (!hasVerifiedPhone()) {
+        toast('Verifica tu número de WhatsApp en Ajustes para poder contactar o hacer ofertas.');
+        closeModal('listingDetailModal');
+        return showTab('settings');
+      }
       const offerVal = Number(document.getElementById('ldOfferInput').value || 0);
       if (offerVal <= 0) return toast('Introduce un precio de oferta válido.');
       let phone = listing.profiles?.whatsapp_phone || '';
@@ -1900,6 +1918,30 @@
         remBtn.classList.add('hidden');
       }
       activeDetailListing = l;
+      const canSeeWhatsApp = Boolean(currentUser && hasVerifiedPhone());
+      const offerWrap = document.getElementById('ldOfferWrap');
+      const offerLocked = document.getElementById('ldOfferLocked');
+      if (offerWrap) offerWrap.classList.toggle('hidden', !canSeeWhatsApp);
+      if (offerLocked) {
+        offerLocked.classList.toggle('hidden', canSeeWhatsApp);
+        if (!canSeeWhatsApp) {
+          const msgEl = document.getElementById('ldOfferLockedMsg');
+          const actBtn = document.getElementById('ldOfferLockedBtn');
+          if (!currentUser) {
+            if (msgEl) msgEl.textContent = 'Inicia sesión con una cuenta con teléfono verificado para ver el WhatsApp o enviar ofertas.';
+            if (actBtn) {
+              actBtn.textContent = 'Iniciar sesión';
+              actBtn.onclick = () => { closeModal('listingDetailModal'); openAuthModal('login'); };
+            }
+          } else {
+            if (msgEl) msgEl.textContent = 'Añade y guarda tu número de WhatsApp en Ajustes para desbloquear el contacto de los vendedores.';
+            if (actBtn) {
+              actBtn.textContent = 'Ir a Ajustes';
+              actBtn.onclick = () => { closeModal('listingDetailModal'); showTab('settings'); };
+            }
+          }
+        }
+      }
       const offerInput = document.getElementById('ldOfferInput');
       if (offerInput) offerInput.value = Number(l.price || 0) > 0 ? (Number(l.price) * 0.9).toFixed(2) : '';
       const offerBtn = document.getElementById('ldOfferBtn');
