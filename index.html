@@ -114,6 +114,7 @@
         <button onclick="showTab('top_sellers')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="top_sellers">Top Sellers</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
+        <button onclick="showTab('suggestions')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="suggestions">Sugerencias</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
 
@@ -283,6 +284,39 @@
       <div id="storeGrid" class="hidden"></div>
     </section>
 
+    <!-- SUGERENCIAS -->
+    <section id="tab-suggestions" class="tab-section hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Sugerencias de la Comunidad</h2>
+          <p class="text-slate-600 text-sm">Exclusivo para cuentas verificadas. Propón mejoras o cambios para PokéNodo.</p>
+        </div>
+        <button type="button" onclick="loadSuggestions()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Actualizar</button>
+      </div>
+
+      <div id="suggestionLockedBox" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 space-y-2">
+        <p class="font-bold">Cuenta verificada requerida</p>
+        <p id="suggestionLockedMsg" class="text-xs text-amber-900">Inicia sesión y verifica tu teléfono en Ajustes para enviar sugerencias.</p>
+        <button id="suggestionLockedBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Iniciar sesión</button>
+      </div>
+
+      <div id="suggestionFormCard" class="poke-panel rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-base text-slate-900">Enviar una sugerencia</h3>
+        <form id="suggestionForm" class="space-y-3 text-sm">
+          <input id="sugTitle" placeholder="Título corto (opcional, ej. Filtro por envío certificado)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          <textarea id="sugComment" rows="3" required maxlength="600" placeholder="Escribe tu comentario o sugerencia..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold hover:bg-brand-500">Enviar sugerencia</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-base text-slate-900">Mis sugerencias enviadas</h3>
+        <div id="mySuggestionsList" class="space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
     <!-- AJUSTES -->
     <section id="tab-settings" class="tab-section hidden space-y-6">
       <div>
@@ -443,6 +477,35 @@
               </tr>
             </thead>
             <tbody id="ownerUsersBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerSuggestionsSection" class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-slate-900">Gestión de Sugerencias (Owner)</h3>
+          <div class="flex items-center gap-2">
+            <select id="ownerSugFilter" onchange="loadOwnerSuggestions()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="all">Todas</option>
+              <option value="open">Abiertas</option>
+              <option value="reviewed">Revisadas</option>
+              <option value="planned">Planificadas</option>
+              <option value="rejected">Descartadas</option>
+            </select>
+            <button type="button" onclick="loadOwnerSuggestions()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Sugerencia</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Gestión</th>
+              </tr>
+            </thead>
+            <tbody id="ownerSuggestionsBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -880,6 +943,7 @@
       if (tab === 'market') loadMarket();
       if (tab === 'top_sellers') loadTopSellers();
       if (tab === 'my_sales') loadMySales();
+      if (tab === 'suggestions') loadSuggestions();
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
@@ -896,6 +960,7 @@
         loadModReports();
         loadPendingReviews();
         loadOwnerUsers();
+        loadOwnerSuggestions();
       }
     }
 
@@ -2350,6 +2415,173 @@
       toast('Rol actualizado a ' + role);
     }
 
+
+    // -------- SUGERENCIAS (USUARIOS VERIFICADOS + GESTIÓN OWNER) --------
+    function canSubmitSuggestions() {
+      if (!currentUser) return false;
+      const role = currentProfile?.role;
+      if (['owner', 'mod', 'seller', 'verified_seller', 'phone_verified'].includes(role)) return true;
+      return hasVerifiedPhone();
+    }
+
+    function escapeHtmlSug(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadSuggestions() {
+      const lockedBox = document.getElementById('suggestionLockedBox');
+      const lockedMsg = document.getElementById('suggestionLockedMsg');
+      const lockedBtn = document.getElementById('suggestionLockedBtn');
+      const formCard = document.getElementById('suggestionFormCard');
+      const listEl = document.getElementById('mySuggestionsList');
+
+      const allowed = canSubmitSuggestions();
+      if (lockedBox) lockedBox.classList.toggle('hidden', allowed);
+      if (formCard) formCard.classList.toggle('hidden', !allowed);
+
+      if (!allowed) {
+        if (!currentUser) {
+          if (lockedMsg) lockedMsg.textContent = 'Inicia sesión con una cuenta verificada para escribir sugerencias.';
+          if (lockedBtn) {
+            lockedBtn.textContent = 'Iniciar sesión';
+            lockedBtn.onclick = () => openAuthModal('login');
+          }
+        } else {
+          if (lockedMsg) lockedMsg.textContent = 'Añade y guarda tu número de WhatsApp en Ajustes para verificar tu cuenta y enviar sugerencias.';
+          if (lockedBtn) {
+            lockedBtn.textContent = 'Ir a Ajustes';
+            lockedBtn.onclick = () => showTab('settings');
+          }
+        }
+        if (listEl) listEl.innerHTML = '';
+        return;
+      }
+
+      if (!listEl) return;
+      listEl.innerHTML = '<p class="text-slate-500 text-xs">Cargando tus sugerencias...</p>';
+      const { data, error } = await sb
+        .from('suggestions')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        listEl.innerHTML = '<p class="text-slate-500 text-xs">Ejecuta pokenodo_v3_41_migration.sql en Supabase para activar sugerencias.</p>';
+        return;
+      }
+      if (!data?.length) {
+        listEl.innerHTML = '<p class="text-slate-500 text-xs">Aún no has enviado ninguna sugerencia.</p>';
+        return;
+      }
+      const badgeMap = {
+        open: 'bg-amber-100 text-amber-900',
+        reviewed: 'bg-sky-100 text-sky-900',
+        planned: 'bg-emerald-100 text-emerald-900',
+        rejected: 'bg-red-100 text-red-900'
+      };
+      listEl.innerHTML = data.map(s => `
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-slate-900">${escapeHtmlSug(s.title || 'Sugerencia')}</p>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeMap[s.status] || 'bg-slate-100 text-slate-700'}">${escapeHtmlSug(s.status || 'open')}</span>
+          </div>
+          <p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtmlSug(s.comment)}</p>
+          ${s.owner_note ? `<p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">Respuesta del Owner: ${escapeHtmlSug(s.owner_note)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('suggestionForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!canSubmitSuggestions()) {
+        toast('Solo las cuentas verificadas pueden enviar sugerencias.');
+        return loadSuggestions();
+      }
+      const title = document.getElementById('sugTitle').value.trim() || null;
+      const comment = document.getElementById('sugComment').value.trim();
+      if (!comment) return;
+
+      const { error } = await sb.from('suggestions').insert({
+        user_id: currentUser.id,
+        title,
+        comment,
+        status: 'open'
+      });
+      if (error) return toast('Error al enviar sugerencia: ' + error.message);
+      e.target.reset();
+      toast('Sugerencia enviada');
+      loadSuggestions();
+    });
+
+    async function loadOwnerSuggestions() {
+      const sec = document.getElementById('ownerSuggestionsSection');
+      const body = document.getElementById('ownerSuggestionsBody');
+      if (!sec || !body) return;
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      sec.classList.toggle('hidden', !isOwnerOnly);
+      if (!isOwnerOnly) return;
+
+      const filterStatus = document.getElementById('ownerSugFilter')?.value || 'all';
+      let query = sb
+        .from('suggestions')
+        .select('*, profiles!suggestions_user_id_fkey(username)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (filterStatus !== 'all') query = query.eq('status', filterStatus);
+
+      let { data, error } = await query;
+      if (error) {
+        const fb = await sb.from('suggestions').select('*').order('created_at', { ascending: false }).limit(100);
+        data = fb.data;
+        error = fb.error;
+      }
+      if (error) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Ejecuta pokenodo_v3_41_migration.sql para gestionar sugerencias.</td></tr>';
+        return;
+      }
+      if (!data?.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin sugerencias en este filtro.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.map(s => `
+        <tr>
+          <td class="px-4 py-2.5 text-xs font-semibold text-slate-800">${escapeHtmlSug(s.profiles?.username || s.user_id)}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700 space-y-0.5">
+            ${s.title ? `<p class="font-bold text-slate-900">${escapeHtmlSug(s.title)}</p>` : ''}
+            <p class="whitespace-pre-line">${escapeHtmlSug(s.comment)}</p>
+            ${s.owner_note ? `<p class="text-[11px] text-slate-500">Nota: ${escapeHtmlSug(s.owner_note)}</p>` : ''}
+          </td>
+          <td class="px-4 py-2.5 text-xs font-semibold">${escapeHtmlSug(s.status || 'open')}</td>
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button onclick="updateSuggestionStatus('${s.id}', 'reviewed')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Revisada</button>
+            <button onclick="updateSuggestionStatus('${s.id}', 'planned')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Planificada</button>
+            <button onclick="updateSuggestionStatus('${s.id}', 'rejected')" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Descartar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateSuggestionStatus(id, status) {
+      if (currentProfile?.role !== 'owner') return toast('Solo owner puede gestionar sugerencias.');
+      const note = prompt('Nota interna o respuesta para el usuario (opcional):');
+      const payload = {
+        status,
+        reviewed_by: currentUser?.id || null,
+        reviewed_at: new Date().toISOString()
+      };
+      if (note !== null) payload.owner_note = note.trim() || null;
+
+      const { error } = await sb.from('suggestions').update(payload).eq('id', id);
+      if (error) return toast('Error al actualizar sugerencia: ' + error.message);
+      toast(`Sugerencia marcada como ${status}`);
+      loadOwnerSuggestions();
+    }
+
     function openListingDetail(id) {
       const l = marketListingsCache.find(x => String(x.id) === String(id));
       if (!l) return;
@@ -2750,6 +2982,8 @@
       if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
       if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
+      const sugSec = document.getElementById('ownerSuggestionsSection');
+      if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       const isStaff = ['owner', 'mod'].includes(currentProfile?.role);
       const ownerSec = document.getElementById('tab-owner');
       if (!isStaff && ownerSec && !ownerSec.classList.contains('hidden')) {
