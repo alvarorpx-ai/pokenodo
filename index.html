@@ -74,6 +74,20 @@
     @media (min-width: 768px) {
       .binder-grid-3x3 { gap: 1rem; }
     }
+    .binder-grid-9x9 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    @media (min-width: 768px) {
+      .binder-grid-9x9 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.55rem; }
+    }
+    .nav-btn.is-active {
+      background: #facc15 !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 0 2px #111827;
+    }
   </style>
 </head>
 <body class="poke-theme min-h-screen pb-20 md:pb-8 font-sans">
@@ -88,14 +102,14 @@
           <line x1="2" y1="12" x2="22" y2="12" stroke="#111827" stroke-width="2.2"/>
           <circle cx="12" cy="12" r="3.4" fill="#ffffff" stroke="#111827" stroke-width="2.2"/>
         </svg>
-        <span>Poké<span class="text-red-700">Nodo</span></span>
+        <span>Poké<span class="text-amber-300 drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]">Nodo</span></span>
       </div>
 
       <nav class="hidden md:flex items-center gap-1 text-sm text-white">
         <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
-        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-zinc-950/80 text-red-700 border border-amber-300/40 font-semibold" data-tab="owner">Owner</button>
+        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
 
       <div id="authArea" class="flex items-center gap-2 text-sm">
@@ -124,11 +138,11 @@
           <p class="text-slate-600 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-slate-100 text-sm">Vista 3x3 / Lista</button>
-          <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg border border-brand-400/50 text-brand-400 hover:bg-brand-400/10 text-sm font-medium">+ Manual</button>
-          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg border border-amber-400/60 text-red-700 hover:bg-amber-500/10 text-sm font-medium">+ Gradeada</button>
-          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg border border-sky-400/60 text-blue-700 hover:bg-sky-500/10 text-sm font-medium">+ Sellado</button>
-          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Catálogo</button>
+          <button id="marketViewBtn" onclick="toggleMarketView()" class="px-3 py-2 rounded-lg bg-slate-900 text-white border border-slate-900 hover:bg-slate-800 text-sm font-semibold">Vista: 3x3</button>
+          <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 text-sm font-semibold shadow-sm">+ Manual</button>
+          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-500 text-sm font-semibold shadow-sm">+ Gradeada</button>
+          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold shadow-sm">+ Sellado</button>
+          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-slate-950 text-amber-300 border-2 border-amber-300 hover:bg-slate-900 font-bold text-sm shadow-sm">+ Catálogo</button>
         </div>
       </div>
       <!-- BARRA DE FILTROS DEL MERCADILLO -->
@@ -640,9 +654,27 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+    function syncNavActive(tab) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tab === tab);
+      });
+      const mobileNav = document.querySelector('nav.md\:hidden');
+      if (mobileNav) {
+        const tabs = ['market', 'my_sales', 'store', 'settings'];
+        mobileNav.querySelectorAll('button').forEach((btn, idx) => {
+          const isCurrent = tabs[idx] === tab;
+          btn.classList.toggle('text-red-600', isCurrent);
+          btn.classList.toggle('font-bold', isCurrent);
+          btn.classList.toggle('text-slate-700', !isCurrent);
+          btn.classList.toggle('font-medium', !isCurrent);
+        });
+      }
+    }
+
     function showTab(tab) {
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
+      syncNavActive(tab);
       if (tab === 'market') loadMarket();
       if (tab === 'my_sales') loadMySales();
       if (tab === 'wishlist') loadWishlist();
@@ -714,6 +746,7 @@
         }
       }
       renderAuthArea();
+      syncNavActive('market');
       loadMarket();
     }
 
@@ -733,7 +766,7 @@
     function roleBadge(roleOrProfile) {
       const role = typeof roleOrProfile === 'object' ? getEffectiveRole(roleOrProfile) : roleOrProfile;
       const map = {
-        owner: '<span class="px-2 py-0.5 rounded text-xs bg-brand-400/20 text-brand-400">Owner</span>',
+        owner: '<span class="px-2 py-0.5 rounded text-xs bg-amber-300 text-slate-950 font-bold">Owner</span>',
         seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
         verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
         phone_verified: '<span class="px-2 py-0.5 rounded text-xs bg-sky-500/20 text-blue-700">Teléfono verificado</span>',
@@ -1393,9 +1426,24 @@
     }
 
     // MERCADILLO C2C
+    let marketViewMode = '3x3';
     function toggleMarketView() {
-      compactMarket = !compactMarket;
-      document.getElementById('marketGrid').className = compactMarket ? 'binder-grid-3x3' : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4';
+      if (marketViewMode === '3x3') marketViewMode = '9x9';
+      else if (marketViewMode === '9x9') marketViewMode = 'list';
+      else marketViewMode = '3x3';
+
+      const grid = document.getElementById('marketGrid');
+      const btn = document.getElementById('marketViewBtn');
+      if (marketViewMode === '3x3') {
+        grid.className = 'binder-grid-3x3';
+        if (btn) btn.textContent = 'Vista: 3x3';
+      } else if (marketViewMode === '9x9') {
+        grid.className = 'binder-grid-9x9';
+        if (btn) btn.textContent = 'Vista: 9x9';
+      } else {
+        grid.className = 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        if (btn) btn.textContent = 'Vista: Lista';
+      }
     }
 
     let marketListingsCache = [];
