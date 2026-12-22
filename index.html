@@ -508,6 +508,38 @@
         </div>
       </div>
 
+      <div id="ownerClosedTradesSection" class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Tratos ya cerrados (Auditoría Owner)</h3>
+            <p class="text-xs text-slate-500">Historial global de operaciones confirmadas, códigos, importes y estado de valoración.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="ownerTradesFilter" onchange="loadOwnerClosedTrades()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="confirmed">Confirmados</option>
+              <option value="all">Todos (incl. pendientes)</option>
+            </select>
+            <button type="button" onclick="loadOwnerClosedTrades()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div id="ownerTradesSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Anuncio</th>
+                <th class="px-4 py-3">Vendedor / Comprador</th>
+                <th class="px-4 py-3">Importe</th>
+                <th class="px-4 py-3">Código</th>
+                <th class="px-4 py-3">Valoración</th>
+              </tr>
+            </thead>
+            <tbody id="ownerClosedTradesBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div id="ownerSuggestionsSection" class="space-y-3 pt-4 border-t border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg font-bold text-slate-900">Gestión de Sugerencias (Owner)</h3>
@@ -1113,6 +1145,7 @@
         loadModReports();
         loadPendingReviews();
         loadOwnerUsers();
+        loadOwnerClosedTrades();
         loadOwnerSuggestions();
       }
     }
@@ -1242,6 +1275,134 @@
         await loadMarket();
       }
     });
+
+
+    function computeSellerTier(volumeEur = 0, confirmedTrades = 0, ratingAvg = 0, approvedReviews = 0) {
+      const vol = Number(volumeEur || 0);
+      const trades = Number(confirmedTrades || 0);
+      const avg = Number(ratingAvg || 0);
+      const revs = Number(approvedReviews || 0);
+
+      if (vol >= 2500 && trades >= 15 && (revs === 0 || avg >= 4.5)) {
+        return { key: 'platinum', label: 'Nivel 4 · Platino', badgeClass: 'bg-slate-900 text-cyan-200 border border-cyan-400/50', desc: 'Volumen alto (+2.500 €)' };
+      }
+      if (vol >= 750 || trades >= 15) {
+        return { key: 'gold', label: 'Nivel 3 · Oro', badgeClass: 'bg-amber-300 text-slate-950 border border-amber-500/40', desc: 'Volumen consolidado (+750 €)' };
+      }
+      if (vol >= 200 || trades >= 5) {
+        return { key: 'silver', label: 'Nivel 2 · Plata', badgeClass: 'bg-slate-200 text-slate-900 border border-slate-400/60', desc: 'Actividad media (+200 €)' };
+      }
+      if (trades >= 1 || vol > 0) {
+        return { key: 'bronze', label: 'Nivel 1 · Bronce', badgeClass: 'bg-orange-100 text-orange-900 border border-orange-300', desc: 'Primeros tratos verificados' };
+      }
+      return { key: 'starter', label: 'Sin nivel', badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200', desc: 'Sin ventas cerradas' };
+    }
+
+    function sellerTierBadgeHtml(tier) {
+      return `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}" title="${escapeHtmlSug(tier.desc)}">${escapeHtmlSug(tier.label)}</span>`;
+    }
+
+    async function fetchSellerVolumeMap() {
+      const map = new Map();
+      try {
+        const { data, error } = await sb.rpc('get_seller_volume_stats');
+        if (!error && Array.isArray(data)) {
+          data.forEach(r => map.set(String(r.seller_id), r));
+          return map;
+        }
+      } catch (_) {}
+      try {
+        const { data } = await sb
+          .from('trade_confirmations')
+          .select('seller_id, sale_price, rating, status, review_status')
+          .eq('status', 'confirmed')
+          .limit(1000);
+        (data || []).forEach(r => {
+          const key = String(r.seller_id);
+          const cur = map.get(key) || { seller_id: r.seller_id, confirmed_trades: 0, approved_reviews: 0, rating_avg: 0, volume_eur: 0, max_deal_eur: 0, _sumR: 0 };
+          cur.confirmed_trades += 1;
+          const p = Number(r.sale_price || 0);
+          cur.volume_eur += p;
+          if (p > cur.max_deal_eur) cur.max_deal_eur = p;
+          if (r.review_status === 'approved') {
+            cur.approved_reviews += 1;
+            cur._sumR += Number(r.rating || 5);
+            cur.rating_avg = cur._sumR / cur.approved_reviews;
+          }
+          map.set(key, cur);
+        });
+      } catch (_) {}
+      return map;
+    }
+
+    async function loadOwnerClosedTrades() {
+      const body = document.getElementById('ownerClosedTradesBody');
+      const summary = document.getElementById('ownerTradesSummary');
+      if (!body) return;
+      if (currentProfile?.role !== 'owner') {
+        body.innerHTML = '<tr><td colspan="6" class="px-4 py-3 text-xs text-slate-500">Solo disponible para owner.</td></tr>';
+        return;
+      }
+      const mode = document.getElementById('ownerTradesFilter')?.value || 'confirmed';
+      let query = sb
+        .from('trade_confirmations')
+        .select('id, created_at, confirmed_at, sale_price, trade_code, status, rating, review_status, seller_id, buyer_id, marketplace_listings(title), seller:profiles!trade_confirmations_seller_id_fkey(username), buyer:profiles!trade_confirmations_buyer_id_fkey(username)')
+        .order('confirmed_at', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false })
+        .limit(150);
+      if (mode === 'confirmed') query = query.eq('status', 'confirmed');
+
+      let { data, error } = await query;
+      if (error) {
+        const fb = await sb.from('trade_confirmations').select('*').order('created_at', { ascending: false }).limit(150);
+        data = fb.data;
+        error = fb.error;
+      }
+      if (error) {
+        body.innerHTML = `<tr><td colspan="6" class="px-4 py-3 text-xs text-red-700">${escapeHtmlSug(error.message)}</td></tr>`;
+        return;
+      }
+      const rows = data || [];
+      const confirmedRows = rows.filter(r => r.status === 'confirmed');
+      const totalVol = confirmedRows.reduce((acc, r) => acc + Number(r.sale_price || 0), 0);
+      const approvedCnt = confirmedRows.filter(r => r.review_status === 'approved').length;
+
+      if (summary) {
+        summary.innerHTML = `
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5"><p class="text-[11px] text-slate-500">Tratos cerrados</p><p class="text-xl font-bold text-slate-900">${confirmedRows.length}</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5"><p class="text-[11px] text-slate-500">Volumen acumulado</p><p class="text-xl font-bold text-emerald-700">${totalVol.toFixed(2)} €</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5"><p class="text-[11px] text-slate-500">Ticket medio</p><p class="text-xl font-bold text-slate-900">${confirmedRows.length ? (totalVol / confirmedRows.length).toFixed(2) + ' €' : '0.00 €'}</p></div>
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5"><p class="text-[11px] text-slate-500">Valoraciones aprobadas</p><p class="text-xl font-bold text-amber-700">${approvedCnt}</p></div>
+        `;
+      }
+
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500 text-center">No hay tratos registrados en este filtro.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(t => {
+        const dt = t.confirmed_at || t.created_at;
+        const revBadge = t.status !== 'confirmed'
+          ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Pendiente código</span>'
+          : (t.review_status === 'approved'
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">${t.rating || 5} ★ Aprobada</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtmlSug(t.review_status || 'pending_mod')}</span>`);
+        return `
+          <tr>
+            <td class="px-4 py-2.5 text-xs text-slate-600 whitespace-nowrap">${dt ? new Date(dt).toLocaleDateString('es-ES') : '—'}</td>
+            <td class="px-4 py-2.5 text-xs font-semibold text-slate-900">${escapeHtmlSug(t.marketplace_listings?.title || t.listing_id || 'Anuncio')}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-700">
+              <span class="font-semibold">${escapeHtmlSug(t.seller?.username || t.seller_id || '—')}</span>
+              <span class="text-slate-400">→</span>
+              <span>${escapeHtmlSug(t.buyer?.username || (t.buyer_id ? String(t.buyer_id).slice(0, 8) : 'Pendiente'))}</span>
+            </td>
+            <td class="px-4 py-2.5 text-xs font-bold text-emerald-700 whitespace-nowrap">${Number(t.sale_price || 0).toFixed(2)} €</td>
+            <td class="px-4 py-2.5 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtmlSug(t.trade_code || '—')}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap">${revBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     function getEffectiveRole(profile) {
       if (!profile) return 'new_user';
@@ -2252,12 +2413,19 @@
               <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
              </div>`
           : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`);
-      const rAvg = Number(prof?.rating_avg || 0);
-      const rCnt = Number(prof?.rating_count || 0);
+      const volMap = await fetchSellerVolumeMap();
+      const vStats = volMap.get(String(sellerId)) || {};
+      const volEur = Number(vStats.volume_eur || 0);
+      const tradesCnt = Math.max(Number(prof?.total_trades ?? 0), Number(vStats.confirmed_trades || 0));
+      const rAvg = Number(vStats.rating_avg || prof?.rating_avg || 0);
+      const rCnt = Math.max(Number(prof?.rating_count || 0), Number(vStats.approved_reviews || 0));
+      const tier = computeSellerTier(volEur, tradesCnt, rAvg, rCnt);
       document.getElementById('sellerMeta').innerHTML = `
+        ${sellerTierBadgeHtml(tier)}
+        <span>Volumen: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span>
         ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
         <span>Valoración: <strong class="text-amber-700">${rCnt > 0 ? rAvg.toFixed(2) + ' ★' : 'Sin nota'}</strong> <span class="text-slate-500">(${rCnt} val.)</span></span>
-        <span>Intercambios: <strong class="text-slate-800">${prof?.total_trades ?? 0}</strong></span>
+        <span>Intercambios: <strong class="text-slate-800">${tradesCnt}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
         ${waActionHtml}
@@ -2751,11 +2919,25 @@
         grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Todavía no hay vendedores con tratos o valoraciones verificadas.</div>';
         return;
       }
-      grid.innerHTML = rows.map((s, idx) => `
+      const volMap = await fetchSellerVolumeMap();
+      const enrichedRows = rows.map(s => {
+        const st = volMap.get(String(s.id)) || {};
+        const vol = Number(st.volume_eur || 0);
+        const trades = Math.max(Number(s.total_trades || 0), Number(st.confirmed_trades || 0));
+        const revs = Math.max(Number(s.rating_count || 0), Number(st.approved_reviews || 0));
+        const avg = Number(st.rating_avg || s.rating_avg || 0);
+        const tier = computeSellerTier(vol, trades, avg, revs);
+        return { ...s, _vol: vol, _trades: trades, _revs: revs, _avg: avg, _tier: tier };
+      }).sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._avg - a._avg));
+
+      grid.innerHTML = enrichedRows.map((s, idx) => `
         <div onclick="openSellerProfile('${s.id}')" class="cursor-pointer poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-300 text-slate-950">#${idx + 1}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-300 text-slate-950">#${idx + 1}</span>
+                ${sellerTierBadgeHtml(s._tier)}
+              </div>
               <h3 class="text-base font-bold text-slate-900 mt-1.5">${s.username || 'Vendedor'}</h3>
               <p class="text-xs text-slate-500">${s.province || 'Provincia sin indicar'}</p>
             </div>
@@ -2763,16 +2945,16 @@
           </div>
           <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-center">
             <div>
-              <p class="text-[10px] text-slate-500 uppercase">Media</p>
-              <p class="text-sm font-extrabold text-amber-700">${Number(s.rating_count || 0) > 0 ? Number(s.rating_avg || 0).toFixed(2) + ' ★' : '—'}</p>
+              <p class="text-[10px] text-slate-500 uppercase">Volumen</p>
+              <p class="text-sm font-extrabold text-emerald-700">${s._vol.toFixed(0)} €</p>
             </div>
             <div>
-              <p class="text-[10px] text-slate-500 uppercase">Valoraciones</p>
-              <p class="text-sm font-bold text-slate-900">${Number(s.rating_count || 0)}</p>
+              <p class="text-[10px] text-slate-500 uppercase">Media</p>
+              <p class="text-sm font-extrabold text-amber-700">${s._revs > 0 ? s._avg.toFixed(2) + ' ★' : '—'}</p>
             </div>
             <div>
               <p class="text-[10px] text-slate-500 uppercase">Tratos</p>
-              <p class="text-sm font-bold text-emerald-700">${Number(s.total_trades || 0)}</p>
+              <p class="text-sm font-bold text-slate-900">${s._trades}</p>
             </div>
           </div>
         </div>
@@ -3615,6 +3797,8 @@
       if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
       if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
+      const tradesSec = document.getElementById('ownerClosedTradesSection');
+      if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       syncStaffListingWhatsappFields();
