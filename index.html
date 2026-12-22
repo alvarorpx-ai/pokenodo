@@ -735,12 +735,17 @@
       renderAuthArea(); showTab('market');
     }
 
-    async function initSession() {
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
-      if (currentUser) {
+    let sessionInitialized = false;
+
+    async function hydrateUserProfile(user) {
+      currentUser = user || null;
+      if (!currentUser) {
+        currentProfile = null;
+        return;
+      }
+      try {
         const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-        currentProfile = data;
+        currentProfile = data || currentProfile;
         if (currentProfile) {
           const waEl = document.getElementById('profWhatsapp');
           const provEl = document.getElementById('profProvince');
@@ -748,11 +753,35 @@
           if (provEl) provEl.value = currentProfile.province || '';
           syncWhatsappSettingsUI();
         }
-      }
+      } catch (_) {}
+    }
+
+    async function initSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      await hydrateUserProfile(session?.user || null);
       renderAuthArea();
       syncNavActive('market');
-      loadMarket();
+      await loadMarket();
+      sessionInitialized = true;
     }
+
+    sb.auth.onAuthStateChange(async (event, session) => {
+      if (!sessionInitialized) return;
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        const prevId = currentUser?.id || null;
+        const nextId = session?.user?.id || null;
+        await hydrateUserProfile(session?.user || null);
+        renderAuthArea();
+        if (prevId !== nextId || event === 'INITIAL_SESSION') {
+          await loadMarket();
+        }
+      } else if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        currentProfile = null;
+        renderAuthArea();
+        await loadMarket();
+      }
+    });
 
     function getEffectiveRole(profile) {
       if (!profile) return 'new_user';
@@ -1489,13 +1518,37 @@
 
     async function loadMarket() {
       populateProvinceSelects();
-      const [{ data, error }, wishRes] = await Promise.all([
-        sb.from('marketplace_listings').select('*, profiles(username, role, province)').in('status', ['active', 'reserved']).order('created_at', { ascending: false }),
-        currentUser ? sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id) : Promise.resolve({ data: [] })
-      ]);
       const grid = document.getElementById('marketGrid');
-      if (error) return grid.innerHTML = `<p class="text-red-400 text-sm col-span-full">Error: ${error.message}</p>`;
-      marketListingsCache = data || [];
+      if (!marketListingsCache.length && grid) {
+        grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando mercadillo...</p>';
+      }
+
+      let listingsRes = await sb
+        .from('marketplace_listings')
+        .select('*, profiles(username, role, province)')
+        .in('status', ['active', 'reserved'])
+        .order('created_at', { ascending: false });
+
+      if (listingsRes.error) {
+        listingsRes = await sb
+          .from('marketplace_listings')
+          .select('*')
+          .in('status', ['active', 'reserved'])
+          .order('created_at', { ascending: false });
+      }
+
+      const wishRes = currentUser
+        ? await sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id)
+        : { data: [] };
+
+      if (listingsRes.error) {
+        if (!marketListingsCache.length && grid) {
+          grid.innerHTML = `<p class="text-red-700 text-sm col-span-full">Error: ${listingsRes.error.message}</p>`;
+        }
+        return;
+      }
+
+      marketListingsCache = listingsRes.data || [];
       wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
       applyMarketFilters();
     }
