@@ -887,6 +887,7 @@
             <button type="button" onclick="closeModal('listingDetailModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-100">✕</button>
           </div>
           <div id="ldBadges" class="flex flex-wrap gap-1.5"></div>
+          <div id="ldStaffProxyBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"></div>
           <p id="ldPrice" class="text-2xl font-extrabold text-red-600"></p>
           <p id="ldMeta" class="text-xs text-slate-600"></p>
           <p id="ldDesc" class="text-sm text-slate-700 border-t border-slate-200 pt-3 whitespace-pre-line"></p>
@@ -948,6 +949,10 @@
         <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <div id="sellerMeta" class="px-4 py-2.5 text-xs text-slate-600 border-b border-slate-200/70 flex flex-wrap gap-4 items-center"></div>
+      <div id="sellerReviewsBox" class="px-4 py-3 border-b border-slate-200 bg-slate-50/80 space-y-2 text-xs">
+        <p class="font-bold text-slate-800">Valoraciones verificadas</p>
+        <div id="sellerReviewsList" class="space-y-1.5 text-slate-600">Cargando valoraciones...</div>
+      </div>
       <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
     </div>
   </div>
@@ -1961,7 +1966,7 @@
       const payload = {
         seller_id: currentUser.id,
         title: fullTitle,
-        set_name: `${company} ${grade}`,
+        set_name: `${company} · ${grade}`,
         language: document.getElementById('gLang').value,
         condition: `${company} ${grade}`,
         price: Number(document.getElementById('gPrice').value || 0),
@@ -2011,11 +2016,16 @@
     });
 
     function detectListingCategory(l) {
-      const cond = String(l.condition || '').toUpperCase();
+      const cond = String(l.condition || '').trim().toUpperCase();
       const title = String(l.title || '').toLowerCase();
       const setName = String(l.set_name || '').toLowerCase();
       if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
-      if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)/.test(cond) || /\b(psa|bgs|cgc|ace|tag)\s*\d/.test(title)) return 'graded';
+      if (
+        /^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) ||
+        /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title) ||
+        /\b(psa|bgs|cgc|ace|tag|otra)\b/.test(setName) ||
+        /·\s*(psa|bgs|cgc|ace|tag|otra)\b/i.test(String(l.title || ''))
+      ) return 'graded';
       return 'raw';
     }
 
@@ -2201,6 +2211,35 @@
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
         ${waActionHtml}
       `;
+      const revEl = document.getElementById('sellerReviewsList');
+      if (revEl) {
+        revEl.innerHTML = '<p class="text-slate-500">Cargando valoraciones...</p>';
+        try {
+          const { data: revs, error: revErr } = await sb
+            .from('trade_confirmations')
+            .select('rating, comment, confirmed_at, review_status, buyer:profiles!trade_confirmations_buyer_id_fkey(username)')
+            .eq('seller_id', sellerId)
+            .eq('status', 'confirmed')
+            .eq('review_status', 'approved')
+            .order('confirmed_at', { ascending: false })
+            .limit(12);
+          if (revErr || !revs?.length) {
+            revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>';
+          } else {
+            revEl.innerHTML = revs.map(rv => `
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900">${escapeHtmlSug(rv.buyer?.username || 'Comprador')} · <span class="text-amber-700">${rv.rating || 5} ★</span></p>
+                  <p class="text-slate-600">${escapeHtmlSug(rv.comment || 'Trato confirmado')}</p>
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">${rv.confirmed_at ? new Date(rv.confirmed_at).toLocaleDateString('es-ES') : ''}</span>
+              </div>
+            `).join('');
+          }
+        } catch (_) {
+          revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>';
+        }
+      }
       const grid = document.getElementById('sellerListingsGrid');
       if (!listings?.length) {
         grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
@@ -3032,10 +3071,34 @@
       const sellerProv = verifiedViewer && lProv ? ' · ' + lProv : '';
       document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${sellerName}${sellerProv}`;
       document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
-      document.getElementById('ldSellerBtn').onclick = () => {
-        closeModal('listingDetailModal');
-        openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || '');
-      };
+      const proxyBanner = document.getElementById('ldStaffProxyBanner');
+      const isProxy = Boolean(
+        (l.contact_name && String(l.contact_name).trim()) ||
+        (l.contact_whatsapp && String(l.contact_whatsapp).trim()) ||
+        (l.contact_province && String(l.contact_province).trim()) ||
+        (l.profiles?.role && ['owner', 'mod'].includes(l.profiles.role) && (l.contact_name || l.contact_whatsapp || l.contact_province))
+      );
+      if (proxyBanner) {
+        if (isProxy) {
+          const staffName = l.profiles?.username || (l.profiles?.role === 'owner' ? 'Owner' : 'Moderador');
+          const targetName = l.contact_name ? ` para <strong>${escapeHtmlSug(l.contact_name)}</strong>` : ' para otro vendedor';
+          proxyBanner.innerHTML = `Publicado por staff (<strong>${escapeHtmlSug(staffName)}</strong>)${targetName}. El contacto directo va al número configurado en el anuncio.`;
+          proxyBanner.classList.remove('hidden');
+        } else {
+          proxyBanner.innerHTML = '';
+          proxyBanner.classList.add('hidden');
+        }
+      }
+      const ldSellerBtn = document.getElementById('ldSellerBtn');
+      if (ldSellerBtn) {
+        ldSellerBtn.textContent = verifiedViewer
+          ? `Ver perfil de ${getListingContactName(l)} y valoraciones`
+          : 'Ver perfil del vendedor y valoraciones';
+        ldSellerBtn.onclick = () => {
+          closeModal('listingDetailModal');
+          openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || '');
+        };
+      }
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
       const isOwnerRole = currentProfile?.role === 'owner';
       const editBtn = document.getElementById('ldEditBtn');
