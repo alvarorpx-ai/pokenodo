@@ -527,6 +527,7 @@
               <option value="confirmed">Confirmados</option>
               <option value="all">Todos (incl. pendientes)</option>
             </select>
+            <button type="button" onclick="exportClosedTradesCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Exportar CSV</button>
             <button type="button" onclick="loadOwnerClosedTrades()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
           </div>
         </div>
@@ -544,6 +545,33 @@
               </tr>
             </thead>
             <tbody id="ownerClosedTradesBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="staffInviteTreeSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Árbol de Invitaciones (Owner / Mod)</h3>
+            <p class="text-xs text-slate-500">Consulta qué usuario invitó a quién y exporta el registro para analizar.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportInviteTreeCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Exportar CSV</button>
+            <button type="button" onclick="loadInviteTree()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Código</th>
+                <th class="px-4 py-3">Invitador</th>
+                <th class="px-4 py-3">Invitado</th>
+                <th class="px-4 py-3">Provincia</th>
+                <th class="px-4 py-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="staffInviteTreeBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -1154,6 +1182,7 @@
         loadPendingReviews();
         loadOwnerUsers();
         loadOwnerClosedTrades();
+        loadInviteTree();
         loadOwnerSuggestions();
       }
     }
@@ -1285,6 +1314,69 @@
     });
 
 
+
+    async function logSecurityAudit(eventType, targetId = null, metadata = {}) {
+      if (!currentUser?.id) return;
+      try {
+        await sb.from('security_audit_logs').insert({
+          event_type: eventType,
+          actor_id: currentUser.id,
+          target_id: targetId,
+          metadata: metadata || {}
+        });
+      } catch (_) {}
+    }
+
+    function exportCsvFile(filename, headers, rows) {
+      const esc = (v) => {
+        const s = String(v ?? '');
+        const clean = s.replace(/"/g, '""');
+        return `"${clean}"`;
+      };
+      const lines = [
+        headers.map(esc).join(','),
+        ...rows.map(r => r.map(esc).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('CSV exportado');
+    }
+
+    function findExactDuplicateListing(payload) {
+      const normTitle = String(payload.title || '').trim().toLowerCase();
+      const normLang = String(payload.language || '').trim().toUpperCase();
+      const normCond = String(payload.condition || '').trim().toUpperCase();
+      const normType = String(payload.type || '').trim().toLowerCase();
+      const normPrice = Number(payload.price || 0).toFixed(2);
+      const normDesc = String(payload.description || '').trim().toLowerCase();
+      const normWa = cleanPhoneDigits(payload.contact_whatsapp) || '';
+      const normProv = String(payload.contact_province || '').trim().toLowerCase();
+      const normName = String(payload.contact_name || '').trim().toLowerCase();
+
+      return (marketListingsCache || []).find(l => {
+        if (!['active', 'reserved'].includes(l.status)) return false;
+        return (
+          String(l.seller_id) === String(payload.seller_id) &&
+          String(l.title || '').trim().toLowerCase() === normTitle &&
+          String(l.language || '').trim().toUpperCase() === normLang &&
+          String(l.condition || '').trim().toUpperCase() === normCond &&
+          String(l.type || '').trim().toLowerCase() === normType &&
+          Number(l.price || 0).toFixed(2) === normPrice &&
+          String(l.description || '').trim().toLowerCase() === normDesc &&
+          (cleanPhoneDigits(l.contact_whatsapp) || '') === normWa &&
+          String(l.contact_province || '').trim().toLowerCase() === normProv &&
+          String(l.contact_name || '').trim().toLowerCase() === normName
+        );
+      }) || null;
+    }
+
     function computeSellerTier(volumeEur = 0, confirmedTrades = 0, ratingAvg = 0, approvedReviews = 0) {
       const vol = Number(volumeEur || 0);
       const trades = Number(confirmedTrades || 0);
@@ -1343,6 +1435,65 @@
       return map;
     }
 
+
+    window._ownerClosedTradesCache = [];
+    window._inviteTreeCache = [];
+
+    function exportClosedTradesCsv() {
+      const rows = (window._ownerClosedTradesCache || []).map(t => [
+        t.confirmed_at || t.created_at || '',
+        t.marketplace_listings?.title || t.listing_id || '',
+        t.seller?.username || t.seller_id || '',
+        t.buyer?.username || t.buyer_id || '',
+        Number(t.sale_price || 0).toFixed(2),
+        t.trade_code || '',
+        t.status || '',
+        t.rating || '',
+        t.review_status || ''
+      ]);
+      exportCsvFile('pokenodo_tratos_cerrados.csv', ['fecha','anuncio','vendedor','comprador','importe_eur','codigo','estado','nota','valoracion'], rows);
+    }
+
+    function exportInviteTreeCsv() {
+      const rows = (window._inviteTreeCache || []).map(r => [
+        r.invite_code || '',
+        r.inviter_username || r.inviter_id || '',
+        r.inviter_role || '',
+        r.invited_username || '',
+        r.invited_province || '',
+        r.used_at ? 'usado' : 'disponible',
+        r.created_at || '',
+        r.used_at || ''
+      ]);
+      exportCsvFile('pokenodo_invitaciones.csv', ['codigo','invitador','rol_invitador','invitado','provincia','estado','creado','canjeado'], rows);
+    }
+
+    async function loadInviteTree() {
+      const body = document.getElementById('staffInviteTreeBody');
+      if (!body) return;
+      if (!isStaffUser()) return;
+      body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Cargando árbol de invitaciones...</td></tr>';
+      let rows = [];
+      try {
+        const { data, error } = await sb.rpc('get_invite_tree');
+        if (!error && Array.isArray(data)) rows = data;
+      } catch (_) {}
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Ejecuta pokenodo_v3_58_migration.sql o sin invitaciones registradas.</td></tr>';
+        return;
+      }
+      window._inviteTreeCache = rows;
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 font-mono text-xs text-red-700">${escapeHtmlSug(r.invite_code)}</td>
+          <td class="px-4 py-2.5 text-xs font-semibold text-slate-900">${escapeHtmlSug(r.inviter_username || r.inviter_id || '—')} <span class="text-slate-400">(${escapeHtmlSug(r.inviter_role || '')})</span></td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${r.invited_username ? escapeHtmlSug(r.invited_username) : '<span class="text-slate-400 italic">Sin canjear</span>'}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtmlSug(r.invited_province || '—')}</td>
+          <td class="px-4 py-2.5 text-xs">${r.used_at ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">Usado</span>' : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">Disponible</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
     async function loadOwnerClosedTrades() {
       const body = document.getElementById('ownerClosedTradesBody');
       const summary = document.getElementById('ownerTradesSummary');
@@ -1371,6 +1522,7 @@
         return;
       }
       const rows = data || [];
+      window._ownerClosedTradesCache = rows;
       const confirmedRows = rows.filter(r => r.status === 'confirmed');
       const totalVol = confirmedRows.reduce((acc, r) => acc + Number(r.sale_price || 0), 0);
       const approvedCnt = confirmedRows.filter(r => r.review_status === 'approved').length;
@@ -1610,6 +1762,10 @@
     }
 
     async function insertListingWithExtras(payload) {
+      const dup = findExactDuplicateListing(payload);
+      if (dup) {
+        return { error: { message: 'Anuncio duplicado exacto (coincide en todo con uno activo). Elimina o edita el anterior.' } };
+      }
       let { error } = await sb.from('marketplace_listings').insert(payload);
       if (error && /(contact_whatsapp|contact_province|contact_name|images)/i.test(error.message || '')) {
         const fallback = { ...payload };
@@ -1704,6 +1860,12 @@
       ['ccStaffWhatsappWrap', 'mStaffWhatsappWrap', 'gStaffWhatsappWrap', 'sStaffWhatsappWrap', 'eStaffWhatsappWrap'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', !show);
+      });
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      ['ccContactWhatsapp', 'mContactWhatsapp', 'gContactWhatsapp', 'sContactWhatsapp', 'eContactWhatsapp'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (inp) inp.closest('div')?.querySelector('label')?.classList.toggle('hidden', !isOwnerOnly);
+        if (inp) inp.classList.toggle('hidden', !isOwnerOnly);
       });
     }
 
@@ -2064,7 +2226,7 @@
         loadWishlist();
       } else {
         const up = await uploadMultiPhotos('ccPhotoFile', imgUrl);
-        const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('ccContactWhatsapp')?.value) : null;
+        const contactWa = (currentProfile?.role === 'owner') ? cleanPhoneDigits(document.getElementById('ccContactWhatsapp')?.value) : null;
         const contactProv = isStaffUser() ? (document.getElementById('ccContactProvince')?.value || null) : null;
         const contactName = isStaffUser() ? (document.getElementById('ccContactName')?.value.trim() || null) : null;
         const { error } = await insertListingWithExtras({
@@ -2194,7 +2356,7 @@
       };
 
       payload.images = upG.images;
-      if (isStaffUser()) { payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value); payload.contact_province = document.getElementById('gContactProvince')?.value || null; payload.contact_name = document.getElementById('gContactName')?.value.trim() || null; }
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value); payload.contact_province = document.getElementById('gContactProvince')?.value || null; payload.contact_name = document.getElementById('gContactName')?.value.trim() || null; }
       const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar gradeada: ' + error.message);
       closeModal('gradedListingModal');
@@ -2225,7 +2387,7 @@
       };
 
       payload.images = upS.images;
-      if (isStaffUser()) { payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value); payload.contact_province = document.getElementById('sContactProvince')?.value || null; payload.contact_name = document.getElementById('sContactName')?.value.trim() || null; }
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value); payload.contact_province = document.getElementById('sContactProvince')?.value || null; payload.contact_name = document.getElementById('sContactName')?.value.trim() || null; }
       const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar sellado: ' + error.message);
       closeModal('sealedListingModal');
@@ -2258,7 +2420,7 @@
       e.preventDefault();
       const upM = await uploadMultiPhotos('mPhotoFile', null);
       const photoUrl = upM.coverUrl;
-      const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null;
+      const contactWa = (currentProfile?.role === 'owner') ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null;
       const contactProv = isStaffUser() ? (document.getElementById('mContactProvince')?.value || null) : null;
       const contactName = isStaffUser() ? (document.getElementById('mContactName')?.value.trim() || null) : null;
       const { error } = await insertListingWithExtras({
@@ -2368,6 +2530,15 @@
 
       if (!alreadyVerified) {
         cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '') || null;
+        if (cleanPhone) {
+          try {
+            const { data: avail, error: availErr } = await sb.rpc('is_phone_available', { p_phone: cleanPhone });
+            if (!availErr && avail === false) {
+              await logSecurityAudit('phone_collision_blocked', null, { attempted_phone_tail: cleanPhone.slice(-4) });
+              return toast('Ese número de WhatsApp ya está asociado a otra cuenta.');
+            }
+          } catch (_) {}
+        }
         updatePayload.whatsapp_phone = cleanPhone;
       }
       if (!alreadyHasProv) {
@@ -2380,7 +2551,12 @@
       }
 
       const { error } = await sb.from('profiles').update(updatePayload).eq('id', currentUser.id);
-      if (error) return toast('Error al guardar: ' + error.message);
+      if (error) {
+        if (/duplicate|unique|asociado a otra cuenta|whatsapp_phone/i.test(error.message || '')) {
+          return toast('Ese número de WhatsApp ya está asociado a otra cuenta.');
+        }
+        return toast('Error al guardar: ' + error.message);
+      }
       currentProfile = { ...currentProfile, ...updatePayload };
       syncWhatsappSettingsUI();
       renderAuthArea();
@@ -2896,6 +3072,29 @@
       const code = document.getElementById('tradeCodeInput').value.trim().toUpperCase();
       const rating = Number(document.getElementById('tradeRatingInput').value || 5);
       const comment = document.getElementById('tradeCommentInput').value.trim();
+      try {
+        const { data: recentSame } = await sb
+          .from('trade_confirmations')
+          .select('id, seller_id, sale_price, confirmed_at')
+          .eq('buyer_id', currentUser.id)
+          .eq('status', 'confirmed')
+          .order('confirmed_at', { ascending: false })
+          .limit(10);
+        const { data: codeRow } = await sb
+          .from('trade_confirmations')
+          .select('seller_id, sale_price')
+          .eq('trade_code', code)
+          .maybeSingle();
+        if (codeRow && String(codeRow.seller_id) === String(currentUser.id)) {
+          await logSecurityAudit('self_trade_attempt', currentUser.id, { code });
+          return toast('No puedes confirmar tu propio código de venta.');
+        }
+        const repeatCount = (recentSame || []).filter(r => String(r.seller_id) === String(codeRow?.seller_id || '')).length;
+        if (codeRow && repeatCount >= 3) {
+          await logSecurityAudit('repeat_trade_flag', codeRow.seller_id, { code, repeat_count: repeatCount });
+          toast('Aviso: tratos repetidos entre mismas cuentas quedan bajo revisión de moderación.');
+        }
+      } catch (_) {}
       const { data, error } = await sb.rpc('confirm_trade_by_code', {
         p_code: code,
         p_rating: rating,
@@ -3146,6 +3345,7 @@
           await loadOwnerUsers();
         }
       }
+      await logSecurityAudit('role_changed', userId, { new_role: role });
       toast('Rol actualizado a ' + role);
     }
 
@@ -3631,7 +3831,7 @@
         accepts_cm_min: Boolean(document.getElementById('eAcceptCmMin')?.checked),
         description: document.getElementById('eDesc').value.trim()
       };
-      if (isStaffUser()) { updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
       const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
       if (error) return toast('Error al editar: ' + error.message);
       closeModal('editListingModal');
@@ -3849,6 +4049,8 @@
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
       const tradesSec = document.getElementById('ownerClosedTradesSection');
       if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
+      const invSec = document.getElementById('staffInviteTreeSection');
+      if (invSec) invSec.classList.toggle('hidden', !isStaff);
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       syncStaffListingWhatsappFields();
