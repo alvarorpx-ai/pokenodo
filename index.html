@@ -933,6 +933,13 @@
       return map[role] || map.new_user;
     }
 
+    function canViewSellerIdentity() {
+      if (!currentUser) return false;
+      const role = currentProfile?.role;
+      if (['owner', 'mod', 'seller', 'verified_seller', 'phone_verified'].includes(role)) return true;
+      return hasVerifiedPhone();
+    }
+
     function hasVerifiedPhone() {
       return Boolean(String(currentProfile?.whatsapp_phone || '').replace(/[^0-9]/g, ''));
     }
@@ -1562,9 +1569,10 @@
         sb.from('profiles').select('*').eq('id', sellerId).single(),
         sb.from('marketplace_listings').select('*').eq('seller_id', sellerId).eq('status', 'active').order('created_at', { ascending: false })
       ]);
+      const verifiedViewer = canViewSellerIdentity();
       document.getElementById('sellerHeader').innerHTML = `
-        <h3 class="text-lg font-bold">${prof?.username || 'Vendedor'}</h3>
-        ${prof ? roleBadge(prof) : ''}
+        <h3 class="text-lg font-bold">${verifiedViewer ? (prof?.username || 'Vendedor') : 'Vendedor protegido'}</h3>
+        ${prof && verifiedViewer ? roleBadge(prof) : ''}
       `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
@@ -1717,7 +1725,25 @@
         return;
       }
 
-      marketListingsCache = listingsRes.data || [];
+      const rows = listingsRes.data || [];
+      const missingIds = [...new Set(rows.filter(r => !r.profiles && r.seller_id).map(r => r.seller_id))];
+      if (missingIds.length) {
+        try {
+          const { data: profs } = await sb
+            .from('profiles')
+            .select('id, username, role, province')
+            .in('id', missingIds);
+          if (profs?.length) {
+            const pMap = new Map(profs.map(p => [p.id, p]));
+            rows.forEach(r => {
+              if (!r.profiles && pMap.has(r.seller_id)) {
+                r.profiles = pMap.get(r.seller_id);
+              }
+            });
+          }
+        } catch (_) {}
+      }
+      marketListingsCache = rows;
       wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
       applyMarketFilters();
     }
@@ -1898,8 +1924,9 @@
       if (isWishlistMatch(l.title)) badges.push('<span class="px-2 py-0.5 rounded bg-pink-500 text-white text-[11px] font-bold">Wishlist</span>');
       document.getElementById('ldBadges').innerHTML = badges.join('');
       document.getElementById('ldPrice').textContent = Number(l.price || 0) > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio';
-      const sellerName = l.profiles?.username || 'Usuario';
-      const sellerProv = l.profiles?.province ? ' · ' + l.profiles.province : '';
+      const verifiedViewer = canViewSellerIdentity();
+      const sellerName = verifiedViewer ? (l.profiles?.username || 'Usuario') : 'Cuenta verificada requerida';
+      const sellerProv = verifiedViewer && l.profiles?.province ? ' · ' + l.profiles.province : '';
       document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${sellerName}${sellerProv}`;
       document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
       document.getElementById('ldSellerBtn').onclick = () => {
@@ -2010,7 +2037,7 @@
               <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-              <span class="hidden sm:inline text-xs text-emerald-700 font-medium">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</span>
+              <span class="hidden sm:inline text-xs ${canViewSellerIdentity() ? 'text-emerald-700 font-medium' : 'text-slate-400 italic'}">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Vendedor oculto'}</span>
               <span class="text-sm font-bold text-red-600 min-w-[68px] text-right">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span>
               ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Retirar</button>` : ''}
             </div>
@@ -2037,7 +2064,7 @@
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
             <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
-            <p class="text-[11px] text-emerald-700 truncate hover:underline">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</p>
+            <p class="text-[11px] ${canViewSellerIdentity() ? 'text-emerald-700 hover:underline' : 'text-slate-400 italic'} truncate">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Verifica teléfono para ver vendedor'}</p>
           </div>
           ${l.description ? `<p class="text-[11px] text-slate-600 line-clamp-2 border-t border-slate-200 pt-1.5">${l.description}</p>` : ''}
           ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
