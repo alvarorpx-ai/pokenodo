@@ -86,6 +86,25 @@
     @media (min-width: 768px) {
       .binder-grid-9x9 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.55rem; }
     }
+    .wishlist-hover-wrap {
+      position: relative;
+    }
+    .wishlist-hover-preview {
+      display: none;
+      position: fixed;
+      z-index: 70;
+      width: 170px;
+      pointer-events: none;
+      background: #ffffff;
+      border: 2px solid #dc2626;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    }
+    .wishlist-hover-wrap:hover .wishlist-hover-preview {
+      display: block;
+    }
+
     .nav-btn.is-active {
       background: #facc15 !important;
       color: #0f172a !important;
@@ -114,6 +133,7 @@
         <button onclick="showTab('top_sellers')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="top_sellers">Top Sellers</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
+        <button onclick="showTab('wishlist')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="wishlist">Wishlist</button>
         <button onclick="showTab('suggestions')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="suggestions">Sugerencias</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
@@ -284,6 +304,18 @@
       <div id="storeGrid" class="hidden"></div>
     </section>
 
+    <!-- WISHLIST (LISTA INDEPENDIENTE) -->
+    <section id="tab-wishlist" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Mi Wishlist</h2>
+          <p class="text-slate-600 text-sm">Cartas que buscas para completar sets o intercambiar. Pasa el cursor por encima para ver la miniatura.</p>
+        </div>
+        <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
+      </div>
+      <div id="wishlistGrid" class="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200 overflow-visible"></div>
+    </section>
+
     <!-- SUGERENCIAS -->
     <section id="tab-suggestions" class="tab-section hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -345,17 +377,6 @@
           </div>
           <button id="profSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
         </form>
-      </div>
-
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-xl font-bold">Mi Wishlist</h3>
-            <p class="text-slate-600 text-xs">Cartas que buscas para completar sets o intercambiar.</p>
-          </div>
-          <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
-        </div>
-        <div id="wishlistGrid" class="binder-grid-3x3"></div>
       </div>
 
       <div class="space-y-3">
@@ -2036,7 +2057,7 @@
         document.getElementById('profProvince').value = prof.province || '';
         syncWhatsappSettingsUI();
       }
-      await Promise.all([loadWishlist(), loadInvites()]);
+      await loadInvites();
     }
 
     document.getElementById('profileForm').addEventListener('submit', async (e) => {
@@ -3228,19 +3249,66 @@
     }
 
     // WISHLIST
+    function positionWishlistPreview(rowEl) {
+      const prev = rowEl?.querySelector('.wishlist-hover-preview');
+      if (!prev || !rowEl) return;
+      const rect = rowEl.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 190, Math.max(12, rect.right - 220));
+      const top = Math.min(window.innerHeight - 250, Math.max(12, rect.top - 12));
+      prev.style.left = left + 'px';
+      prev.style.top = top + 'px';
+    }
+
+    async function removeWishlistCard(id) {
+      if (!currentUser || !id) return;
+      const { error } = await sb.from('wishlist_cards').delete().eq('id', id).eq('user_id', currentUser.id);
+      if (error) return toast('Error al quitar de Wishlist: ' + error.message);
+      toast('Eliminada de tu Wishlist');
+      loadWishlist();
+      loadMarket();
+    }
+
     async function loadWishlist() {
       const grid = document.getElementById('wishlistGrid');
-      if (!currentUser) return grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tu Wishlist.</p>';
-      const { data, error } = await sb.from('wishlist_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (error) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Ejecuta wishlist_migration.sql en Supabase.</p>';
-      if (!data?.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Tu Wishlist está vacía.</p>';
-      grid.innerHTML = data.map(w => `
-        <div class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-2">
-          ${w.image_url ? `<img src="${w.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${w.card_name}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
-          <p class="text-xs font-semibold truncate">${w.card_name}</p>
-          <p class="text-[11px] text-slate-600">${w.set_name} · ${w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre'}</p>
-        </div>
-      `).join('');
+      if (!grid) return;
+      if (!currentUser) {
+        grid.innerHTML = '<p class="text-slate-600 text-sm p-4">Inicia sesión para ver tu Wishlist.</p>';
+        return;
+      }
+      const { data, error } = await sb
+        .from('wishlist_cards')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+      if (error) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm p-4">Ejecuta wishlist_migration.sql en Supabase.</p>';
+        return;
+      }
+      if (!data?.length) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm p-4">Tu Wishlist está vacía.</p>';
+        return;
+      }
+      grid.innerHTML = data.map(w => {
+        const safeName = escapeHtmlSug(w.card_name || 'Carta');
+        const safeSet = escapeHtmlSug(w.set_name || '');
+        const priceTxt = w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre';
+        const imgHtml = w.image_url
+          ? `<div class="wishlist-hover-preview"><img src="${w.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${safeName}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" /></div>`
+          : '';
+        return `
+          <div onmouseenter="positionWishlistPreview(this)" onmousemove="positionWishlistPreview(this)" class="wishlist-hover-wrap px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-slate-900 truncate">${safeName}</p>
+              <p class="text-xs text-slate-500 truncate">${safeSet}${safeSet ? ' · ' : ''}${w.preferred_lang || 'ES'} · ${priceTxt}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${w.image_url ? `<button type="button" onclick="openPhotoZoom('${w.image_url}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Ver</button>` : ''}
+              <button type="button" onclick="removeWishlistCard('${w.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">Quitar</button>
+            </div>
+            ${imgHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     // TIENDA, INVITACIONES, OWNER
