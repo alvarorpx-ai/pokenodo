@@ -216,7 +216,7 @@
         </div>
       </div>
 
-      <div id="marketCount" class="text-xs text-slate-600"></div>
+      <div class="flex items-center justify-between gap-2 text-xs text-slate-600"><div id="marketCount"></div><div id="activeFiltersBadge" class="hidden px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 font-semibold"></div></div>
       <div id="marketGrid" class="binder-grid-3x3"></div>
     </section>
 
@@ -587,12 +587,25 @@
             <option value="both">Venta / Cambio</option>
           </select>
           <div class="space-y-1.5">
-            <label class="block text-xs text-slate-600">Foto propia de la carta (opcional, desde galería/cámara)</label>
-            <input id="ccPhotoFile" type="file" accept="image/*" onchange="previewCustomPhoto(this)" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <label class="block text-xs text-slate-600">Fotos de la carta (hasta 5: portada, trasera, detalles)</label>
+            <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" onchange="previewCustomPhoto(this)" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <div id="ccPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
-                    <div id="ccStaffWhatsappWrap" class="hidden space-y-1">
+                              <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
             <input id="ccContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="ccContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="ccContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
           </div>
           <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         </div>
@@ -629,13 +642,26 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Foto de la carta desde galería (opcional)</label>
-          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+          <label class="block text-xs text-slate-600">Fotos de la carta (hasta 5 desde galería)</label>
+          <input id="mPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('mPhotoFile', 'mPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <div id="mPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
-                <div id="mStaffWhatsappWrap" class="hidden space-y-1">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="mContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-        </div>
+                          <div id="mStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="mContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="mContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="mContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
+          </div>
         <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -680,13 +706,26 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Foto propia del slab / carta gradeada (recomendada)</label>
-          <input id="gPhotoFile" type="file" accept="image/*" required class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+          <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 5, portada obligatoria)</label>
+          <input id="gPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('gPhotoFile', 'gPhotoPreview')" required class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <div id="gPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
-                <div id="gStaffWhatsappWrap" class="hidden space-y-1">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="gContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-        </div>
+                          <div id="gStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="gContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="gContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="gContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
+          </div>
         <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -724,13 +763,26 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Foto del precinto / producto sellado (opcional)</label>
-          <input id="sPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+          <label class="block text-xs text-slate-600">Fotos del precinto / sellado (hasta 5)</label>
+          <input id="sPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('sPhotoFile', 'sPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <div id="sPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
-                <div id="sStaffWhatsappWrap" class="hidden space-y-1">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="sContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-        </div>
+                          <div id="sStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="sContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="sContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="sContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
+          </div>
         <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -771,10 +823,22 @@
             <option value="sold">Vendida</option>
           </select>
         </div>
-                <div id="eStaffWhatsappWrap" class="hidden space-y-1">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner)</label>
-          <input id="eContactWhatsapp" placeholder="Ej. 34600111222" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-        </div>
+                          <div id="eStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="eContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="eContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="eContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
+          </div>
         <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('editListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -788,9 +852,12 @@
   <!-- MODAL DETALLE DEL PRODUCTO (IMAGEN GRANDE + PERFIL VENDEDOR) -->
   <div id="listingDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('listingDetailModal')">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl grid md:grid-cols-2">
-      <div class="bg-slate-100 flex items-center justify-center p-4 min-h-[280px] max-h-[75vh]">
-        <img id="ldImg" src="" alt="" class="max-h-[68vh] w-auto object-contain rounded-xl shadow-md" />
-        <div id="ldNoImg" class="hidden text-slate-500 text-sm">Sin foto disponible</div>
+      <div class="bg-slate-100 flex flex-col items-center justify-between p-4 min-h-[300px] max-h-[78vh] gap-3">
+        <div class="flex-1 w-full flex items-center justify-center overflow-hidden">
+          <img id="ldImg" src="" alt="" onclick="openPhotoZoom(this.src)" title="Pulsa para ampliar" class="cursor-zoom-in max-h-[60vh] w-auto object-contain rounded-xl shadow-md transition hover:scale-[1.01]" />
+          <div id="ldNoImg" class="hidden text-slate-500 text-sm">Sin foto disponible</div>
+        </div>
+        <div id="ldThumbs" class="flex flex-wrap items-center justify-center gap-2 w-full"></div>
       </div>
       <div class="p-5 flex flex-col justify-between gap-4">
         <div class="space-y-3">
@@ -841,6 +908,12 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL ZOOM FOTO (PANTALLA COMPLETA) -->
+  <div id="photoZoomModal" class="hidden fixed inset-0 z-[60] bg-black/95 flex items-center justify-center p-4" onclick="closeModal('photoZoomModal')">
+    <button type="button" onclick="closeModal('photoZoomModal')" class="absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-white/15 text-white text-sm font-bold hover:bg-white/25">✕ Cerrar</button>
+    <img id="pzImg" src="" alt="Zoom" class="max-h-[90vh] max-w-[95vw] object-contain rounded-xl shadow-2xl" onclick="event.stopPropagation()" />
   </div>
 
   <!-- MODAL PERFIL DEL VENDEDOR -->
@@ -1150,6 +1223,168 @@
     }
 
 
+
+    const photoQueues = { ccPhotoFile: [], mPhotoFile: [], gPhotoFile: [], sPhotoFile: [] };
+    let photoCoverIdx = { ccPhotoFile: 0, mPhotoFile: 0, gPhotoFile: 0, sPhotoFile: 0 };
+
+    function populateStaffProvinceSelects() {
+      const opts = SPAIN_PROVINCES.map(p => `<option value="${p}">${p}</option>`).join('');
+      document.querySelectorAll('.staff-province-select').forEach(sel => {
+        if (sel.options.length <= 1) sel.insertAdjacentHTML('beforeend', opts);
+      });
+    }
+
+    function getListingProvince(l) {
+      return String(l?.contact_province || l?.profiles?.province || '').trim();
+    }
+
+    function getListingContactName(l) {
+      return String(l?.contact_name || l?.profiles?.username || 'Usuario').trim();
+    }
+
+    function getListingImages(l) {
+      const arr = Array.isArray(l?.images) ? l.images.filter(Boolean) : [];
+      if (arr.length) return arr;
+      return l?.image_url ? [l.image_url] : [];
+    }
+
+    function isSameProvinceHandTrade(l) {
+      const myProv = String(currentProfile?.province || '').trim().toLowerCase();
+      const lProv = getListingProvince(l).toLowerCase();
+      return Boolean(myProv && lProv && myProv === lProv);
+    }
+
+    function openPhotoZoom(src) {
+      if (!src) return;
+      const img = document.getElementById('pzImg');
+      if (img) img.src = src;
+      openModal('photoZoomModal');
+    }
+
+    async function handleMultiPhotoSelect(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      const files = Array.from(input?.files || []);
+      if (!files.length) return;
+      const existing = photoQueues[inputId] || [];
+      const slotsLeft = Math.max(0, 5 - existing.length);
+      if (slotsLeft === 0) {
+        toast('Máximo 5 fotos por anuncio.');
+        input.value = '';
+        return;
+      }
+      const chosen = files.slice(0, slotsLeft);
+      if (files.length > slotsLeft) toast(`Solo se añadieron ${slotsLeft} foto(s) más (máx. 5).`);
+
+      for (const f of chosen) {
+        const compressed = await compressImageFile(f);
+        const dataUrl = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result || '');
+          r.onerror = () => resolve('');
+          r.readAsDataURL(compressed);
+        });
+        existing.push({ blob: compressed, dataUrl });
+      }
+      photoQueues[inputId] = existing;
+      input.value = '';
+      renderPhotoQueuePreview(inputId, previewId);
+    }
+
+    function removeQueuedPhoto(inputId, previewId, idx) {
+      photoQueues[inputId] = (photoQueues[inputId] || []).filter((_, i) => i !== idx);
+      if (photoCoverIdx[inputId] >= photoQueues[inputId].length) photoCoverIdx[inputId] = 0;
+      renderPhotoQueuePreview(inputId, previewId);
+    }
+
+    function setQueuedCover(inputId, previewId, idx) {
+      photoCoverIdx[inputId] = idx;
+      renderPhotoQueuePreview(inputId, previewId);
+    }
+
+    function renderPhotoQueuePreview(inputId, previewId) {
+      const box = document.getElementById(previewId);
+      if (!box) return;
+      const items = photoQueues[inputId] || [];
+      const cover = photoCoverIdx[inputId] || 0;
+      if (!items.length) { box.innerHTML = ''; return; }
+      box.innerHTML = items.map((it, idx) => `
+        <div class="relative w-16 h-22 rounded-lg overflow-hidden border ${idx === cover ? 'border-red-600 ring-2 ring-red-300' : 'border-slate-300'} bg-slate-100">
+          <img src="${it.dataUrl}" class="w-full h-full object-cover" alt="Foto ${idx + 1}" />
+          <button type="button" onclick="setQueuedCover('${inputId}','${previewId}',${idx})" class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-white font-bold py-0.5">${idx === cover ? 'Portada' : 'Hacer portada'}</button>
+          <button type="button" onclick="removeQueuedPhoto('${inputId}','${previewId}',${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function uploadMultiPhotos(inputId, fallbackUrl = null) {
+      const items = photoQueues[inputId] || [];
+      if (!items.length) return { coverUrl: fallbackUrl, images: fallbackUrl ? [fallbackUrl] : [] };
+      const coverIdx = Math.min(photoCoverIdx[inputId] || 0, items.length - 1);
+      const ordered = [items[coverIdx], ...items.filter((_, i) => i !== coverIdx)];
+      const urls = [];
+
+      for (const it of ordered) {
+        let uploadedUrl = null;
+        try {
+          const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+          const { error } = await sb.storage.from('card-photos').upload(path, it.blob, { upsert: false, contentType: 'image/jpeg' });
+          if (!error) {
+            const { data } = sb.storage.from('card-photos').getPublicUrl(path);
+            if (data?.publicUrl) uploadedUrl = data.publicUrl;
+          }
+        } catch (_) {}
+        urls.push(uploadedUrl || it.dataUrl);
+      }
+
+      photoQueues[inputId] = [];
+      photoCoverIdx[inputId] = 0;
+      const previewMap = { ccPhotoFile: 'ccPhotoPreview', mPhotoFile: 'mPhotoPreview', gPhotoFile: 'gPhotoPreview', sPhotoFile: 'sPhotoPreview' };
+      if (previewMap[inputId]) renderPhotoQueuePreview(inputId, previewMap[inputId]);
+
+      return { coverUrl: urls[0] || fallbackUrl, images: urls };
+    }
+
+    async function insertListingWithExtras(payload) {
+      let { error } = await sb.from('marketplace_listings').insert(payload);
+      if (error && /(contact_whatsapp|contact_province|contact_name|images)/i.test(error.message || '')) {
+        const fallback = { ...payload };
+        delete fallback.contact_whatsapp;
+        delete fallback.contact_province;
+        delete fallback.contact_name;
+        delete fallback.images;
+        const fbRes = await sb.from('marketplace_listings').insert(fallback);
+        error = fbRes.error;
+        if (!error) toast('Publicado, pero ejecuta pokenodo_v3_43_migration.sql para guardar 5 fotos y datos extra.');
+      }
+      return { error };
+    }
+
+    async function duplicateListing(id) {
+      const l = (window._mySalesCache || []).find(x => String(x.id) === String(id));
+      if (!l || !currentUser) return;
+      const imgs = getListingImages(l);
+      const payload = {
+        seller_id: currentUser.id,
+        title: l.title,
+        set_name: l.set_name || null,
+        language: l.language || 'ES',
+        condition: l.condition || 'NM',
+        price: Number(l.price || 0),
+        type: l.type || 'sale',
+        description: l.description || '',
+        image_url: l.image_url || null,
+        images: imgs,
+        contact_whatsapp: l.contact_whatsapp || null,
+        contact_province: l.contact_province || null,
+        contact_name: l.contact_name || null
+      };
+      const { error } = await insertListingWithExtras(payload);
+      if (error) return toast('Error al duplicar: ' + error.message);
+      toast('Anuncio duplicado');
+      loadMySales();
+      loadMarket();
+    }
+
     function isStaffUser() {
       return Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
     }
@@ -1160,6 +1395,7 @@
     }
 
     function syncStaffListingWhatsappFields() {
+      populateStaffProvinceSelects();
       const show = isStaffUser();
       ['ccStaffWhatsappWrap', 'mStaffWhatsappWrap', 'gStaffWhatsappWrap', 'sStaffWhatsappWrap', 'eStaffWhatsappWrap'].forEach(id => {
         const el = document.getElementById(id);
@@ -1516,9 +1752,11 @@
         closeModal('catalogModal');
         loadWishlist();
       } else {
-        const finalImgUrl = await uploadCardPhotoIfAny('ccPhotoFile', imgUrl);
+        const up = await uploadMultiPhotos('ccPhotoFile', imgUrl);
         const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('ccContactWhatsapp')?.value) : null;
-        const { error } = await insertListingWithOptionalWhatsapp({
+        const contactProv = isStaffUser() ? (document.getElementById('ccContactProvince')?.value || null) : null;
+        const contactName = isStaffUser() ? (document.getElementById('ccContactName')?.value.trim() || null) : null;
+        const { error } = await insertListingWithExtras({
           seller_id: currentUser.id,
           title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
           set_name: selectedCatalogCard.set?.name || null,
@@ -1528,7 +1766,10 @@
           type: document.getElementById('ccType').value,
           description: document.getElementById('ccDesc').value,
           contact_whatsapp: contactWa,
-          image_url: finalImgUrl
+          contact_province: contactProv,
+          contact_name: contactName,
+          image_url: up.coverUrl,
+          images: up.images
         });
         customPhotoDataUrl = null;
         document.getElementById('ccPhotoFile').value = '';
@@ -1616,7 +1857,8 @@
 
     document.getElementById('gradedListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const photoUrl = await uploadCardPhotoIfAny('gPhotoFile', null);
+      const upG = await uploadMultiPhotos('gPhotoFile', null);
+      const photoUrl = upG.coverUrl;
       const company = document.getElementById('gCompany').value;
       const grade = document.getElementById('gGrade').value.trim();
       const cert = document.getElementById('gCert').value.trim();
@@ -1638,8 +1880,9 @@
         image_url: photoUrl
       };
 
-      if (isStaffUser()) payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value);
-      const { error } = await insertListingWithOptionalWhatsapp(payload);
+      payload.images = upG.images;
+      if (isStaffUser()) { payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value); payload.contact_province = document.getElementById('gContactProvince')?.value || null; payload.contact_name = document.getElementById('gContactName')?.value.trim() || null; }
+      const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar gradeada: ' + error.message);
       closeModal('gradedListingModal');
       e.target.reset();
@@ -1649,7 +1892,8 @@
 
     document.getElementById('sealedListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const photoUrl = await uploadCardPhotoIfAny('sPhotoFile', null);
+      const upS = await uploadMultiPhotos('sPhotoFile', null);
+      const photoUrl = upS.coverUrl;
       const fmt = document.getElementById('sFormat').value;
       const baseTitle = document.getElementById('sTitle').value.trim();
       const fullTitle = `[Sellado · ${fmt}] ${baseTitle}`;
@@ -1666,8 +1910,9 @@
         image_url: photoUrl
       };
 
-      if (isStaffUser()) payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value);
-      const { error } = await insertListingWithOptionalWhatsapp(payload);
+      payload.images = upS.images;
+      if (isStaffUser()) { payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value); payload.contact_province = document.getElementById('sContactProvince')?.value || null; payload.contact_name = document.getElementById('sContactName')?.value.trim() || null; }
+      const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar sellado: ' + error.message);
       closeModal('sealedListingModal');
       e.target.reset();
@@ -1692,9 +1937,12 @@
 
     document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const photoUrl = await uploadCardPhotoIfAny('mPhotoFile', null);
+      const upM = await uploadMultiPhotos('mPhotoFile', null);
+      const photoUrl = upM.coverUrl;
       const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null;
-      const { error } = await insertListingWithOptionalWhatsapp({
+      const contactProv = isStaffUser() ? (document.getElementById('mContactProvince')?.value || null) : null;
+      const contactName = isStaffUser() ? (document.getElementById('mContactName')?.value.trim() || null) : null;
+      const { error } = await insertListingWithExtras({
         seller_id: currentUser.id,
         title: document.getElementById('mTitle').value.trim(),
         set_name: document.getElementById('mSet').value.trim() || null,
@@ -1704,7 +1952,10 @@
         type: document.getElementById('mType').value,
         description: document.getElementById('mDesc').value.trim(),
         contact_whatsapp: contactWa,
-        image_url: photoUrl
+        contact_province: contactProv,
+        contact_name: contactName,
+        image_url: photoUrl,
+        images: upM.images
       });
       if (error) return toast('Error: ' + error.message);
       closeModal('manualListingModal');
@@ -2285,7 +2536,7 @@
             <p class="font-semibold text-slate-900 truncate">${t.marketplace_listings?.title || 'Anuncio'}</p>
             <p class="text-[11px] text-slate-500">Código: <span class="font-mono">${t.trade_code || '—'}</span> · ${Number(t.sale_price || 0).toFixed(2)} €</p>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span>
+          <div class="flex items-center gap-1.5 shrink-0">${t.status !== 'confirmed' && t.trade_code ? `<button type="button" onclick="copyCode('${t.trade_code}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-semibold">Copiar</button>` : ''}<span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span></div>
         </div>
       `).join('');
     }
@@ -2651,14 +2902,24 @@
       if (!l) return;
       const imgEl = document.getElementById('ldImg');
       const noImgEl = document.getElementById('ldNoImg');
-      if (l.image_url) {
-        imgEl.src = l.image_url;
+      const thumbsEl = document.getElementById('ldThumbs');
+      const imgs = getListingImages(l);
+      if (imgs.length) {
+        imgEl.src = imgs[0];
         imgEl.alt = l.title || '';
         imgEl.classList.remove('hidden');
         noImgEl.classList.add('hidden');
+        if (thumbsEl) {
+          thumbsEl.innerHTML = imgs.length > 1 ? imgs.map((u, i) => `
+            <button type="button" onclick="document.getElementById('ldImg').src='${u}'" class="w-12 h-16 rounded-md overflow-hidden border border-slate-300 hover:border-red-600 bg-white">
+              <img src="${u}" class="w-full h-full object-cover" alt="Foto ${i + 1}" />
+            </button>
+          `).join('') : '';
+        }
       } else {
         imgEl.classList.add('hidden');
         noImgEl.classList.remove('hidden');
+        if (thumbsEl) thumbsEl.innerHTML = '';
       }
       document.getElementById('ldTitle').textContent = l.title || 'Sin título';
       const cat = detectListingCategory(l);
@@ -2667,11 +2928,13 @@
       if (cat === 'graded') badges.push('<span class="px-2 py-0.5 rounded bg-amber-300 text-slate-950 text-[11px] font-bold">Gradeada</span>');
       if (cat === 'sealed') badges.push('<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 text-[11px] font-bold">Sellado</span>');
       if (isWishlistMatch(l.title)) badges.push('<span class="px-2 py-0.5 rounded bg-pink-500 text-white text-[11px] font-bold">Wishlist</span>');
+      if (isSameProvinceHandTrade(l)) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold">Posible trato en mano</span>');
       document.getElementById('ldBadges').innerHTML = badges.join('');
       document.getElementById('ldPrice').textContent = Number(l.price || 0) > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio';
       const verifiedViewer = canViewSellerIdentity();
-      const sellerName = verifiedViewer ? (l.profiles?.username || 'Usuario') : 'Cuenta verificada requerida';
-      const sellerProv = verifiedViewer && l.profiles?.province ? ' · ' + l.profiles.province : '';
+      const sellerName = verifiedViewer ? getListingContactName(l) : 'Cuenta verificada requerida';
+      const lProv = getListingProvince(l);
+      const sellerProv = verifiedViewer && lProv ? ' · ' + lProv : '';
       document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${sellerName}${sellerProv}`;
       document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
       document.getElementById('ldSellerBtn').onclick = () => {
@@ -2748,7 +3011,7 @@
         if (type && l.type !== type) return false;
         if (lang && l.language !== lang) return false;
         if (cond && l.condition !== cond) return false;
-        if (prov && (l.profiles?.province || '') !== prov) return false;
+        if (prov && getListingProvince(l) !== prov) return false;
         if (wishOnly && !isWishlistMatch(l.title)) return false;
         return true;
       });
@@ -2757,6 +3020,12 @@
       if (sort === 'price_desc') list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
 
       if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
+      const afBadge = document.getElementById('activeFiltersBadge');
+      if (afBadge) {
+        const activeCnt = [q, minP, maxP, cat, type, lang, cond, prov].filter(Boolean).length + (wishOnly ? 1 : 0);
+        afBadge.textContent = `${activeCnt} filtro${activeCnt === 1 ? '' : 's'} activo${activeCnt === 1 ? '' : 's'}`;
+        afBadge.classList.toggle('hidden', activeCnt === 0);
+      }
       if (!list.length) {
         return grid.innerHTML = `
           <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-3">
@@ -2780,6 +3049,8 @@
               ${cat === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Gradeada</span>' : ''}
               ${cat === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
               ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+              ${isSameProvinceHandTrade(l) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">En mano</span>' : ''}
+              ${getListingImages(l).length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-bold">📷 ${getListingImages(l).length}</span>` : ''}
               <p class="text-sm font-semibold text-slate-900 truncate">${l.title}</p>
               <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
             </div>
@@ -2847,6 +3118,7 @@
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Editar</button>
+            <button onclick="duplicateListing('${l.id}')" class="py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 text-[11px] font-semibold transition">Duplicar</button>
             <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-900' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'} text-[11px] font-semibold transition">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
             <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[11px] font-semibold transition">Vendida</button>
             <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition">Retirar</button>
@@ -2868,6 +3140,8 @@
       document.getElementById('eStatus').value = l.status || 'active';
       document.getElementById('eDesc').value = l.description || '';
       if (document.getElementById('eContactWhatsapp')) document.getElementById('eContactWhatsapp').value = l.contact_whatsapp || '';
+      if (document.getElementById('eContactProvince')) document.getElementById('eContactProvince').value = l.contact_province || '';
+      if (document.getElementById('eContactName')) document.getElementById('eContactName').value = l.contact_name || '';
       syncStaffListingWhatsappFields();
       openModal('editListingModal');
     }
@@ -2884,7 +3158,7 @@
         status: document.getElementById('eStatus').value,
         description: document.getElementById('eDesc').value.trim()
       };
-      if (isStaffUser()) updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value);
+      if (isStaffUser()) { updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
       const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
       if (error) return toast('Error al editar: ' + error.message);
       closeModal('editListingModal');
@@ -2935,11 +3209,14 @@
       if (!data?.length) return toast('Supabase no cambió nada (revisa permisos/enum).');
 
       const removedItem = marketListingsCache.find(l => String(l.id) === String(id));
-      if (removedItem?.image_url && removedItem.image_url.includes('/card-photos/')) {
+      if (removedItem) {
         const marker = '/card-photos/';
-        const relPath = removedItem.image_url.split(marker)[1]?.split('?')[0];
-        if (relPath) {
-          sb.storage.from('card-photos').remove([relPath]).catch(() => {});
+        const relPaths = getListingImages(removedItem)
+          .filter(u => String(u).includes(marker))
+          .map(u => String(u).split(marker)[1]?.split('?')[0])
+          .filter(Boolean);
+        if (relPaths.length) {
+          sb.storage.from('card-photos').remove(relPaths).catch(() => {});
         }
       }
       marketListingsCache = marketListingsCache.filter(l => l.id !== id);
