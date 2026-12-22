@@ -727,8 +727,8 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 5, portada obligatoria)</label>
-          <input id="gPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('gPhotoFile', 'gPhotoPreview')" required class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+          <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 5, opcional)</label>
+          <input id="gPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('gPhotoFile', 'gPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="gPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
                           <div id="gStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
@@ -1359,11 +1359,11 @@
       const cover = photoCoverIdx[inputId] || 0;
       if (!items.length) { box.innerHTML = ''; return; }
       box.innerHTML = items.map((it, idx) => `
-        <div class="relative w-16 h-22 rounded-lg overflow-hidden border ${idx === cover ? 'border-red-600 ring-2 ring-red-300' : 'border-slate-300'} bg-slate-100">
+        <div class="relative w-28 h-36 rounded-xl overflow-hidden border-2 ${idx === cover ? 'border-red-600 ring-2 ring-red-300' : 'border-slate-300'} bg-slate-100 shrink-0">
           <img src="${it.dataUrl}" class="w-full h-full object-cover" alt="Foto ${idx + 1}" />
-          <button type="button" onclick="rotateQueuedPhoto('${inputId}','${previewId}',${idx})" title="Rotar 90°" class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-slate-900/80 text-white text-[10px] leading-none flex items-center justify-center hover:bg-slate-900">↻</button>
-          <button type="button" onclick="setQueuedCover('${inputId}','${previewId}',${idx})" class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-white font-bold py-0.5">${idx === cover ? 'Portada' : 'Hacer portada'}</button>
-          <button type="button" onclick="removeQueuedPhoto('${inputId}','${previewId}',${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center">✕</button>
+          <button type="button" onclick="rotateQueuedPhoto('${inputId}','${previewId}',${idx})" title="Rotar 90°" class="absolute top-1.5 left-1.5 px-2 py-1 rounded-md bg-slate-900/90 text-white text-[11px] font-bold leading-none flex items-center gap-1 hover:bg-slate-950 shadow">↻ Rotar</button>
+          <button type="button" onclick="setQueuedCover('${inputId}','${previewId}',${idx})" class="absolute bottom-0 inset-x-0 bg-black/75 text-[10px] text-white font-bold py-1">${idx === cover ? 'Portada' : 'Hacer portada'}</button>
+          <button type="button" onclick="removeQueuedPhoto('${inputId}','${previewId}',${idx})" title="Quitar foto" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold leading-none flex items-center justify-center hover:bg-red-700 shadow">✕</button>
         </div>
       `).join('');
     }
