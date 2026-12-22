@@ -1869,15 +1869,32 @@
     async function loadModReports() {
       const body = document.getElementById('modReportsBody');
       if (!body) return;
-      const { data, error } = await sb.from('listing_reports').select('*, marketplace_listings(title, status)').order('created_at', { ascending: false }).limit(50);
-      if (error) {
-        body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500">Ejecuta pokenodo_v3_30_migration.sql en Supabase para activar reportes.</td></tr>`;
+
+      let res = await sb
+        .from('listing_reports')
+        .select('*, marketplace_listings(title, status)')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (res.error) {
+        res = await sb
+          .from('listing_reports')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50);
+      }
+
+      if (res.error) {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-red-700">Error al leer reportes: ${res.error.message}</td></tr>`;
         return;
       }
-      if (!data?.length) {
+
+      const data = res.data || [];
+      if (!data.length) {
         body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">Sin reportes pendientes.</td></tr>';
         return;
       }
+
       body.innerHTML = data.map(r => `
         <tr>
           <td class="px-4 py-2.5 font-medium">${r.marketplace_listings?.title || r.listing_id}</td>
