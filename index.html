@@ -666,6 +666,10 @@
           </select>
           <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
+        <label class="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-950 cursor-pointer">
+          <input id="mAcceptCmMin" type="checkbox" class="accent-emerald-600" />
+          <span>Acepto mínimo Cardmarket</span>
+        </label>
         <select id="mType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
@@ -730,6 +734,10 @@
           </select>
           <input id="gPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
+        <label class="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-950 cursor-pointer">
+          <input id="gAcceptCmMin" type="checkbox" class="accent-emerald-600" />
+          <span>Acepto mínimo Cardmarket</span>
+        </label>
         <select id="gType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
@@ -787,6 +795,10 @@
           </select>
           <input id="sPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
+        <label class="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-950 cursor-pointer">
+          <input id="sAcceptCmMin" type="checkbox" class="accent-emerald-600" />
+          <span>Acepto mínimo Cardmarket</span>
+        </label>
         <select id="sType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
@@ -841,6 +853,10 @@
           </select>
           <input id="ePrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
+        <label class="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-950 cursor-pointer">
+          <input id="eAcceptCmMin" type="checkbox" class="accent-emerald-600" />
+          <span>Acepto mínimo Cardmarket</span>
+        </label>
         <div class="grid grid-cols-2 gap-2">
           <select id="eType" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="sale">En Venta</option>
@@ -1419,6 +1435,7 @@
         delete fallback.contact_province;
         delete fallback.contact_name;
         delete fallback.images;
+        delete fallback.accepts_cm_min;
         const fbRes = await sb.from('marketplace_listings').insert(fallback);
         error = fbRes.error;
         if (!error) toast('Publicado, pero ejecuta pokenodo_v3_43_migration.sql para guardar 5 fotos y datos extra.');
@@ -1880,6 +1897,7 @@
           contact_whatsapp: contactWa,
           contact_province: contactProv,
           contact_name: contactName,
+          accepts_cm_min: Boolean(document.getElementById('ccUseCmMin')?.checked),
           image_url: up.coverUrl,
           images: up.images
         });
@@ -1989,6 +2007,7 @@
         price: Number(document.getElementById('gPrice').value || 0),
         type: document.getElementById('gType').value,
         description,
+        accepts_cm_min: Boolean(document.getElementById('gAcceptCmMin')?.checked),
         image_url: photoUrl
       };
 
@@ -2019,6 +2038,7 @@
         price: Number(document.getElementById('sPrice').value || 0),
         type: document.getElementById('sType').value,
         description: document.getElementById('sDesc').value.trim(),
+        accepts_cm_min: Boolean(document.getElementById('sAcceptCmMin')?.checked),
         image_url: photoUrl
       };
 
@@ -2071,6 +2091,7 @@
         contact_whatsapp: contactWa,
         contact_province: contactProv,
         contact_name: contactName,
+        accepts_cm_min: Boolean(document.getElementById('mAcceptCmMin')?.checked),
         image_url: photoUrl,
         images: upM.images
       });
@@ -3080,6 +3101,7 @@
       if (cat === 'sealed') badges.push('<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 text-[11px] font-bold">Sellado</span>');
       if (isWishlistMatch(l.title)) badges.push('<span class="px-2 py-0.5 rounded bg-pink-500 text-white text-[11px] font-bold">Wishlist</span>');
       if (isSameProvinceHandTrade(l)) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold">Posible trato en mano</span>');
+      if (l.accepts_cm_min) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">Acepto mín. Cardmarket</span>');
       document.getElementById('ldBadges').innerHTML = badges.join('');
       document.getElementById('ldPrice').textContent = Number(l.price || 0) > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio';
       const verifiedViewer = canViewSellerIdentity();
@@ -3238,6 +3260,7 @@
               ${cat === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
               ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
               ${isSameProvinceHandTrade(l) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">En mano</span>' : ''}
+              ${l.accepts_cm_min ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">Mín. CM</span>' : ''}
               ${getListingImages(l).length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-bold">📷 ${getListingImages(l).length}</span>` : ''}
               <p class="text-sm font-semibold text-slate-900 truncate">${l.title}</p>
               <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
@@ -3338,6 +3361,7 @@
       document.getElementById('eType').value = l.type || 'sale';
       document.getElementById('eStatus').value = l.status || 'active';
       document.getElementById('eDesc').value = l.description || '';
+      if (document.getElementById('eAcceptCmMin')) document.getElementById('eAcceptCmMin').checked = Boolean(l.accepts_cm_min);
       if (document.getElementById('eContactWhatsapp')) document.getElementById('eContactWhatsapp').value = l.contact_whatsapp || '';
       if (document.getElementById('eContactProvince')) document.getElementById('eContactProvince').value = l.contact_province || '';
       if (document.getElementById('eContactName')) document.getElementById('eContactName').value = l.contact_name || '';
@@ -3355,6 +3379,7 @@
         price: Number(document.getElementById('ePrice').value || 0),
         type: document.getElementById('eType').value,
         status: document.getElementById('eStatus').value,
+        accepts_cm_min: Boolean(document.getElementById('eAcceptCmMin')?.checked),
         description: document.getElementById('eDesc').value.trim()
       };
       if (isStaffUser()) { updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
