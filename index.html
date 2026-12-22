@@ -336,29 +336,32 @@
       </div>
     </section>
 
-    <!-- PANEL OWNER -->
+    <!-- PANEL OWNER / MOD -->
     <section id="tab-owner" class="tab-section hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold text-brand-400">Panel de Gestión (Owner)</h2>
-          <p class="text-slate-600 text-sm">Solo visible para owner. Stock dual, costes reales y márgenes.</p>
+          <h2 id="staffPanelTitle" class="text-2xl font-bold text-brand-400">Panel de Gestión (Owner)</h2>
+          <p id="staffPanelSubtitle" class="text-slate-600 text-sm">Reportes, valoraciones y gestión de la comunidad.</p>
         </div>
-        <button onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
+        <button id="newProductBtn" onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
       </div>
-      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
-            <tr>
-              <th class="px-4 py-3">Producto</th>
-              <th class="px-4 py-3">Origen</th>
-              <th class="px-4 py-3">Stock</th>
-              <th class="px-4 py-3">Coste</th>
-              <th class="px-4 py-3">PVP</th>
-              <th class="px-4 py-3">Margen</th>
-            </tr>
-          </thead>
-          <tbody id="ownerProductsBody" class="divide-y divide-zinc-800"></tbody>
-        </table>
+      <div id="ownerProductsSection" class="space-y-2">
+        <h3 class="text-lg font-bold text-slate-900">Gestión de Productos (Owner)</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Producto</th>
+                <th class="px-4 py-3">Origen</th>
+                <th class="px-4 py-3">Stock</th>
+                <th class="px-4 py-3">Coste</th>
+                <th class="px-4 py-3">PVP</th>
+                <th class="px-4 py-3">Margen</th>
+              </tr>
+            </thead>
+            <tbody id="ownerProductsBody" class="divide-y divide-zinc-800"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="space-y-3 pt-4 border-t border-slate-200">
@@ -856,7 +859,7 @@
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
-      if (tab === 'owner') { loadOwnerProducts(); loadModReports(); loadPendingReviews(); loadOwnerUsers(); }
+      if (tab === 'owner') { syncStaffPanelUI(); loadOwnerProducts(); loadModReports(); loadPendingReviews(); loadOwnerUsers(); }
     }
 
     function openAuthModal(mode) {
@@ -986,6 +989,7 @@
     function getEffectiveRole(profile) {
       if (!profile) return 'new_user';
       if (profile.role === 'owner') return 'owner';
+      if (profile.role === 'mod') return 'mod';
       if (profile.role === 'seller' || profile.role === 'verified_seller') {
         return 'seller';
       }
@@ -1000,6 +1004,7 @@
       const role = typeof roleOrProfile === 'object' ? getEffectiveRole(roleOrProfile) : roleOrProfile;
       const map = {
         owner: '<span class="px-2 py-0.5 rounded text-xs bg-amber-300 text-slate-950 font-bold">Owner</span>',
+        mod: '<span class="px-2 py-0.5 rounded text-xs bg-purple-300 text-slate-950 font-bold">Mod</span>',
         seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-800">Vendedor</span>',
         verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-800">Vendedor</span>',
         phone_verified: '<span class="px-2 py-0.5 rounded text-xs bg-sky-500/20 text-blue-700">Teléfono verificado</span>',
@@ -1035,9 +1040,19 @@
 
     function renderAuthArea() {
       const area = document.getElementById('authArea');
-      const isOwner = ['owner', 'mod'].includes(currentProfile?.role);
+      const role = currentProfile?.role;
+      const isStaff = ['owner', 'mod'].includes(role);
       const ownerBtn = document.getElementById('ownerNavBtn');
-      if (ownerBtn) ownerBtn.classList.toggle('hidden', !isOwner);
+      if (ownerBtn) {
+        ownerBtn.classList.toggle('hidden', !isStaff);
+        if (role === 'mod') {
+          ownerBtn.textContent = 'Mod';
+          ownerBtn.className = 'nav-btn px-3 py-1.5 rounded-lg bg-slate-950 text-purple-300 border border-purple-300/70 font-semibold';
+        } else {
+          ownerBtn.textContent = 'Owner';
+          ownerBtn.className = 'nav-btn px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold';
+        }
+      }
       if (currentUser) {
         if (!currentProfile) {
           const fallbackName = currentUser.user_metadata?.username || (currentUser.email || '').split('@')[0] || 'Usuario';
@@ -2510,7 +2525,28 @@
       closeModal('productModal'); e.target.reset(); toast('Producto añadido'); loadOwnerProducts();
     });
 
+    function syncStaffPanelUI() {
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      const titleEl = document.getElementById('staffPanelTitle');
+      const subEl = document.getElementById('staffPanelSubtitle');
+      const prodSec = document.getElementById('ownerProductsSection');
+      const newProdBtn = document.getElementById('newProductBtn');
+      const usersSec = document.getElementById('ownerUsersSection');
+
+      if (titleEl) titleEl.textContent = isOwnerOnly ? 'Panel de Gestión (Owner)' : 'Panel de Moderación (Mod)';
+      if (subEl) {
+        subEl.textContent = isOwnerOnly
+          ? 'Stock dual, costes, reportes, valoraciones y roles.'
+          : 'Revisión de reportes y verificación de valoraciones.';
+      }
+      if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
+      if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
+      if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
+    }
+
     async function loadOwnerProducts() {
+      syncStaffPanelUI();
+      if (currentProfile?.role !== 'owner') return;
       const { data } = await sb.from('store_products').select('*').order('created_at', { ascending: false });
       document.getElementById('ownerProductsBody').innerHTML = (data || []).map(p => {
         const margin = Number(p.price) - Number(p.cost_price);
