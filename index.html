@@ -329,6 +329,26 @@
           <tbody id="ownerProductsBody" class="divide-y divide-zinc-800"></tbody>
         </table>
       </div>
+
+      <div class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-900">Reportes de Moderación</h3>
+          <button type="button" onclick="loadModReports()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Anuncio</th>
+                <th class="px-4 py-3">Motivo</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="modReportsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -603,13 +623,33 @@
           <p id="ldMeta" class="text-xs text-slate-600"></p>
           <p id="ldDesc" class="text-sm text-slate-700 border-t border-slate-200 pt-3 whitespace-pre-line"></p>
         </div>
-        <div class="space-y-2 border-t border-slate-200 pt-3">
+        <div class="space-y-2.5 border-t border-slate-200 pt-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-600">
+              <span class="font-semibold text-slate-800">Hacer oferta rápida por WhatsApp</span>
+              <div class="flex gap-1">
+                <button type="button" onclick="applyOfferDiscount(0.9)" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100">-10%</button>
+                <button type="button" onclick="applyOfferDiscount(0.8)" class="px-1.5 py-0.5 rounded bg-white border border-slate-300 hover:bg-slate-100">-20%</button>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="ldOfferInput" type="number" step="0.5" min="0" placeholder="Tu oferta €" class="w-28 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-900" />
+              <button id="ldOfferBtn" type="button" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition">
+                Enviar oferta por WhatsApp
+              </button>
+            </div>
+          </div>
           <button id="ldSellerBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
             Ver perfil del vendedor y contacto
           </button>
-          <button id="ldRemoveBtn" type="button" class="hidden w-full py-2 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition">
-            Retirar anuncio
-          </button>
+          <div class="flex gap-2">
+            <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
+              Reportar anuncio
+            </button>
+            <button id="ldRemoveBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition">
+              Retirar anuncio
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -737,7 +777,7 @@
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
-      if (tab === 'owner') loadOwnerProducts();
+      if (tab === 'owner') { loadOwnerProducts(); loadModReports(); }
     }
 
     function openAuthModal(mode) {
@@ -834,6 +874,7 @@
       } catch (_) {}
 
       renderAuthArea();
+      loadNotifications().catch(() => {});
       await loadMarket();
       sessionInitialized = true;
 
@@ -906,7 +947,7 @@
 
     function renderAuthArea() {
       const area = document.getElementById('authArea');
-      const isOwner = currentProfile?.role === 'owner';
+      const isOwner = ['owner', 'mod'].includes(currentProfile?.role);
       const ownerBtn = document.getElementById('ownerNavBtn');
       if (ownerBtn) ownerBtn.classList.toggle('hidden', !isOwner);
       if (currentUser) {
@@ -915,6 +956,21 @@
           currentProfile = { id: currentUser.id, username: fallbackName, role: 'user' };
         }
         area.innerHTML = `
+          <div class="relative">
+            <button id="notifBellBtn" type="button" onclick="toggleNotifDropdown()" title="Notificaciones" aria-label="Notificaciones" class="relative p-2 rounded-lg bg-white/15 border border-white/40 text-white hover:bg-white/25 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold flex items-center justify-center border border-slate-900">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl z-50 overflow-hidden">
+              <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Alertas de Wishlist</span>
+                <button type="button" onclick="markAllNotifsRead()" class="text-[11px] text-red-600 hover:underline font-semibold">Marcar leídas</button>
+              </div>
+              <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
+                <p class="p-4 text-slate-500 text-center">Sin notificaciones aún.</p>
+              </div>
+            </div>
+          </div>
           <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
           ${roleBadge(currentProfile)}
           <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg bg-white/15 border border-white/40 text-white hover:bg-white/25 transition">
@@ -1658,6 +1714,149 @@
       applyMarketFilters();
     }
 
+
+    // -------- NOTIFICACIONES (CAMPANA WISHLIST) --------
+    let userNotifsCache = [];
+
+    function toggleNotifDropdown() {
+      const dd = document.getElementById('notifDropdown');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) loadNotifications();
+    }
+
+    async function loadNotifications() {
+      if (!currentUser) return;
+      try {
+        const { data, error } = await sb
+          .from('user_notifications')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (error) return;
+        userNotifsCache = data || [];
+        renderNotifications();
+      } catch (_) {}
+    }
+
+    function renderNotifications() {
+      const badge = document.getElementById('notifBadge');
+      const listEl = document.getElementById('notifList');
+      const unread = userNotifsCache.filter(n => !n.is_read).length;
+      if (badge) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      if (!listEl) return;
+      if (!userNotifsCache.length) {
+        listEl.innerHTML = '<p class="p-4 text-slate-500 text-center">Sin notificaciones aún.</p>';
+        return;
+      }
+      listEl.innerHTML = userNotifsCache.map(n => `
+        <button type="button" onclick="openNotification('${n.id}', '${n.listing_id || ''}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition ${n.is_read ? 'opacity-70' : 'bg-amber-50/70'}">
+          <p class="font-semibold text-slate-900 ${n.is_read ? '' : 'text-red-700'}">${n.title}</p>
+          ${n.message ? `<p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>` : ''}
+          <p class="text-[10px] text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('es-ES')}</p>
+        </button>
+      `).join('');
+    }
+
+    async function openNotification(notifId, listingId) {
+      try {
+        await sb.from('user_notifications').update({ is_read: true }).eq('id', notifId);
+        const item = userNotifsCache.find(n => n.id === notifId);
+        if (item) item.is_read = true;
+        renderNotifications();
+      } catch (_) {}
+      document.getElementById('notifDropdown')?.classList.add('hidden');
+      if (listingId) {
+        if (!marketListingsCache.some(l => String(l.id) === String(listingId))) {
+          await loadMarket();
+        }
+        openListingDetail(listingId);
+      }
+    }
+
+    async function markAllNotifsRead() {
+      if (!currentUser) return;
+      await sb.from('user_notifications').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+      userNotifsCache.forEach(n => n.is_read = true);
+      renderNotifications();
+    }
+
+    // -------- OFERTA RÁPIDA POR WHATSAPP --------
+    let activeDetailListing = null;
+    function applyOfferDiscount(mult) {
+      if (!activeDetailListing) return;
+      const base = Number(activeDetailListing.price || 0);
+      if (base <= 0) return;
+      document.getElementById('ldOfferInput').value = (base * mult).toFixed(2);
+    }
+
+    async function sendOfferWhatsApp(listing) {
+      const offerVal = Number(document.getElementById('ldOfferInput').value || 0);
+      if (offerVal <= 0) return toast('Introduce un precio de oferta válido.');
+      let phone = listing.profiles?.whatsapp_phone || '';
+      if (!phone && listing.seller_id) {
+        const { data: prof } = await sb.from('profiles').select('whatsapp_phone').eq('id', listing.seller_id).maybeSingle();
+        phone = prof?.whatsapp_phone || '';
+      }
+      const digits = String(phone).replace(/[^0-9]/g, '');
+      if (!digits) return toast('Este vendedor aún no tiene WhatsApp en su perfil.');
+      const msg = encodeURIComponent(`Hola! Te hago una oferta de ${offerVal.toFixed(2)} € por tu carta "${listing.title}" en PokéNodo. ¿Te encaja?`);
+      window.open(`https://wa.me/${digits}?text=${msg}`, '_blank', 'noopener');
+    }
+
+    // -------- REPORTES Y MODERACIÓN --------
+    async function reportListing(listingId) {
+      if (!currentUser) return openAuthModal('login');
+      const reason = prompt('Motivo del reporte (ej. Sin foto real, Precio erróneo, Duplicado, Posible estafa):');
+      if (!reason || !reason.trim()) return;
+      const { error } = await sb.from('listing_reports').insert({
+        listing_id: listingId,
+        reporter_id: currentUser.id,
+        reason: reason.trim()
+      });
+      if (error) return toast('Error al reportar: ' + error.message);
+      toast('Reporte enviado a moderación');
+    }
+
+    async function loadModReports() {
+      const body = document.getElementById('modReportsBody');
+      if (!body) return;
+      const { data, error } = await sb.from('listing_reports').select('*, marketplace_listings(title, status)').order('created_at', { ascending: false }).limit(50);
+      if (error) {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500">Ejecuta pokenodo_v3_30_migration.sql en Supabase para activar reportes.</td></tr>`;
+        return;
+      }
+      if (!data?.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">Sin reportes pendientes.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${r.marketplace_listings?.title || r.listing_id}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${r.reason}</td>
+          <td class="px-4 py-2.5 text-xs">${r.status}</td>
+          <td class="px-4 py-2.5 text-right space-x-1">
+            ${r.status === 'open' ? `<button onclick="resolveReport('${r.id}', '${r.listing_id}', true)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Retirar</button>
+            <button onclick="resolveReport('${r.id}', '${r.listing_id}', false)" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px]">Descartar</button>` : '—'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function resolveReport(reportId, listingId, doRemove) {
+      if (doRemove) {
+        await sb.from('marketplace_listings').update({ status: 'removed', removed_by: currentUser?.id, removal_reason: 'Reporte aceptado' }).eq('id', listingId);
+      }
+      await sb.from('listing_reports').update({ status: doRemove ? 'resolved' : 'dismissed' }).eq('id', reportId);
+      toast(doRemove ? 'Anuncio retirado y reporte resuelto' : 'Reporte descartado');
+      loadModReports();
+      loadMarket();
+    }
+
     function openListingDetail(id) {
       const l = marketListingsCache.find(x => String(x.id) === String(id));
       if (!l) return;
@@ -1700,6 +1899,13 @@
       } else {
         remBtn.classList.add('hidden');
       }
+      activeDetailListing = l;
+      const offerInput = document.getElementById('ldOfferInput');
+      if (offerInput) offerInput.value = Number(l.price || 0) > 0 ? (Number(l.price) * 0.9).toFixed(2) : '';
+      const offerBtn = document.getElementById('ldOfferBtn');
+      if (offerBtn) offerBtn.onclick = () => sendOfferWhatsApp(l);
+      const repBtn = document.getElementById('ldReportBtn');
+      if (repBtn) repBtn.onclick = () => reportListing(l.id);
       openModal('listingDetailModal');
     }
 
