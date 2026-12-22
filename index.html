@@ -1957,6 +1957,28 @@
       toast('Reporte enviado a moderación');
     }
 
+    async function inspectReportedListing(listingId) {
+      if (!listingId) return;
+      let item = marketListingsCache.find(x => String(x.id) === String(listingId));
+      if (!item) {
+        try {
+          const { data } = await sb
+            .from('marketplace_listings')
+            .select('*, profiles(username, role, province, whatsapp_phone)')
+            .eq('id', listingId)
+            .maybeSingle();
+          if (data) {
+            item = data;
+            marketListingsCache = [data, ...marketListingsCache.filter(x => String(x.id) !== String(listingId))];
+          }
+        } catch (_) {}
+      }
+      if (!item) {
+        return toast('No se encontró el anuncio (puede haber sido eliminado).');
+      }
+      openListingDetail(listingId);
+    }
+
     async function loadModReports() {
       const body = document.getElementById('modReportsBody');
       if (!body) return;
@@ -1986,17 +2008,41 @@
         return;
       }
 
-      body.innerHTML = data.map(r => `
+      const missingIds = [...new Set(data.filter(r => !r.marketplace_listings?.title && r.listing_id).map(r => r.listing_id))];
+      const titleMap = new Map();
+      if (missingIds.length) {
+        try {
+          const { data: listings } = await sb
+            .from('marketplace_listings')
+            .select('id, title, status')
+            .in('id', missingIds);
+          (listings || []).forEach(l => titleMap.set(String(l.id), l));
+        } catch (_) {}
+      }
+
+      body.innerHTML = data.map(r => {
+        const linked = r.marketplace_listings || titleMap.get(String(r.listing_id));
+        const title = linked?.title || r.listing_id;
+        const stBadge = linked?.status && linked.status !== 'active'
+          ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${linked.status}</span>`
+          : '';
+        return `
         <tr>
-          <td class="px-4 py-2.5 font-medium">${r.marketplace_listings?.title || r.listing_id}</td>
+          <td class="px-4 py-2.5 font-medium">
+            <button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="text-left text-red-700 hover:text-red-900 hover:underline font-semibold">
+              ${title}
+            </button>${stBadge}
+          </td>
           <td class="px-4 py-2.5 text-xs text-slate-700">${r.reason}</td>
           <td class="px-4 py-2.5 text-xs">${r.status}</td>
-          <td class="px-4 py-2.5 text-right space-x-1">
-            ${r.status === 'open' ? `<button onclick="resolveReport('${r.id}', '${r.listing_id}', true)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Retirar</button>
-            <button onclick="resolveReport('${r.id}', '${r.listing_id}', false)" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px]">Descartar</button>` : '—'}
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold">Ver</button>
+            ${r.status === 'open' ? `<button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', true)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Retirar</button>
+            <button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', false)" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px]">Descartar</button>` : '—'}
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function resolveReport(reportId, listingId, doRemove) {
