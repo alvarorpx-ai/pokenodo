@@ -74,6 +74,8 @@
         <div class="flex flex-wrap gap-2">
           <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 text-sm">Vista 3x3 / Lista</button>
           <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg border border-brand-400/50 text-brand-400 hover:bg-brand-400/10 text-sm font-medium">+ Manual</button>
+          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg border border-amber-400/60 text-amber-300 hover:bg-amber-500/10 text-sm font-medium">+ Gradeada</button>
+          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg border border-sky-400/60 text-sky-300 hover:bg-sky-500/10 text-sm font-medium">+ Sellado</button>
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Catálogo</button>
         </div>
       </div>
@@ -94,6 +96,12 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="fCategory" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="">Categoría: Todo</option>
+            <option value="raw">Cartas sueltas</option>
+            <option value="graded">Gradeadas</option>
+            <option value="sealed">Producto sellado</option>
+          </select>
           <select id="fType" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
             <option value="">Tipo: Todos</option>
             <option value="sale">Venta</option>
@@ -149,18 +157,10 @@
 
     <!-- TIENDA -->
     <section id="tab-store" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Tienda Híbrida</h2>
-          <p class="text-zinc-400 text-sm">Stock propio (envío 24/48h) y catálogo bajo pedido (dropshipping).</p>
-        </div>
-        <div class="flex gap-2 text-xs">
-          <button onclick="loadStore('all')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700">Todo</button>
-          <button onclick="loadStore('trastero')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Trastero 24h</button>
-          <button onclick="loadStore('dropshipping')" class="px-3 py-1.5 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30">Dropshipping</button>
-        </div>
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-10 md:p-14 text-center max-w-xl mx-auto my-8">
+        <h2 class="text-2xl md:text-3xl font-bold text-brand-400">Próximamente</h2>
       </div>
-      <div id="storeGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="storeGrid" class="hidden"></div>
     </section>
 
     <!-- AJUSTES -->
@@ -382,6 +382,92 @@
   </div>
 
 
+
+  <!-- MODAL CARTA GRADEADA MANUAL -->
+  <div id="gradedListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-amber-300">Publicar carta gradeada</h3>
+        <button type="button" onclick="closeModal('gradedListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="gradedListingForm" class="space-y-3 text-sm">
+        <input id="gTitle" required placeholder="Nombre de la carta (ej. Umbreon VMAX Alt Art)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="gCompany" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="PSA">PSA</option>
+            <option value="BGS">BGS</option>
+            <option value="CGC">CGC</option>
+            <option value="ACE">ACE</option>
+            <option value="TAG">TAG</option>
+            <option value="Otra">Otra</option>
+          </select>
+          <input id="gGrade" required placeholder="Nota (ej. 10, 9.5)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="gCert" placeholder="Nº cert. (opc.)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="gLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <input id="gPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <select id="gType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <option value="sale">En Venta</option>
+          <option value="trade">Para Cambio</option>
+          <option value="both">Venta / Cambio</option>
+        </select>
+        <div class="space-y-1.5">
+          <label class="block text-xs text-zinc-400">Foto propia del slab / carta gradeada (recomendada)</label>
+          <input id="gPhotoFile" type="file" accept="image/*" required class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+        </div>
+        <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-400 text-zinc-950 font-semibold hover:bg-amber-500">Publicar gradeada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRODUCTO SELLADO (MERCADILLO) -->
+  <div id="sealedListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-sky-300">Publicar producto sellado</h3>
+        <button type="button" onclick="closeModal('sealedListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+      </div>
+      <form id="sealedListingForm" class="space-y-3 text-sm">
+        <input id="sTitle" required placeholder="Producto (ej. ETB Destinos de Paldea, Booster Box)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="sFormat" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option value="ETB">ETB</option>
+            <option value="Booster Box">Booster Box</option>
+            <option value="Bundle">Bundle</option>
+            <option value="Tin / Caja">Tin / Caja</option>
+            <option value="Colección">Colección</option>
+          </select>
+          <select id="sLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <option>ES</option><option>EN</option><option>JP</option>
+          </select>
+          <input id="sPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        </div>
+        <select id="sType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <option value="sale">En Venta</option>
+          <option value="trade">Para Cambio</option>
+          <option value="both">Venta / Cambio</option>
+        </select>
+        <div class="space-y-1.5">
+          <label class="block text-xs text-zinc-400">Foto del precinto / producto sellado (opcional)</label>
+          <input id="sPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+        </div>
+        <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-sky-400 text-zinc-950 font-semibold hover:bg-sky-500">Publicar sellado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL EDITAR ANUNCIO -->
   <div id="editListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
@@ -508,7 +594,7 @@
       if (tab === 'market') loadMarket();
       if (tab === 'my_sales') loadMySales();
       if (tab === 'wishlist') loadWishlist();
-      if (tab === 'store') loadStore('all');
+      if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
       if (tab === 'owner') loadOwnerProducts();
     }
@@ -992,6 +1078,85 @@
       });
     }
 
+
+    function openGradedListingModal() {
+      if (!requirePhoneForListing()) return;
+      openModal('gradedListingModal');
+    }
+
+    function openSealedListingModal() {
+      if (!requirePhoneForListing()) return;
+      openModal('sealedListingModal');
+    }
+
+    document.getElementById('gradedListingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const photoUrl = await uploadCardPhotoIfAny('gPhotoFile', null);
+      const company = document.getElementById('gCompany').value;
+      const grade = document.getElementById('gGrade').value.trim();
+      const cert = document.getElementById('gCert').value.trim();
+      const baseTitle = document.getElementById('gTitle').value.trim();
+      const fullTitle = `${baseTitle} · ${company} ${grade}`;
+      const extraNote = cert ? `Cert #${cert}` : '';
+      const userDesc = document.getElementById('gDesc').value.trim();
+      const description = [extraNote, userDesc].filter(Boolean).join(' — ');
+
+      const payload = {
+        seller_id: currentUser.id,
+        title: fullTitle,
+        set_name: `${company} ${grade}`,
+        language: document.getElementById('gLang').value,
+        condition: `${company} ${grade}`,
+        price: Number(document.getElementById('gPrice').value || 0),
+        type: document.getElementById('gType').value,
+        description,
+        image_url: photoUrl
+      };
+
+      const { error } = await sb.from('marketplace_listings').insert(payload);
+      if (error) return toast('Error al publicar gradeada: ' + error.message);
+      closeModal('gradedListingModal');
+      e.target.reset();
+      toast('Carta gradeada publicada');
+      loadMarket(); loadMySales();
+    });
+
+    document.getElementById('sealedListingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const photoUrl = await uploadCardPhotoIfAny('sPhotoFile', null);
+      const fmt = document.getElementById('sFormat').value;
+      const baseTitle = document.getElementById('sTitle').value.trim();
+      const fullTitle = `[Sellado · ${fmt}] ${baseTitle}`;
+
+      const payload = {
+        seller_id: currentUser.id,
+        title: fullTitle,
+        set_name: `Sellado · ${fmt}`,
+        language: document.getElementById('sLang').value,
+        condition: 'SEALED',
+        price: Number(document.getElementById('sPrice').value || 0),
+        type: document.getElementById('sType').value,
+        description: document.getElementById('sDesc').value.trim(),
+        image_url: photoUrl
+      };
+
+      const { error } = await sb.from('marketplace_listings').insert(payload);
+      if (error) return toast('Error al publicar sellado: ' + error.message);
+      closeModal('sealedListingModal');
+      e.target.reset();
+      toast('Producto sellado publicado');
+      loadMarket(); loadMySales();
+    });
+
+    function detectListingCategory(l) {
+      const cond = String(l.condition || '').toUpperCase();
+      const title = String(l.title || '').toLowerCase();
+      const setName = String(l.set_name || '').toLowerCase();
+      if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+      if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)/.test(cond) || /\b(psa|bgs|cgc|ace|tag)\s*\d/.test(title)) return 'graded';
+      return 'raw';
+    }
+
     function openManualListingModal() {
       if (!requirePhoneForListing()) return;
       openModal('manualListingModal');
@@ -1201,7 +1366,7 @@
     }
 
     function resetMarketFilters() {
-      ['fSearch','fMinPrice','fMaxPrice','fType','fLang','fCond','fProvince'].forEach(id => {
+      ['fSearch','fMinPrice','fMaxPrice','fCategory','fType','fLang','fCond','fProvince'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -1237,6 +1402,7 @@
       const q = (document.getElementById('fSearch')?.value || '').trim().toLowerCase();
       const minP = document.getElementById('fMinPrice')?.value;
       const maxP = document.getElementById('fMaxPrice')?.value;
+      const cat = document.getElementById('fCategory')?.value || '';
       const type = document.getElementById('fType')?.value || '';
       const lang = document.getElementById('fLang')?.value || '';
       const cond = document.getElementById('fCond')?.value || '';
@@ -1245,6 +1411,7 @@
       const wishOnly = Boolean(document.getElementById('fWishlistOnly')?.checked);
 
       let list = marketListingsCache.filter(l => {
+        if (cat && detectListingCategory(l) !== cat) return false;
         if (q && !(String(l.title || '').toLowerCase().includes(q) || String(l.set_name || '').toLowerCase().includes(q))) return false;
         const price = Number(l.price || 0);
         if (minP !== '' && price < Number(minP)) return false;
@@ -1273,6 +1440,8 @@
             ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
             <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
               ${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-bold">Reservada</span>' : (idx < 6 && sort === 'recent' ? '<span class="px-1.5 py-0.5 rounded bg-brand-400 text-zinc-950 text-[10px] font-bold">Reciente</span>' : '')}
+              ${detectListingCategory(l) === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-zinc-950 text-[10px] font-bold">Gradeada</span>' : ''}
+              ${detectListingCategory(l) === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-zinc-950 text-[10px] font-bold">Sellado</span>' : ''}
               ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
             </div>
           </div>
@@ -1411,11 +1580,14 @@
     // TIENDA, INVITACIONES, OWNER
     async function loadStore(filter = 'all') {
       let query = sb.from('store_products').select('*').eq('is_active', true).order('created_at', { ascending: false });
-      if (filter !== 'all') query = query.eq('origin', filter);
+      if (filter !== 'all' && filter !== 'sellado') query = query.eq('origin', filter);
       const { data, error } = await query;
+      const rows = filter === 'sellado'
+        ? (data || []).filter(p => p.origin === 'sellado' || /sellado|etb|booster|bundle|tin/i.test(p.title || ''))
+        : (data || []);
       const grid = document.getElementById('storeGrid');
       if (error) return grid.innerHTML = `<p class="text-red-400 text-sm">Error: ${error.message}</p>`;
-      grid.innerHTML = (data || []).map(p => `
+      grid.innerHTML = rows.map(p => `
         <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col justify-between gap-3">
           <div><span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${p.origin}</span><h3 class="font-semibold mt-2">${p.title}</h3></div>
           <div class="flex items-center justify-between pt-2 border-t border-zinc-800"><span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span><span class="text-xs text-zinc-400">Stock: ${p.stock}</span></div>
