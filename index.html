@@ -1471,7 +1471,8 @@
     async function loadInviteTree() {
       const body = document.getElementById('staffInviteTreeBody');
       if (!body) return;
-      if (!isStaffUser()) return;
+      const isStaff = Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
+      if (!isStaff) return;
       body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Cargando árbol de invitaciones...</td></tr>';
       let rows = [];
       try {
@@ -4051,6 +4052,7 @@
       if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
       const invSec = document.getElementById('staffInviteTreeSection');
       if (invSec) invSec.classList.toggle('hidden', !isStaff);
+      if (isStaff && typeof loadInviteTree === 'function') loadInviteTree().catch(() => {});
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       syncStaffListingWhatsappFields();
