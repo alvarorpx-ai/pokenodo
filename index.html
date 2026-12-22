@@ -131,6 +131,12 @@
     <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
   </nav>
 
+    <div id="runtimeDiag" class="hidden max-w-7xl mx-auto px-4 pt-3">
+      <div class="rounded-xl border border-red-600 bg-red-50 text-red-900 px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+        <span id="runtimeDiagMsg"></span>
+        <button type="button" onclick="loadMarket()" class="px-2.5 py-1 rounded bg-red-600 text-white font-semibold">Reintentar</button>
+      </div>
+    </div>
   <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-3 rounded-xl bg-slate-100 border border-zinc-700 text-sm shadow-xl"></div>
 
@@ -578,6 +584,37 @@
     </div>
   </div>
 
+
+  <!-- MODAL DETALLE DEL PRODUCTO (IMAGEN GRANDE + PERFIL VENDEDOR) -->
+  <div id="listingDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('listingDetailModal')">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl grid md:grid-cols-2">
+      <div class="bg-slate-100 flex items-center justify-center p-4 min-h-[280px] max-h-[75vh]">
+        <img id="ldImg" src="" alt="" class="max-h-[68vh] w-auto object-contain rounded-xl shadow-md" />
+        <div id="ldNoImg" class="hidden text-slate-500 text-sm">Sin foto disponible</div>
+      </div>
+      <div class="p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h3 id="ldTitle" class="text-lg font-bold text-slate-900 leading-snug"></h3>
+            <button type="button" onclick="closeModal('listingDetailModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-100">✕</button>
+          </div>
+          <div id="ldBadges" class="flex flex-wrap gap-1.5"></div>
+          <p id="ldPrice" class="text-2xl font-extrabold text-red-600"></p>
+          <p id="ldMeta" class="text-xs text-slate-600"></p>
+          <p id="ldDesc" class="text-sm text-slate-700 border-t border-slate-200 pt-3 whitespace-pre-line"></p>
+        </div>
+        <div class="space-y-2 border-t border-slate-200 pt-3">
+          <button id="ldSellerBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
+            Ver perfil del vendedor y contacto
+          </button>
+          <button id="ldRemoveBtn" type="button" class="hidden w-full py-2 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition">
+            Retirar anuncio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PERFIL DEL VENDEDOR -->
   <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
@@ -649,6 +686,22 @@
     ];
 
 
+    function showDiag(msg) {
+      const box = document.getElementById('runtimeDiag');
+      const txt = document.getElementById('runtimeDiagMsg');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+    window.addEventListener('error', (ev) => {
+      showDiag('Error JS: ' + (ev.message || 'fallo en script') + (ev.lineno ? ' (línea ' + ev.lineno + ')' : ''));
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const reason = ev.reason?.message || String(ev.reason || 'promesa rechazada');
+      showDiag('Error red/Supabase: ' + reason);
+    });
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -662,7 +715,7 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.tab === tab);
       });
-      const mobileNav = document.querySelector('nav.md\\:hidden');
+      const mobileNav = document.querySelector('nav[class*="md:hidden"]');
       if (mobileNav) {
         const tabs = ['market', 'my_sales', 'store', 'settings'];
         mobileNav.querySelectorAll('button').forEach((btn, idx) => {
@@ -721,8 +774,16 @@
         }
         toast('Registro completado.');
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return toast('Error: ' + error.message);
+        const { data: loginData, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showDiag('Login fallido: ' + error.message);
+          return toast('Error al entrar: ' + error.message);
+        }
+        if (loginData?.user) {
+          currentUser = loginData.user;
+          await hydrateUserProfile(loginData.user);
+          renderAuthArea();
+        }
         toast('Sesión iniciada');
       }
       closeModal('authModal');
@@ -1496,9 +1557,10 @@
         grid.className = 'binder-grid-9x9';
         if (btn) btn.textContent = 'Vista: 9x9';
       } else {
-        grid.className = 'grid sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        grid.className = 'flex flex-col gap-2';
         if (btn) btn.textContent = 'Vista: Lista';
       }
+      applyMarketFilters();
     }
 
     let marketListingsCache = [];
@@ -1562,6 +1624,24 @@
         }
       }
 
+      if (listingsRes.error || !listingsRes.data || listingsRes.data.length === 0) {
+        try {
+          const restUrl = `${SUPABASE_URL}/rest/v1/marketplace_listings?select=*&status=in.(active,reserved)&order=created_at.desc`;
+          const r = await fetch(restUrl, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          });
+          if (r.ok) {
+            const restData = await r.json();
+            if (Array.isArray(restData) && restData.length) {
+              listingsRes = { data: restData, error: null };
+            }
+          }
+        } catch (_) {}
+      }
+
       const wishRes = currentUser
         ? await sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id)
         : { data: [] };
@@ -1576,6 +1656,51 @@
       marketListingsCache = listingsRes.data || [];
       wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
       applyMarketFilters();
+    }
+
+    function openListingDetail(id) {
+      const l = marketListingsCache.find(x => String(x.id) === String(id));
+      if (!l) return;
+      const imgEl = document.getElementById('ldImg');
+      const noImgEl = document.getElementById('ldNoImg');
+      if (l.image_url) {
+        imgEl.src = l.image_url;
+        imgEl.alt = l.title || '';
+        imgEl.classList.remove('hidden');
+        noImgEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        noImgEl.classList.remove('hidden');
+      }
+      document.getElementById('ldTitle').textContent = l.title || 'Sin título';
+      const cat = detectListingCategory(l);
+      const badges = [];
+      if (l.status === 'reserved') badges.push('<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-bold">Reservada</span>');
+      if (cat === 'graded') badges.push('<span class="px-2 py-0.5 rounded bg-amber-300 text-slate-950 text-[11px] font-bold">Gradeada</span>');
+      if (cat === 'sealed') badges.push('<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 text-[11px] font-bold">Sellado</span>');
+      if (isWishlistMatch(l.title)) badges.push('<span class="px-2 py-0.5 rounded bg-pink-500 text-white text-[11px] font-bold">Wishlist</span>');
+      document.getElementById('ldBadges').innerHTML = badges.join('');
+      document.getElementById('ldPrice').textContent = Number(l.price || 0) > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio';
+      const sellerName = l.profiles?.username || 'Usuario';
+      const sellerProv = l.profiles?.province ? ' · ' + l.profiles.province : '';
+      document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${sellerName}${sellerProv}`;
+      document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
+      document.getElementById('ldSellerBtn').onclick = () => {
+        closeModal('listingDetailModal');
+        openSellerProfile(l.seller_id, l.title || '');
+      };
+      const canMod = ['owner', 'mod'].includes(currentProfile?.role);
+      const remBtn = document.getElementById('ldRemoveBtn');
+      if (canMod || currentUser?.id === l.seller_id) {
+        remBtn.classList.remove('hidden');
+        remBtn.onclick = () => {
+          closeModal('listingDetailModal');
+          removeListing(l.id);
+        };
+      } else {
+        remBtn.classList.add('hidden');
+      }
+      openModal('listingDetailModal');
     }
 
     function applyMarketFilters() {
@@ -1620,11 +1745,38 @@
       }
 
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
+      if (marketViewMode === 'list') {
+        grid.className = 'flex flex-col gap-1.5';
+        grid.innerHTML = list.map((l, idx) => {
+          const wishHit = isWishlistMatch(l.title);
+          const isReserved = l.status === 'reserved';
+          const cat = detectListingCategory(l);
+          return `
+          <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200'} bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 hover:border-red-500 transition shadow-sm">
+            <div class="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
+              ${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">Reservada</span>' : ''}
+              ${cat === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Gradeada</span>' : ''}
+              ${cat === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
+              ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+              <p class="text-sm font-semibold text-slate-900 truncate">${l.title}</p>
+              <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="hidden sm:inline text-xs text-emerald-700 font-medium">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</span>
+              <span class="text-sm font-bold text-red-600 min-w-[68px] text-right">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span>
+              ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Retirar</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+        return;
+      }
+
+      grid.className = marketViewMode === '9x9' ? 'binder-grid-9x9' : 'binder-grid-3x3';
       grid.innerHTML = list.map((l, idx) => {
         const wishHit = isWishlistMatch(l.title);
         const isReserved = l.status === 'reserved';
         return `
-        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-slate-200'} bg-white p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
+        <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-slate-200'} bg-white p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
           <div class="relative">
             ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-slate-100 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
             <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
