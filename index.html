@@ -1381,6 +1381,44 @@
       return { error };
     }
 
+
+    function getListingExpiryMeta(l) {
+      if (!l?.expires_at) return { expired: false, daysLeft: 60, canRenew: false, label: '60 días' };
+      const expMs = Date.parse(l.expires_at);
+      if (Number.isNaN(expMs)) return { expired: false, daysLeft: 60, canRenew: false, label: '60 días' };
+      const diffDays = (expMs - Date.now()) / 86400000;
+      const expired = diffDays <= 0;
+      const daysLeft = Math.max(0, Math.ceil(diffDays));
+      const canRenew = expired || diffDays <= 30;
+      return {
+        expired,
+        daysLeft,
+        canRenew,
+        label: expired ? 'Caducada' : `Caduca en ${daysLeft}d`
+      };
+    }
+
+    async function renewListing(id) {
+      if (!currentUser || !id) return;
+      let ok = false;
+      try {
+        const { data, error } = await sb.rpc('renew_listing', { p_listing_id: id });
+        if (error) return toast('Error al renovar: ' + error.message);
+        if (data && data.ok === false) return toast(data.error || 'Aún no puedes renovar este anuncio');
+        ok = true;
+      } catch (_) {}
+      if (!ok) {
+        const nextExp = new Date(Date.now() + 60 * 86400000).toISOString();
+        const { error } = await sb
+          .from('marketplace_listings')
+          .update({ expires_at: nextExp, renewed_at: new Date().toISOString() })
+          .eq('id', id);
+        if (error) return toast('Error al renovar: ' + error.message);
+      }
+      toast('Anuncio renovado (+60 días)');
+      await Promise.all([loadMySales(), loadMarket()]);
+    }
+
     async function duplicateListing(id) {
       const l = (window._mySalesCache || []).find(x => String(x.id) === String(id));
       if (!l || !currentUser) return;
@@ -2280,7 +2318,12 @@
           }
         } catch (_) {}
       }
-      marketListingsCache = rows;
+      const nowTs = Date.now();
+      marketListingsCache = rows.filter(r => {
+        if (!r.expires_at) return true;
+        const exp = Date.parse(r.expires_at);
+        return Number.isNaN(exp) ? true : exp > nowTs;
+      });
       wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
       applyMarketFilters();
     }
@@ -3124,18 +3167,26 @@
       const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).in('status', ['active', 'reserved']).order('created_at', { ascending: false });
       const items = data || [];
       window._mySalesCache = items;
-      const total = items.reduce((a, x) => a + Number(x.price || 0), 0);
+      const activeItems = items.filter(x => !getListingExpiryMeta(x).expired);
+      const expiredCnt = items.length - activeItems.length;
+      const total = activeItems.reduce((a, x) => a + Number(x.price || 0), 0);
       stats.innerHTML = `
-        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Activas</p><p class="text-2xl font-bold">${activeItems.length}</p></div>
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Caducadas</p><p class="text-2xl font-bold ${expiredCnt ? 'text-amber-700' : 'text-slate-400'}">${expiredCnt}</p></div>
       `;
       loadSalesHistory().catch(() => {});
       if (!items.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
-      grid.innerHTML = items.map(l => `
-        <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition">
+      grid.innerHTML = items.map(l => {
+        const exp = getListingExpiryMeta(l);
+        return `
+        <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition ${exp.expired ? 'opacity-75 border-amber-400' : ''}">
           ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
           <div>
-            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <div class="flex items-center justify-between gap-1">
+              <p class="text-xs font-semibold truncate">${l.title}</p>
+              <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${exp.label}</span>
+            </div>
             <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${Number(l.price).toFixed(2)} €</span></p>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
@@ -3143,10 +3194,12 @@
             <button onclick="duplicateListing('${l.id}')" class="py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 text-[11px] font-semibold transition">Duplicar</button>
             <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-900' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'} text-[11px] font-semibold transition">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
             <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[11px] font-semibold transition">Vendida</button>
+            <button ${exp.canRenew ? '' : 'disabled'} onclick="renewListing('${l.id}')" title="${exp.canRenew ? 'Renovar por 60 días más' : 'Disponible cuando falten 30 días o menos'}" class="py-1.5 rounded-lg ${exp.canRenew ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} text-[11px] font-semibold transition">Renovar</button>
             <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition">Retirar</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
 
