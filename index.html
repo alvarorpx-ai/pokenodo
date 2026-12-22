@@ -883,7 +883,20 @@
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
-      if (tab === 'owner') { syncStaffPanelUI(); loadOwnerProducts(); loadModReports(); loadPendingReviews(); loadOwnerUsers(); }
+      if (tab === 'owner') {
+        if (!['owner', 'mod'].includes(currentProfile?.role)) {
+          document.getElementById('tab-owner')?.classList.add('hidden');
+          document.getElementById('tab-market')?.classList.remove('hidden');
+          syncNavActive('market');
+          toast('Acceso restringido a moderadores y owner.');
+          return;
+        }
+        syncStaffPanelUI();
+        loadOwnerProducts();
+        loadModReports();
+        loadPendingReviews();
+        loadOwnerUsers();
+      }
     }
 
     function openAuthModal(mode) {
@@ -2009,6 +2022,10 @@
     async function loadModReports() {
       const body = document.getElementById('modReportsBody');
       if (!body) return;
+      if (!['owner', 'mod'].includes(currentProfile?.role)) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin permisos de moderación.</td></tr>';
+        return;
+      }
 
       let res = await sb
         .from('listing_reports')
@@ -2194,6 +2211,10 @@
     async function loadPendingReviews() {
       const body = document.getElementById('modReviewsBody');
       if (!body) return;
+      if (!['owner', 'mod'].includes(currentProfile?.role)) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Sin permisos de moderación.</td></tr>';
+        return;
+      }
       const filterStatus = document.getElementById('modReviewFilter')?.value || 'pending_mod';
       let query = sb
         .from('trade_confirmations')
@@ -2282,9 +2303,47 @@
     }
 
     async function updateUserRole(userId, role) {
-      const { error } = await sb.from('profiles').update({ role }).eq('id', userId);
-      if (error) return toast('Error al cambiar rol: ' + error.message);
-      toast('Rol actualizado');
+      let updated = false;
+      try {
+        const { data, error } = await sb.rpc('set_user_role', { p_user_id: userId, p_role: role });
+        if (!error && data?.ok) {
+          updated = true;
+        } else if (error) {
+          const { error: updErr } = await sb.from('profiles').update({ role }).eq('id', userId);
+          if (updErr) {
+            toast('Error al cambiar rol: ' + updErr.message);
+            await loadOwnerUsers();
+            return;
+          }
+          updated = true;
+        } else if (data && data.ok === false) {
+          toast('Error al cambiar rol: ' + (data.error || 'operación denegada'));
+          await loadOwnerUsers();
+          return;
+        }
+      } catch (err) {
+        const { error: updErr } = await sb.from('profiles').update({ role }).eq('id', userId);
+        if (updErr) {
+          toast('Error al cambiar rol: ' + updErr.message);
+          await loadOwnerUsers();
+          return;
+        }
+        updated = true;
+      }
+
+      if (!updated) return;
+
+      if (currentUser && String(userId) === String(currentUser.id)) {
+        await hydrateUserProfile(currentUser);
+        renderAuthArea();
+        syncStaffPanelUI();
+        if (!['owner', 'mod'].includes(currentProfile?.role)) {
+          showTab('market');
+        } else {
+          await loadOwnerUsers();
+        }
+      }
+      toast('Rol actualizado a ' + role);
     }
 
     function openListingDetail(id) {
@@ -2687,6 +2746,13 @@
       if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
       if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
+      const isStaff = ['owner', 'mod'].includes(currentProfile?.role);
+      const ownerSec = document.getElementById('tab-owner');
+      if (!isStaff && ownerSec && !ownerSec.classList.contains('hidden')) {
+        ownerSec.classList.add('hidden');
+        document.getElementById('tab-market')?.classList.remove('hidden');
+        syncNavActive('market');
+      }
     }
 
     async function loadOwnerProducts() {
