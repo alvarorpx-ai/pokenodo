@@ -2449,13 +2449,18 @@
       if (error) return toast('Error: ' + error.message);
       const code = 'TRATO-' + Math.random().toString(36).substring(2, 8).toUpperCase();
       if (currentUser) {
-        await sb.from('trade_confirmations').insert({
-          listing_id: id,
-          seller_id: currentUser.id,
-          trade_code: code,
-          sale_price: Number(listing?.price || 0),
-          status: 'pending'
-        }).catch(() => {});
+        try {
+          const { error: tradeErr } = await sb.from('trade_confirmations').insert({
+            listing_id: id,
+            seller_id: currentUser.id,
+            trade_code: code,
+            sale_price: Number(listing?.price || 0),
+            status: 'pending'
+          });
+          if (tradeErr) {
+            toast('Vendida, pero no se guardó el código: ' + tradeErr.message);
+          }
+        } catch (_) {}
       }
       await navigator.clipboard.writeText(code).catch(() => {});
       toast(`Vendida · Código de un solo uso copiado: ${code}`);
