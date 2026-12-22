@@ -211,6 +211,8 @@
             <option value="ES">ES</option>
             <option value="EN">EN</option>
             <option value="JP">JP</option>
+            <option value="ZH">ZH (Chino)</option>
+            <option value="OTRO">Otro</option>
           </select>
           <select id="fCond" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Estado: Todos</option>
@@ -594,12 +596,19 @@
       <form id="cardConfirmForm" class="space-y-3 text-sm">
         <div class="grid grid-cols-3 gap-2">
           <select id="ccLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option>ES</option><option>EN</option><option>JP</option>
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
           </select>
           <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
           </select>
           <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-emerald-950">
+            <input id="ccUseCmMin" type="checkbox" onchange="applyConditionPrice()" class="accent-emerald-600" />
+            <span>Usar mínimo de Cardmarket</span>
+          </label>
+          <span id="ccCmMinLabel" class="text-emerald-800 font-mono">Mín: —</span>
         </div>
         <div id="marketFieldsWrap" class="space-y-3">
           <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
@@ -650,7 +659,7 @@
         <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
           <select id="mLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option>ES</option><option>EN</option><option>JP</option>
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
           </select>
           <select id="mCond" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
@@ -717,7 +726,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <select id="gLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option>ES</option><option>EN</option><option>JP</option>
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
           </select>
           <input id="gPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
@@ -774,7 +783,7 @@
             <option value="Colección">Colección</option>
           </select>
           <select id="sLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option>ES</option><option>EN</option><option>JP</option>
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
           </select>
           <input id="sPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
@@ -825,7 +834,7 @@
         <input id="eTitle" required class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
           <select id="eLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option>ES</option><option>EN</option><option>JP</option>
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
           </select>
           <select id="eCond" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
@@ -1002,6 +1011,7 @@
     let catalogCardsCache = [];
     let selectedCatalogCard = null;
     let baseMarketPrice = 0;
+    let baseMarketMinPrice = 0;
     let compactMarket = true;
 
     const COND_MULT = { NM: 1.0, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.4 };
@@ -1801,7 +1811,12 @@
       const card = await res.json();
       selectedCatalogCard = card;
       const cm = card.pricing?.cardmarket || {};
+      baseMarketMinPrice = Number(cm.low || cm.avg30 || cm.avg || cm.trend || 0);
       baseMarketPrice = Number(cm.trend || cm.avg7 || cm.avg || cm.low || 0);
+      const minLbl = document.getElementById('ccCmMinLabel');
+      const minChk = document.getElementById('ccUseCmMin');
+      if (minLbl) minLbl.textContent = baseMarketMinPrice > 0 ? `Mín: ${baseMarketMinPrice.toFixed(2)} €` : 'Mín: —';
+      if (minChk) { minChk.checked = false; minChk.disabled = !(baseMarketMinPrice > 0); }
 
       const ccEl = document.getElementById('ccImg');
       ccEl.dataset.base = card.image || '';
@@ -1820,7 +1835,9 @@
     function applyConditionPrice() {
       const cond = document.getElementById('ccCond').value;
       const mult = COND_MULT[cond] ?? 1;
-      document.getElementById('ccPrice').value = baseMarketPrice > 0 ? (baseMarketPrice * mult).toFixed(2) : '';
+      const useMin = Boolean(document.getElementById('ccUseCmMin')?.checked);
+      const refPrice = useMin && baseMarketMinPrice > 0 ? baseMarketMinPrice : baseMarketPrice;
+      document.getElementById('ccPrice').value = refPrice > 0 ? (refPrice * mult).toFixed(2) : '';
     }
 
     document.getElementById('cardConfirmForm').addEventListener('submit', async (e) => {
