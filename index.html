@@ -900,16 +900,16 @@
 
 
   <!-- MODAL DETALLE DEL PRODUCTO (IMAGEN GRANDE + PERFIL VENDEDOR) -->
-  <div id="listingDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('listingDetailModal')">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl grid md:grid-cols-2">
-      <div class="bg-slate-100 flex flex-col items-center justify-between p-4 min-h-[300px] max-h-[78vh] gap-3">
+  <div id="listingDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-3 md:p-4" onclick="if(event.target===this) closeModal('listingDetailModal')">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl my-auto max-h-[92vh] md:max-h-[88vh] overflow-y-auto md:overflow-hidden shadow-2xl grid md:grid-cols-2">
+      <div class="bg-slate-100 flex flex-col items-center justify-between p-3.5 md:p-4 min-h-[220px] md:min-h-[300px] max-h-[42vh] md:max-h-[78vh] gap-2.5 md:gap-3 shrink-0">
         <div class="flex-1 w-full flex items-center justify-center overflow-hidden">
-          <img id="ldImg" src="" alt="" onclick="openPhotoZoom(this.src)" title="Pulsa para ampliar" class="cursor-zoom-in max-h-[60vh] w-auto object-contain rounded-xl shadow-md transition hover:scale-[1.01]" />
+          <img id="ldImg" src="" alt="" onclick="openPhotoZoom(this.src)" title="Pulsa para ampliar" class="cursor-zoom-in max-h-[34vh] md:max-h-[60vh] w-auto object-contain rounded-xl shadow-md transition hover:scale-[1.01]" />
           <div id="ldNoImg" class="hidden text-slate-500 text-sm">Sin foto disponible</div>
         </div>
         <div id="ldThumbs" class="flex flex-wrap items-center justify-center gap-2 w-full"></div>
       </div>
-      <div class="p-5 flex flex-col justify-between gap-4">
+      <div class="p-4 md:p-5 flex flex-col justify-between gap-4 md:overflow-y-auto">
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-2">
             <h3 id="ldTitle" class="text-lg font-bold text-slate-900 leading-snug"></h3>
