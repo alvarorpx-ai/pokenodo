@@ -111,6 +111,7 @@
 
       <nav class="hidden md:flex items-center gap-1 text-sm text-white">
         <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
+        <button onclick="showTab('top_sellers')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="top_sellers">Top Sellers</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
@@ -126,8 +127,8 @@
   <!-- BOTTOM NAV MÓVIL -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t-2 border-red-600 flex justify-around py-2 text-[11px] shadow-lg">
     <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-red-600 font-bold"><span>Mercado</span></button>
+    <button onclick="showTab('top_sellers')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Top</span></button>
     <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>En Venta</span></button>
-    <button onclick="showTab('store')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Tienda</span></button>
     <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
   </nav>
 
@@ -216,6 +217,18 @@
 
       <div id="marketCount" class="text-xs text-slate-600"></div>
       <div id="marketGrid" class="binder-grid-3x3"></div>
+    </section>
+
+    <!-- TOP SELLERS -->
+    <section id="tab-top_sellers" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Top Sellers de la Comunidad</h2>
+          <p class="text-slate-600 text-sm">Ranking basado en valoraciones verificadas por moderación e intercambios confirmados.</p>
+        </div>
+        <button type="button" onclick="loadTopSellers()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Actualizar ranking</button>
+      </div>
+      <div id="topSellersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- MIS CARTAS EN VENTA -->
@@ -385,9 +398,18 @@
       </div>
 
       <div class="space-y-3 pt-4 border-t border-slate-200">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold text-slate-900">Valoraciones pendientes de verificación</h3>
-          <button type="button" onclick="loadPendingReviews()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold text-slate-900">Gestión de Valoraciones de Usuarios</h3>
+          <div class="flex items-center gap-2">
+            <select id="modReviewFilter" onchange="loadPendingReviews()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="pending_mod">Pendientes</option>
+              <option value="approved">Aprobadas</option>
+              <option value="rejected">Rechazadas</option>
+              <option value="hidden">Ocultas</option>
+              <option value="all">Todas</option>
+            </select>
+            <button type="button" onclick="loadPendingReviews()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table class="w-full text-sm text-left">
@@ -396,7 +418,8 @@
                 <th class="px-4 py-3">Vendedor</th>
                 <th class="px-4 py-3">Nota</th>
                 <th class="px-4 py-3">Comentario</th>
-                <th class="px-4 py-3 text-right">Verificación</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Gestión</th>
               </tr>
             </thead>
             <tbody id="modReviewsBody" class="divide-y divide-slate-200"></tbody>
@@ -839,7 +862,7 @@
       });
       const mobileNav = document.querySelector('nav[class*="md:hidden"]');
       if (mobileNav) {
-        const tabs = ['market', 'my_sales', 'store', 'settings'];
+        const tabs = ['market', 'top_sellers', 'my_sales', 'settings'];
         mobileNav.querySelectorAll('button').forEach((btn, idx) => {
           const isCurrent = tabs[idx] === tab;
           btn.classList.toggle('text-red-600', isCurrent);
@@ -855,6 +878,7 @@
       document.getElementById('tab-' + tab).classList.remove('hidden');
       syncNavActive(tab);
       if (tab === 'market') loadMarket();
+      if (tab === 'top_sellers') loadTopSellers();
       if (tab === 'my_sales') loadMySales();
       if (tab === 'wishlist') loadWishlist();
       if (tab === 'store') { /* Tienda en mantenimiento */ }
@@ -1680,8 +1704,11 @@
               <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
              </div>`
           : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`);
+      const rAvg = Number(prof?.rating_avg || 0);
+      const rCnt = Number(prof?.rating_count || 0);
       document.getElementById('sellerMeta').innerHTML = `
         ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
+        <span>Valoración: <strong class="text-amber-700">${rCnt > 0 ? rAvg.toFixed(2) + ' ★' : 'Sin nota'}</strong> <span class="text-slate-500">(${rCnt} val.)</span></span>
         <span>Intercambios: <strong class="text-slate-800">${prof?.total_trades ?? 0}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
@@ -2114,22 +2141,76 @@
     }
 
     // -------- MODERACIÓN: VALORACIONES VERIFICADAS + USUARIOS Y ROLES --------
+    async function loadTopSellers() {
+      const grid = document.getElementById('topSellersGrid');
+      if (!grid) return;
+      grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando ranking...</p>';
+      let rows = [];
+      try {
+        const { data, error } = await sb.rpc('get_top_sellers', { p_limit: 18 });
+        if (!error && Array.isArray(data)) rows = data;
+      } catch (_) {}
+      if (!rows.length) {
+        const { data } = await sb
+          .from('profiles')
+          .select('id, username, province, role, total_trades, rating_avg, rating_count')
+          .order('rating_avg', { ascending: false })
+          .order('total_trades', { ascending: false })
+          .limit(18);
+        rows = (data || []).filter(p => (p.total_trades || 0) > 0 || (p.rating_count || 0) > 0);
+      }
+      if (!rows.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Todavía no hay vendedores con tratos o valoraciones verificadas.</div>';
+        return;
+      }
+      grid.innerHTML = rows.map((s, idx) => `
+        <div onclick="openSellerProfile('${s.id}')" class="cursor-pointer poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-300 text-slate-950">#${idx + 1}</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">${s.username || 'Vendedor'}</h3>
+              <p class="text-xs text-slate-500">${s.province || 'Provincia sin indicar'}</p>
+            </div>
+            ${roleBadge(s)}
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-center">
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Media</p>
+              <p class="text-sm font-extrabold text-amber-700">${Number(s.rating_count || 0) > 0 ? Number(s.rating_avg || 0).toFixed(2) + ' ★' : '—'}</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Valoraciones</p>
+              <p class="text-sm font-bold text-slate-900">${Number(s.rating_count || 0)}</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Tratos</p>
+              <p class="text-sm font-bold text-emerald-700">${Number(s.total_trades || 0)}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     async function loadPendingReviews() {
       const body = document.getElementById('modReviewsBody');
       if (!body) return;
-      const { data, error } = await sb
+      const filterStatus = document.getElementById('modReviewFilter')?.value || 'pending_mod';
+      let query = sb
         .from('trade_confirmations')
         .select('id, seller_id, rating, comment, review_status, profiles!trade_confirmations_seller_id_fkey(username)')
         .eq('status', 'confirmed')
-        .eq('review_status', 'pending_mod')
         .order('confirmed_at', { ascending: false })
-        .limit(30);
+        .limit(50);
+      if (filterStatus !== 'all') {
+        query = query.eq('review_status', filterStatus);
+      }
+      const { data, error } = await query;
       if (error) {
-        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin valoraciones pendientes o migración pendiente.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Sin valoraciones o migración pendiente.</td></tr>';
         return;
       }
       if (!data?.length) {
-        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin valoraciones por verificar.</td></tr>';
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500 text-center">Sin valoraciones en este filtro.</td></tr>';
         return;
       }
       body.innerHTML = data.map(r => `
@@ -2137,19 +2218,32 @@
           <td class="px-4 py-2.5 font-medium">${r.profiles?.username || r.seller_id}</td>
           <td class="px-4 py-2.5 text-xs font-bold text-amber-700">${r.rating || 5} ★</td>
           <td class="px-4 py-2.5 text-xs text-slate-700">${r.comment || '—'}</td>
-          <td class="px-4 py-2.5 text-right space-x-1">
-            <button onclick="moderateReview('${r.id}', true)" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Aprobar</button>
-            <button onclick="moderateReview('${r.id}', false)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Rechazar</button>
+          <td class="px-4 py-2.5 text-xs font-semibold">${r.review_status || 'pending_mod'}</td>
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button onclick="setReviewStatus('${r.id}', 'approved')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Aprobar</button>
+            <button onclick="setReviewStatus('${r.id}', 'rejected')" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Rechazar</button>
+            <button onclick="setReviewStatus('${r.id}', 'hidden')" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px] font-semibold">Ocultar</button>
           </td>
         </tr>
       `).join('');
     }
 
-    async function moderateReview(tradeId, approve) {
-      const { data, error } = await sb.rpc('moderate_trade_review', { p_trade_id: tradeId, p_approve: approve });
-      if (error || !data?.ok) return toast('Error al verificar valoración');
-      toast(approve ? 'Valoración aprobada' : 'Valoración rechazada');
+    async function setReviewStatus(tradeId, status) {
+      let ok = false;
+      try {
+        const { data, error } = await sb.rpc('set_trade_review_status', { p_trade_id: tradeId, p_review_status: status });
+        if (!error && data?.ok) ok = true;
+      } catch (_) {}
+      if (!ok) {
+        const { error } = await sb.from('trade_confirmations').update({ review_status: status }).eq('id', tradeId);
+        if (error) return toast('Error al actualizar valoración: ' + error.message);
+      }
+      toast(`Valoración marcada como ${status}`);
       loadPendingReviews();
+    }
+
+    async function moderateReview(tradeId, approve) {
+      return setReviewStatus(tradeId, approve ? 'approved' : 'rejected');
     }
 
     async function loadOwnerUsers() {
