@@ -4048,15 +4048,16 @@
       if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
       if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
+      const isStaffRole = ['owner', 'mod'].includes(currentProfile?.role);
       const tradesSec = document.getElementById('ownerClosedTradesSection');
       if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
       const invSec = document.getElementById('staffInviteTreeSection');
-      if (invSec) invSec.classList.toggle('hidden', !isStaff);
-      if (isStaff && typeof loadInviteTree === 'function') loadInviteTree().catch(() => {});
+      if (invSec) invSec.classList.toggle('hidden', !isStaffRole);
+      if (isStaffRole && typeof loadInviteTree === 'function') loadInviteTree().catch(() => {});
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       syncStaffListingWhatsappFields();
-      const isStaff = ['owner', 'mod'].includes(currentProfile?.role);
+      const isStaff = isStaffRole;
       const ownerSec = document.getElementById('tab-owner');
       if (!isStaff && ownerSec && !ownerSec.classList.contains('hidden')) {
         ownerSec.classList.add('hidden');
