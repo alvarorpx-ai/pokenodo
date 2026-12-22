@@ -1376,9 +1376,20 @@
     }
 
     async function removeListing(id) {
-      await sb.from('marketplace_listings').update({ status: 'removed' }).eq('id', id);
+      const { data, error } = await sb
+        .from('marketplace_listings')
+        .update({ status: 'removed' })
+        .eq('id', id)
+        .select('id');
+
+      if (error) return toast('Error: ' + error.message);
+      if (!data?.length) return toast('Supabase no cambió nada (revisa permisos/enum).');
+
+      marketListingsCache = marketListingsCache.filter(l => l.id !== id);
+      applyMarketFilters();
       toast('Anuncio retirado');
-      loadMySales(); loadMarket();
+      loadMySales();
+      loadMarket();
     }
 
     // WISHLIST
