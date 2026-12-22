@@ -662,7 +662,7 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('is-active', btn.dataset.tab === tab);
       });
-      const mobileNav = document.querySelector('nav.md\:hidden');
+      const mobileNav = document.querySelector('nav.md\\:hidden');
       if (mobileNav) {
         const tabs = ['market', 'my_sales', 'store', 'settings'];
         mobileNav.querySelectorAll('button').forEach((btn, idx) => {
@@ -727,6 +727,7 @@
       }
       closeModal('authModal');
       await initSession();
+      setTimeout(() => { renderAuthArea(); loadMarket().catch(() => {}); }, 400);
     });
 
     async function logout() {
@@ -744,8 +745,13 @@
         return;
       }
       try {
-        const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-        currentProfile = data || currentProfile;
+        const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+        if (data) {
+          currentProfile = data;
+        } else if (!currentProfile) {
+          const fallbackName = currentUser.user_metadata?.username || (currentUser.email || '').split('@')[0] || 'Usuario';
+          currentProfile = { id: currentUser.id, username: fallbackName, role: 'user' };
+        }
         if (currentProfile) {
           const waEl = document.getElementById('profWhatsapp');
           const provEl = document.getElementById('profProvince');
@@ -840,15 +846,20 @@
     function renderAuthArea() {
       const area = document.getElementById('authArea');
       const isOwner = currentProfile?.role === 'owner';
-      document.getElementById('ownerNavBtn').classList.toggle('hidden', !isOwner);
-      if (currentUser && currentProfile) {
+      const ownerBtn = document.getElementById('ownerNavBtn');
+      if (ownerBtn) ownerBtn.classList.toggle('hidden', !isOwner);
+      if (currentUser) {
+        if (!currentProfile) {
+          const fallbackName = currentUser.user_metadata?.username || (currentUser.email || '').split('@')[0] || 'Usuario';
+          currentProfile = { id: currentUser.id, username: fallbackName, role: 'user' };
+        }
         area.innerHTML = `
           <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
           ${roleBadge(currentProfile)}
-          <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg border border-zinc-700 text-slate-800 hover:border-brand-400 hover:text-brand-400 transition">
+          <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg bg-white/15 border border-white/40 text-white hover:bg-white/25 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
-          <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-xs">Salir</button>
+          <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-slate-950/80 text-white border border-white/30 text-xs font-semibold">Salir</button>
         `;
       } else {
         area.innerHTML = `<button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700">Entrar</button><button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-slate-950 font-semibold">Registrarse</button>`;
@@ -1599,7 +1610,14 @@
       if (sort === 'price_desc') list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
 
       if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
-      if (!list.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay cartas que coincidan con esos filtros.</p>';
+      if (!list.length) {
+        return grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-3">
+            <p class="text-slate-700 text-sm font-medium">No se cargaron cartas en el Mercadillo.</p>
+            <button type="button" onclick="resetMarketFilters(); loadMarket();" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Reintentar carga</button>
+          </div>
+        `;
+      }
 
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
       grid.innerHTML = list.map((l, idx) => {
