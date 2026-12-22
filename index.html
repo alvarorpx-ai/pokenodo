@@ -757,12 +757,23 @@
     }
 
     async function initSession() {
-      const { data: { session } } = await sb.auth.getSession();
-      await hydrateUserProfile(session?.user || null);
-      renderAuthArea();
       syncNavActive('market');
+      // Cargar mercadillo inmediatamente sin bloquearlo por la sesión o el perfil
+      loadMarket().catch(() => {});
+
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        await hydrateUserProfile(session?.user || null);
+      } catch (_) {}
+
+      renderAuthArea();
       await loadMarket();
       sessionInitialized = true;
+
+      // Reintento breve por si Supabase terminó de refrescar el token justo después de pintar
+      if (!marketListingsCache.length) {
+        setTimeout(() => loadMarket().catch(() => {}), 800);
+      }
     }
 
     sb.auth.onAuthStateChange(async (event, session) => {
@@ -1529,12 +1540,15 @@
         .in('status', ['active', 'reserved'])
         .order('created_at', { ascending: false });
 
-      if (listingsRes.error) {
-        listingsRes = await sb
+      if (listingsRes.error || !listingsRes.data || listingsRes.data.length === 0) {
+        const fallbackRes = await sb
           .from('marketplace_listings')
           .select('*')
           .in('status', ['active', 'reserved'])
           .order('created_at', { ascending: false });
+        if (!fallbackRes.error && (fallbackRes.data?.length || listingsRes.error)) {
+          listingsRes = fallbackRes;
+        }
       }
 
       const wishRes = currentUser
