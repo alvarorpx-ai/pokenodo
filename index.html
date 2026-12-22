@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,13 +12,60 @@
       theme: {
         extend: {
           colors: {
-            brand: { 400: '#facc15', 500: '#eab308', 600: '#ca8a04' }
+            brand: { 400: '#dc2626', 500: '#b91c1c', 600: '#991b1b' },
+            poke: { red: '#dc2626', darkred: '#991b1b', yellow: '#facc15', blue: '#2563eb' }
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      --poke-red: #dc2626;
+      --poke-red-dark: #991b1b;
+      --poke-ink: #111827;
+      --poke-card: #ffffff;
+      --poke-border: #e5e7eb;
+    }
+    body.poke-theme {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.06) 0, transparent 34%),
+        radial-gradient(circle at 88% 85%, rgba(37, 99, 235, 0.05) 0, transparent 36%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23dc2626' stroke-opacity='0.06' stroke-width='2'%3E%3Ccircle cx='70' cy='70' r='34'/%3E%3Cline x1='36' y1='70' x2='104' y2='70'/%3E%3Ccircle cx='70' cy='70' r='9' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+      background-attachment: fixed;
+      color: #0f172a;
+    }
+    .poke-header {
+      background: linear-gradient(90deg, #b91c1c 0%, #dc2626 55%, #ef4444 100%);
+      border-bottom: 4px solid #111827;
+      color: #ffffff;
+    }
+    .poke-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .poke-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .poke-card::before {
+      content: '';
+      position: absolute;
+      inset-x: 0;
+      top: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #dc2626 0 50%, #111827 50% 100%);
+      opacity: 0.85;
+    }
+    .poke-card:hover {
+      border-color: #dc2626;
+      transform: translateY(-2px);
+    }
     .binder-grid-3x3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -29,66 +76,71 @@
     }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen pb-20 md:pb-8 font-sans">
+<body class="poke-theme min-h-screen pb-20 md:pb-8 font-sans">
 
   <!-- NAVBAR -->
-  <header class="border-b border-zinc-800 bg-zinc-900/90 backdrop-blur sticky top-0 z-40">
+  <header class="poke-header backdrop-blur sticky top-0 z-40 shadow-md">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 font-bold text-xl tracking-tight">
-        <span class="w-3 h-3 rounded-full bg-brand-400 inline-block"></span>
-        <span>Poké<span class="text-brand-400">Nodo</span></span>
+      <div class="flex items-center gap-2.5 font-bold text-xl tracking-tight text-white">
+        <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#111827" stroke-width="2.2"/>
+          <path d="M2 12 A10 10 0 0 1 22 12 Z" fill="#dc2626"/>
+          <line x1="2" y1="12" x2="22" y2="12" stroke="#111827" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="3.4" fill="#ffffff" stroke="#111827" stroke-width="2.2"/>
+        </svg>
+        <span>Poké<span class="text-red-700">Nodo</span></span>
       </div>
 
-      <nav class="hidden md:flex items-center gap-1 text-sm">
-        <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="market">Mercadillo</button>
-        <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="my_sales">Mis Cartas en Venta</button>
-        <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-zinc-800" data-tab="store">Tienda</button>
-        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-brand-500/15 text-brand-400 border border-brand-500/30" data-tab="owner">Owner</button>
+      <nav class="hidden md:flex items-center gap-1 text-sm text-white">
+        <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
+        <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
+        <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
+        <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-zinc-950/80 text-red-700 border border-amber-300/40 font-semibold" data-tab="owner">Owner</button>
       </nav>
 
       <div id="authArea" class="flex items-center gap-2 text-sm">
-        <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700 hover:bg-zinc-800">Entrar</button>
-        <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Registrarse</button>
+        <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg border border-zinc-700 hover:bg-slate-100">Entrar</button>
+        <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg bg-amber-300 text-slate-950 font-bold hover:bg-amber-400">Registrarse</button>
       </div>
     </div>
   </header>
 
   <!-- BOTTOM NAV MÓVIL -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-zinc-900/95 border-t border-zinc-800 flex justify-around py-2 text-[11px]">
-    <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-brand-400 font-semibold"><span>Mercado</span></button>
-    <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>En Venta</span></button>
-    <button onclick="showTab('store')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Tienda</span></button>
-    <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-zinc-300"><span>Ajustes</span></button>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 border-t-2 border-red-600 flex justify-around py-2 text-[11px] shadow-lg">
+    <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-red-600 font-bold"><span>Mercado</span></button>
+    <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>En Venta</span></button>
+    <button onclick="showTab('store')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Tienda</span></button>
+    <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
   </nav>
 
   <main class="max-w-7xl mx-auto px-4 py-6">
-    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-3 rounded-xl bg-zinc-800 border border-zinc-700 text-sm shadow-xl"></div>
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-5 z-50 px-4 py-3 rounded-xl bg-slate-100 border border-zinc-700 text-sm shadow-xl"></div>
 
     <!-- MERCADILLO C2C -->
     <section id="tab-market" class="tab-section space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold">Mercadillo de la Comunidad</h1>
-          <p class="text-zinc-400 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
+          <p class="text-slate-600 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-zinc-800 text-sm">Vista 3x3 / Lista</button>
+          <button onclick="toggleMarketView()" class="px-3 py-2 rounded-lg border border-zinc-700 hover:bg-slate-100 text-sm">Vista 3x3 / Lista</button>
           <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg border border-brand-400/50 text-brand-400 hover:bg-brand-400/10 text-sm font-medium">+ Manual</button>
-          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg border border-amber-400/60 text-amber-300 hover:bg-amber-500/10 text-sm font-medium">+ Gradeada</button>
-          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg border border-sky-400/60 text-sky-300 hover:bg-sky-500/10 text-sm font-medium">+ Sellado</button>
+          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg border border-amber-400/60 text-red-700 hover:bg-amber-500/10 text-sm font-medium">+ Gradeada</button>
+          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg border border-sky-400/60 text-blue-700 hover:bg-sky-500/10 text-sm font-medium">+ Sellado</button>
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Catálogo</button>
         </div>
       </div>
       <!-- BARRA DE FILTROS DEL MERCADILLO -->
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3.5 space-y-3">
+      <div class="poke-panel rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-wrap gap-2">
           <div class="relative flex-1 min-w-[200px]">
-            <input id="fSearch" oninput="applyMarketFilters()" placeholder="Buscar carta por nombre o #nº..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm pr-14" />
-            <button type="button" onclick="document.getElementById('fSearch').value=''; applyMarketFilters()" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-zinc-400 hover:text-white px-1.5 py-0.5 rounded bg-zinc-800">Limpiar</button>
+            <input id="fSearch" oninput="applyMarketFilters()" placeholder="Buscar carta por nombre o #nº..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm pr-14" />
+            <button type="button" onclick="document.getElementById('fSearch').value=''; applyMarketFilters()" class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-slate-600 hover:text-white px-1.5 py-0.5 rounded bg-slate-100">Limpiar</button>
           </div>
-          <input id="fMinPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Mín €" class="w-24 px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-          <input id="fMaxPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Máx €" class="w-24 px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-          <select id="fSort" onchange="applyMarketFilters()" class="px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+          <input id="fMinPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Mín €" class="w-24 px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm" />
+          <input id="fMaxPrice" type="number" step="0.5" min="0" oninput="applyMarketFilters()" placeholder="Máx €" class="w-24 px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm" />
+          <select id="fSort" onchange="applyMarketFilters()" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
             <option value="recent">Más recientes</option>
             <option value="price_asc">Precio: menor a mayor</option>
             <option value="price_desc">Precio: mayor a menor</option>
@@ -96,25 +148,25 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select id="fCategory" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="fCategory" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Categoría: Todo</option>
             <option value="raw">Cartas sueltas</option>
             <option value="graded">Gradeadas</option>
             <option value="sealed">Producto sellado</option>
           </select>
-          <select id="fType" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="fType" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Tipo: Todos</option>
             <option value="sale">Venta</option>
             <option value="trade">Cambio</option>
             <option value="both">Venta / Cambio</option>
           </select>
-          <select id="fLang" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="fLang" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Idioma: Todos</option>
             <option value="ES">ES</option>
             <option value="EN">EN</option>
             <option value="JP">JP</option>
           </select>
-          <select id="fCond" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="fCond" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Estado: Todos</option>
             <option value="NM">NM</option>
             <option value="EX">EX</option>
@@ -122,23 +174,23 @@
             <option value="PL">PL</option>
             <option value="PO">PO</option>
           </select>
-          <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 max-w-[160px]">
+          <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 max-w-[160px]">
             <option value="">Provincia: Todas</option>
           </select>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 cursor-pointer">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
             <input id="fWishlistOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-brand-400" />
             <span>En mi Wishlist</span>
           </label>
           <div class="ml-auto flex gap-1.5">
-            <button type="button" onclick="setPricePreset('', '5')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">≤ 5 €</button>
-            <button type="button" onclick="setPricePreset('5', '20')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">5–20 €</button>
-            <button type="button" onclick="setPricePreset('20', '')" class="px-2 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 text-[11px]">20 €+</button>
-            <button type="button" onclick="resetMarketFilters()" class="px-2 py-1 rounded-md border border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-[11px]">Reset</button>
+            <button type="button" onclick="setPricePreset('', '5')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-zinc-700 text-[11px]">≤ 5 €</button>
+            <button type="button" onclick="setPricePreset('5', '20')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-zinc-700 text-[11px]">5–20 €</button>
+            <button type="button" onclick="setPricePreset('20', '')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-zinc-700 text-[11px]">20 €+</button>
+            <button type="button" onclick="resetMarketFilters()" class="px-2 py-1 rounded-md border border-zinc-700 text-slate-700 hover:bg-slate-100 text-[11px]">Reset</button>
           </div>
         </div>
       </div>
 
-      <div id="marketCount" class="text-xs text-zinc-400"></div>
+      <div id="marketCount" class="text-xs text-slate-600"></div>
       <div id="marketGrid" class="binder-grid-3x3"></div>
     </section>
 
@@ -147,7 +199,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold">Mis Cartas en Venta</h2>
-          <p class="text-zinc-400 text-sm">Tu carpeta 3x3 pública. Añade cartas desde el catálogo con precio sugerido de Cardmarket.</p>
+          <p class="text-slate-600 text-sm">Tu carpeta 3x3 pública. Añade cartas desde el catálogo con precio sugerido de Cardmarket.</p>
         </div>
         <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Subir carta a la venta</button>
       </div>
@@ -157,7 +209,7 @@
 
     <!-- TIENDA -->
     <section id="tab-store" class="tab-section hidden space-y-5">
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-10 md:p-14 text-center max-w-xl mx-auto my-8">
+      <div class="rounded-2xl border border-slate-200 bg-white/90 p-10 md:p-14 text-center max-w-xl mx-auto my-8">
         <h2 class="text-2xl md:text-3xl font-bold text-brand-400">Próximamente</h2>
       </div>
       <div id="storeGrid" class="hidden"></div>
@@ -167,26 +219,26 @@
     <section id="tab-settings" class="tab-section hidden space-y-6">
       <div>
         <h2 class="text-2xl font-bold">Ajustes de Cuenta</h2>
-        <p class="text-zinc-400 text-sm">Configura tu WhatsApp/Telegram para ventas, revisa tu Wishlist y gestiona tus invitaciones.</p>
+        <p class="text-slate-600 text-sm">Configura tu WhatsApp/Telegram para ventas, revisa tu Wishlist y gestiona tus invitaciones.</p>
       </div>
 
-      <div class="rounded-2xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
         <h3 class="font-bold text-base">Contacto y Perfil</h3>
         <form id="profileForm" class="flex flex-wrap items-end gap-3 text-sm">
           <div id="profWhatsappWrap" class="flex-1 min-w-[200px]">
-            <label class="block text-xs text-zinc-400 mb-1">Número de WhatsApp (con prefijo, ej. 34600111222)</label>
-            <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+            <label class="block text-xs text-slate-600 mb-1">Número de WhatsApp (con prefijo, ej. 34600111222)</label>
+            <input id="profWhatsapp" placeholder="34600111222" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
           </div>
           <div id="profWhatsappVerifiedBadge" style="display:none" class="flex-1 min-w-[200px] px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs items-center justify-between gap-2">
             <span>Teléfono verificado: <strong id="profWhatsappDisplay" class="font-mono text-emerald-200"></strong></span>
           </div>
           <div id="profProvinceWrap" class="flex-1 min-w-[180px]">
-            <label class="block text-xs text-zinc-400 mb-1">Provincia</label>
-            <select id="profProvince" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+            <label class="block text-xs text-slate-600 mb-1">Provincia</label>
+            <select id="profProvince" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
               <option value="">Selecciona provincia...</option>
             </select>
           </div>
-          <div id="profProvinceLockedBadge" style="display:none" class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-zinc-800/80 border border-zinc-700 text-zinc-300 text-xs items-center justify-between gap-2">
+          <div id="profProvinceLockedBadge" style="display:none" class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-slate-100/80 border border-zinc-700 text-slate-700 text-xs items-center justify-between gap-2">
             <span>Provincia: <strong id="profProvinceDisplay" class="text-zinc-100"></strong></span>
           </div>
           <button id="profSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
@@ -197,7 +249,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-xl font-bold">Mi Wishlist</h3>
-            <p class="text-zinc-400 text-xs">Cartas que buscas para completar sets o intercambiar.</p>
+            <p class="text-slate-600 text-xs">Cartas que buscas para completar sets o intercambiar.</p>
           </div>
           <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
         </div>
@@ -208,14 +260,14 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-xl font-bold">Mis Invitaciones</h3>
-            <p class="text-zinc-400 text-xs">Cada miembro dispone de 5 invitaciones para traer gente de confianza.</p>
+            <p class="text-slate-600 text-xs">Cada miembro dispone de 5 invitaciones para traer gente de confianza.</p>
           </div>
           <button id="genInviteBtn" onclick="generateInvite()" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Generar código</button>
         </div>
         <div id="invitesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-        <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-zinc-400 border-b border-zinc-800">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
               <tr>
                 <th class="px-4 py-3">Código</th>
                 <th class="px-4 py-3">Estado</th>
@@ -234,13 +286,13 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-brand-400">Panel de Gestión (Owner)</h2>
-          <p class="text-zinc-400 text-sm">Solo visible para owner. Stock dual, costes reales y márgenes.</p>
+          <p class="text-slate-600 text-sm">Solo visible para owner. Stock dual, costes reales y márgenes.</p>
         </div>
         <button onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
       </div>
-      <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900">
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs uppercase text-zinc-400 border-b border-zinc-800">
+          <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
             <tr>
               <th class="px-4 py-3">Producto</th>
               <th class="px-4 py-3">Origen</th>
@@ -258,19 +310,19 @@
 
   <!-- MODAL AUTH -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-6 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-6 space-y-4">
       <div class="flex justify-between items-center">
         <h3 id="authModalTitle" class="text-lg font-bold">Iniciar sesión</h3>
-        <button onclick="closeModal('authModal')" class="text-zinc-400 hover:text-white">✕</button>
+        <button onclick="closeModal('authModal')" class="text-slate-600 hover:text-white">✕</button>
       </div>
       <form id="authForm" class="space-y-3">
-        <input id="authUsername" type="text" placeholder="Nombre de usuario" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-        <select id="authProvince" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+        <input id="authUsername" type="text" placeholder="Nombre de usuario" class="hidden w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm" />
+        <select id="authProvince" class="hidden w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
           <option value="">Selecciona tu provincia</option>
         </select>
-        <input id="authInvite" type="text" placeholder="Código de invitación (POKE-...)" class="hidden w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm uppercase" />
-        <input id="authEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
-        <input id="authPassword" type="password" required placeholder="Contraseña" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm" />
+        <input id="authInvite" type="text" placeholder="Código de invitación (POKE-...)" class="hidden w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm uppercase" />
+        <input id="authEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm" />
+        <input id="authPassword" type="password" required placeholder="Contraseña" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm" />
         <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold text-sm hover:bg-brand-500">Continuar</button>
       </form>
     </div>
@@ -278,22 +330,22 @@
 
   <!-- MODAL CATÁLOGO VISUAL -->
   <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 md:p-6">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="catalogTitle" class="text-lg font-bold">Publicar carta (Catálogo TCGdex)</h3>
-          <p class="text-xs text-zinc-400">Elige la colección y toca la carta para ponerla a la venta o en tu wishlist.</p>
+          <p class="text-xs text-slate-600">Elige la colección y toca la carta para ponerla a la venta o en tu wishlist.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="catalogLang" onchange="reloadCatalogSets()" class="px-2.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm">
+          <select id="catalogLang" onchange="reloadCatalogSets()" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
             <option value="es">ES</option>
             <option value="en">EN</option>
           </select>
-          <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm max-w-xs">
+          <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm max-w-xs">
             <option value="">Cargando colecciones...</option>
           </select>
-          <input id="cardSearch" oninput="filterCatalogCards()" placeholder="Buscar carta o nº..." class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm w-44" />
-          <button onclick="closeModal('catalogModal')" class="px-2.5 py-2 text-zinc-400 hover:text-white">✕</button>
+          <input id="cardSearch" oninput="filterCatalogCards()" placeholder="Buscar carta o nº..." class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm w-44" />
+          <button onclick="closeModal('catalogModal')" class="px-2.5 py-2 text-slate-600 hover:text-white">✕</button>
         </div>
       </div>
       <div id="catalogGrid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
@@ -302,42 +354,42 @@
 
   <!-- MODAL PUBLICAR CARTA SELECCIONADA -->
   <div id="cardConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-4">
-          <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-zinc-950 border border-zinc-800" />
+          <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-white border border-slate-300 text-slate-900" />
           <div class="space-y-1 text-sm">
             <h4 id="ccName" class="font-bold text-base"></h4>
-            <p id="ccSet" class="text-xs text-zinc-400"></p>
-            <p id="ccMarketHint" class="text-xs text-emerald-400"></p>
+            <p id="ccSet" class="text-xs text-slate-600"></p>
+            <p id="ccMarketHint" class="text-xs text-emerald-700"></p>
           </div>
         </div>
-        <button type="button" onclick="closeModal('cardConfirmModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <button type="button" onclick="closeModal('cardConfirmModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="cardConfirmForm" class="space-y-3 text-sm">
         <div class="grid grid-cols-3 gap-2">
-          <select id="ccLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="ccLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option>ES</option><option>EN</option><option>JP</option>
           </select>
-          <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
           </select>
-          <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
         <div id="marketFieldsWrap" class="space-y-3">
-          <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="sale">En Venta</option>
             <option value="trade">Para Cambio</option>
             <option value="both">Venta / Cambio</option>
           </select>
           <div class="space-y-1.5">
-            <label class="block text-xs text-zinc-400">Foto propia de la carta (opcional, desde galería/cámara)</label>
-            <input id="ccPhotoFile" type="file" accept="image/*" onchange="previewCustomPhoto(this)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+            <label class="block text-xs text-slate-600">Foto propia de la carta (opcional, desde galería/cámara)</label>
+            <input id="ccPhotoFile" type="file" accept="image/*" onchange="previewCustomPhoto(this)" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-zinc-100 hover:file:bg-zinc-700" />
           </div>
-          <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+          <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('cardConfirmModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="button" onclick="closeModal('cardConfirmModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
           <button id="ccSubmitBtn" type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar en Mercadillo</button>
         </div>
       </form>
@@ -346,35 +398,35 @@
 
   <!-- MODAL PUBLICACIÓN MANUAL -->
   <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
-        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="manualListingForm" class="space-y-3 text-sm">
-        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="mTitle" required placeholder="Nombre de la carta (ej. Charizard ex #199)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        <input id="mSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="mLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="mLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option>ES</option><option>EN</option><option>JP</option>
           </select>
-          <select id="mCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="mCond" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
           </select>
-          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="mPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
-        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+        <select id="mType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-zinc-400">Foto de la carta desde galería (opcional)</label>
-          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+          <label class="block text-xs text-slate-600">Foto de la carta desde galería (opcional)</label>
+          <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-zinc-100 hover:file:bg-zinc-700" />
         </div>
-        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
           <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Publicar</button>
         </div>
       </form>
@@ -385,15 +437,15 @@
 
   <!-- MODAL CARTA GRADEADA MANUAL -->
   <div id="gradedListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-amber-300">Publicar carta gradeada</h3>
-        <button type="button" onclick="closeModal('gradedListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <h3 class="text-lg font-bold text-red-700">Publicar carta gradeada</h3>
+        <button type="button" onclick="closeModal('gradedListingModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="gradedListingForm" class="space-y-3 text-sm">
-        <input id="gTitle" required placeholder="Nombre de la carta (ej. Umbreon VMAX Alt Art)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="gTitle" required placeholder="Nombre de la carta (ej. Umbreon VMAX Alt Art)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="gCompany" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="gCompany" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="PSA">PSA</option>
             <option value="BGS">BGS</option>
             <option value="CGC">CGC</option>
@@ -401,27 +453,27 @@
             <option value="TAG">TAG</option>
             <option value="Otra">Otra</option>
           </select>
-          <input id="gGrade" required placeholder="Nota (ej. 10, 9.5)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          <input id="gCert" placeholder="Nº cert. (opc.)" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="gGrade" required placeholder="Nota (ej. 10, 9.5)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          <input id="gCert" placeholder="Nº cert. (opc.)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <select id="gLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="gLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option>ES</option><option>EN</option><option>JP</option>
           </select>
-          <input id="gPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="gPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
-        <select id="gType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+        <select id="gType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-zinc-400">Foto propia del slab / carta gradeada (recomendada)</label>
-          <input id="gPhotoFile" type="file" accept="image/*" required class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+          <label class="block text-xs text-slate-600">Foto propia del slab / carta gradeada (recomendada)</label>
+          <input id="gPhotoFile" type="file" accept="image/*" required class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-zinc-100 hover:file:bg-zinc-700" />
         </div>
-        <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
           <button type="submit" class="flex-1 py-2 rounded-lg bg-amber-400 text-zinc-950 font-semibold hover:bg-amber-500">Publicar gradeada</button>
         </div>
       </form>
@@ -430,38 +482,38 @@
 
   <!-- MODAL PRODUCTO SELLADO (MERCADILLO) -->
   <div id="sealedListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-sky-300">Publicar producto sellado</h3>
-        <button type="button" onclick="closeModal('sealedListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <h3 class="text-lg font-bold text-blue-700">Publicar producto sellado</h3>
+        <button type="button" onclick="closeModal('sealedListingModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="sealedListingForm" class="space-y-3 text-sm">
-        <input id="sTitle" required placeholder="Producto (ej. ETB Destinos de Paldea, Booster Box)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="sTitle" required placeholder="Producto (ej. ETB Destinos de Paldea, Booster Box)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="sFormat" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="sFormat" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="ETB">ETB</option>
             <option value="Booster Box">Booster Box</option>
             <option value="Bundle">Bundle</option>
             <option value="Tin / Caja">Tin / Caja</option>
             <option value="Colección">Colección</option>
           </select>
-          <select id="sLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="sLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option>ES</option><option>EN</option><option>JP</option>
           </select>
-          <input id="sPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="sPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
-        <select id="sType" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+        <select id="sType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
           <option value="sale">En Venta</option>
           <option value="trade">Para Cambio</option>
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-zinc-400">Foto del precinto / producto sellado (opcional)</label>
-          <input id="sPhotoFile" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-zinc-800 file:text-zinc-100 hover:file:bg-zinc-700" />
+          <label class="block text-xs text-slate-600">Foto del precinto / producto sellado (opcional)</label>
+          <input id="sPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-zinc-100 hover:file:bg-zinc-700" />
         </div>
-        <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
           <button type="submit" class="flex-1 py-2 rounded-lg bg-sky-400 text-zinc-950 font-semibold hover:bg-sky-500">Publicar sellado</button>
         </div>
       </form>
@@ -470,38 +522,38 @@
 
   <!-- MODAL EDITAR ANUNCIO -->
   <div id="editListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Editar anuncio</h3>
-        <button type="button" onclick="closeModal('editListingModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <button type="button" onclick="closeModal('editListingModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="editListingForm" class="space-y-3 text-sm">
         <input id="eId" type="hidden" />
-        <input id="eTitle" required class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="eTitle" required class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
-          <select id="eLang" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="eLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option>ES</option><option>EN</option><option>JP</option>
           </select>
-          <select id="eCond" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="eCond" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
           </select>
-          <input id="ePrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="ePrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <select id="eType" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="eType" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="sale">En Venta</option>
             <option value="trade">Para Cambio</option>
             <option value="both">Venta / Cambio</option>
           </select>
-          <select id="eStatus" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="eStatus" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="active">Activa</option>
             <option value="reserved">Reservada</option>
             <option value="sold">Vendida</option>
           </select>
         </div>
-        <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800"></textarea>
+        <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
-          <button type="button" onclick="closeModal('editListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+          <button type="button" onclick="closeModal('editListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
           <button type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Guardar cambios</button>
         </div>
       </form>
@@ -510,37 +562,37 @@
 
   <!-- MODAL PERFIL DEL VENDEDOR -->
   <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="p-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
         <div id="sellerHeader" class="flex items-center gap-2 flex-wrap"></div>
-        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">✕</button>
+        <button type="button" onclick="closeModal('sellerModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
-      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-zinc-400 border-b border-zinc-800/70 flex flex-wrap gap-4 items-center"></div>
+      <div id="sellerMeta" class="px-4 py-2.5 text-xs text-slate-600 border-b border-slate-200/70 flex flex-wrap gap-4 items-center"></div>
       <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
     </div>
   </div>
 
   <!-- MODAL NUEVO PRODUCTO TIENDA -->
   <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex justify-between items-center">
         <h3 class="text-lg font-bold text-brand-400">Nuevo producto (Tienda)</h3>
-        <button onclick="closeModal('productModal')" class="text-zinc-400 hover:text-white">✕</button>
+        <button onclick="closeModal('productModal')" class="text-slate-600 hover:text-white">✕</button>
       </div>
       <form id="productForm" class="space-y-3 text-sm">
-        <input id="pTitle" required placeholder="Nombre del producto" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="pTitle" required placeholder="Nombre del producto" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-2 gap-2">
-          <select id="pOrigin" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800">
+          <select id="pOrigin" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="trastero">Trastero (24h)</option>
             <option value="dropshipping">Dropshipping</option>
           </select>
-          <input id="pStock" type="number" value="1" placeholder="Stock" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="pStock" type="number" value="1" placeholder="Stock" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <input id="pCost" type="number" step="0.01" required placeholder="Coste real €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
-          <input id="pPrice" type="number" step="0.01" required placeholder="PVP €" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+          <input id="pCost" type="number" step="0.01" required placeholder="Coste real €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          <input id="pPrice" type="number" step="0.01" required placeholder="PVP €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         </div>
-        <input id="pSupplier" placeholder="Proveedor (opcional)" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800" />
+        <input id="pSupplier" placeholder="Proveedor (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <button type="submit" class="w-full py-2 rounded-lg bg-brand-400 text-zinc-950 font-semibold hover:bg-brand-500">Añadir</button>
       </form>
     </div>
@@ -684,9 +736,9 @@
         owner: '<span class="px-2 py-0.5 rounded text-xs bg-brand-400/20 text-brand-400">Owner</span>',
         seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
         verified_seller: '<span class="px-2 py-0.5 rounded text-xs bg-emerald-500/20 text-emerald-300">Vendedor</span>',
-        phone_verified: '<span class="px-2 py-0.5 rounded text-xs bg-sky-500/20 text-sky-300">Teléfono verificado</span>',
-        new_user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">Usuario nuevo</span>',
-        user: '<span class="px-2 py-0.5 rounded text-xs bg-zinc-800 text-zinc-400">Usuario nuevo</span>'
+        phone_verified: '<span class="px-2 py-0.5 rounded text-xs bg-sky-500/20 text-blue-700">Teléfono verificado</span>',
+        new_user: '<span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">Usuario nuevo</span>',
+        user: '<span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-600">Usuario nuevo</span>'
       };
       return map[role] || map.new_user;
     }
@@ -716,7 +768,7 @@
         area.innerHTML = `
           <span class="hidden sm:inline font-medium">${currentProfile.username}</span>
           ${roleBadge(currentProfile)}
-          <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg border border-zinc-700 text-zinc-200 hover:border-brand-400 hover:text-brand-400 transition">
+          <button type="button" onclick="showTab('settings')" title="Ajustes" aria-label="Ajustes" class="p-2 rounded-lg border border-zinc-700 text-slate-800 hover:border-brand-400 hover:text-brand-400 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
           <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg border border-zinc-700 text-xs">Salir</button>
@@ -831,7 +883,7 @@
       currentCatalogSetId = setId;
       const lang = document.getElementById('catalogLang')?.value || 'es';
       const grid = document.getElementById('catalogGrid');
-      grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Cargando cartas...</p>';
+      grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando cartas...</p>';
 
       let data = null;
       try {
@@ -856,7 +908,7 @@
 
       catalogCardsCache = cards;
       if (!cards.length) {
-        grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Esta colección aún no tiene cartas indexadas en TCGdex. Cambia a EN o usa "+ Manual".</p>';
+        grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Esta colección aún no tiene cartas indexadas en TCGdex. Cambia a EN o usa "+ Manual".</p>';
         return;
       }
       renderCatalogCards(catalogCardsCache);
@@ -925,17 +977,17 @@
     function renderCatalogCards(cards) {
       const grid = document.getElementById('catalogGrid');
       const lang = document.getElementById('catalogLang')?.value || 'es';
-      const countBadge = `<div class="col-span-full flex items-center justify-between text-xs text-zinc-400 pb-1 border-b border-zinc-800/70"><span>Mostrando <strong class="text-zinc-200">${cards.length}</strong> cartas de la colección</span><span>Desplázate para verlas todas</span></div>`;
+      const countBadge = `<div class="col-span-full flex items-center justify-between text-xs text-slate-600 pb-1 border-b border-slate-200/70"><span>Mostrando <strong class="text-slate-800">${cards.length}</strong> cartas de la colección</span><span>Desplázate para verlas todas</span></div>`;
       grid.innerHTML = countBadge + cards.map(c => {
         const base = buildAssetBase(c, currentCatalogSetId, c.localId || '', c._fallbackLang || lang);
         const img = base ? `${base}/high.webp` : '';
         return `
-          <button onclick="selectCatalogCard('${c.id}', '${c._fallbackLang || lang}')" class="group rounded-xl border border-zinc-800 bg-zinc-950 p-2 text-left hover:border-brand-400 transition">
-            <div class="aspect-[2.5/3.5] rounded-lg overflow-hidden bg-zinc-900 mb-2 flex items-center justify-center">
+          <button onclick="selectCatalogCard('${c.id}', '${c._fallbackLang || lang}')" class="group rounded-xl border border-slate-200 bg-zinc-950 p-2 text-left hover:border-brand-400 transition">
+            <div class="aspect-[2.5/3.5] rounded-lg overflow-hidden bg-white mb-2 flex items-center justify-center">
               ${img ? `<img src="${img}" data-base="${base}" onerror="handleCardImgError(this, '${c.id}', '${currentCatalogSetId}', '${c.localId || ''}')" alt="${c.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />` : '<span class="text-[10px] text-zinc-600">Sin img</span>'}
             </div>
             <p class="text-xs font-semibold truncate">${c.name}</p>
-            <p class="text-[11px] text-zinc-500">#${c.localId || ''}</p>
+            <p class="text-[11px] text-slate-500">#${c.localId || ''}</p>
           </button>
         `;
       }).join('');
@@ -1244,7 +1296,7 @@
 
     async function loadSettings() {
       if (!currentUser) {
-        document.getElementById('wishlistGrid').innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tu configuración.</p>';
+        document.getElementById('wishlistGrid').innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tu configuración.</p>';
         return;
       }
       const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
@@ -1311,31 +1363,31 @@
       const waUrl = buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta'));
       const waActionHtml = waUrl
         ? `<div class="ml-auto flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-200 font-mono text-[11px]">${displayPhone || rawPhone}</span>
-            <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-zinc-200 hover:bg-zinc-800 text-[11px]">Copiar nº</button>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-[11px]">${displayPhone || rawPhone}</span>
+            <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-slate-800 hover:bg-slate-100 text-[11px]">Copiar nº</button>
             <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
            </div>`
-        : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 border border-zinc-700">Sin WhatsApp en perfil</span>`;
+        : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`;
       document.getElementById('sellerMeta').innerHTML = `
-        ${prof?.province ? `<span>Provincia: <strong class="text-zinc-200">${prof.province}</strong></span>` : ''}
-        <span>Intercambios: <strong class="text-zinc-200">${prof?.total_trades ?? 0}</strong></span>
+        ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
+        <span>Intercambios: <strong class="text-slate-800">${prof?.total_trades ?? 0}</strong></span>
         <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
         ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
         ${waActionHtml}
       `;
       const grid = document.getElementById('sellerListingsGrid');
       if (!listings?.length) {
-        grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
+        grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
         return;
       }
       grid.innerHTML = listings.map(l => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-2.5 flex flex-col justify-between gap-2">
-          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-900" />` : ''}
+        <div class="rounded-xl border border-slate-200 bg-zinc-950 p-2.5 flex flex-col justify-between gap-2">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
-            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
           </div>
-          ${l.description ? `<p class="text-[11px] text-zinc-500 line-clamp-2">${l.description}</p>` : ''}
+          ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${l.description}</p>` : ''}
         </div>
       `).join('');
     }
@@ -1428,14 +1480,14 @@
       if (sort === 'price_desc') list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
 
       if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
-      if (!list.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">No hay cartas que coincidan con esos filtros.</p>';
+      if (!list.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay cartas que coincidan con esos filtros.</p>';
 
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
       grid.innerHTML = list.map((l, idx) => {
         const wishHit = isWishlistMatch(l.title);
         const isReserved = l.status === 'reserved';
         return `
-        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-zinc-800'} bg-zinc-900 p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
+        <div onclick="openSellerProfile('${l.seller_id}', '${(l.title || '').replace(/'/g, '')}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-slate-200'} bg-white p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
           <div class="relative">
             ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-zinc-950 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
             <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
@@ -1447,10 +1499,10 @@
           </div>
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
-            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
-            <p class="text-[11px] text-emerald-400 truncate hover:underline">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span></p>
+            <p class="text-[11px] text-emerald-700 truncate hover:underline">${l.profiles?.username || 'Usuario'}${l.profiles?.province ? ' · ' + l.profiles.province : ''}</p>
           </div>
-          ${l.description ? `<p class="text-[11px] text-zinc-400 line-clamp-2 border-t border-zinc-800 pt-1.5">${l.description}</p>` : ''}
+          ${l.description ? `<p class="text-[11px] text-slate-600 line-clamp-2 border-t border-slate-200 pt-1.5">${l.description}</p>` : ''}
           ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
         </div>
       `;
@@ -1463,29 +1515,29 @@
       const stats = document.getElementById('mySalesStats');
       if (!currentUser) {
         stats.innerHTML = '';
-        return grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>';
+        return grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>';
       }
       const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).in('status', ['active', 'reserved']).order('created_at', { ascending: false });
       const items = data || [];
       window._mySalesCache = items;
       const total = items.reduce((a, x) => a + Number(x.price || 0), 0);
       stats.innerHTML = `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">En venta</p><p class="text-2xl font-bold">${items.length}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
       `;
-      if (!items.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
+      if (!items.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
       grid.innerHTML = items.map(l => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 flex flex-col justify-between gap-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-2.5 flex flex-col justify-between gap-2">
           ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
-            <p class="text-[11px] text-zinc-400">${l.language} · ${l.condition} · <span class="text-brand-400 font-bold">${Number(l.price).toFixed(2)} €</span></p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${Number(l.price).toFixed(2)} €</span></p>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[11px] font-semibold">Editar</button>
-            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-500 text-zinc-950' : 'bg-amber-500/20 text-amber-300'} text-[11px] font-semibold">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
-            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 text-[11px] font-semibold">Vendida</button>
-            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-zinc-800 text-red-300 text-[11px]">Retirar</button>
+            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-zinc-700 text-zinc-100 text-[11px] font-semibold">Editar</button>
+            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-500 text-zinc-950' : 'bg-amber-500/20 text-red-700'} text-[11px] font-semibold">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
+            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-500/20 text-emerald-700 text-[11px] font-semibold">Vendida</button>
+            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-slate-100 text-red-300 text-[11px]">Retirar</button>
           </div>
         </div>
       `).join('');
@@ -1564,15 +1616,15 @@
     // WISHLIST
     async function loadWishlist() {
       const grid = document.getElementById('wishlistGrid');
-      if (!currentUser) return grid.innerHTML = '<p class="text-zinc-400 text-sm col-span-full">Inicia sesión para ver tu Wishlist.</p>';
+      if (!currentUser) return grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tu Wishlist.</p>';
       const { data, error } = await sb.from('wishlist_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (error) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Ejecuta wishlist_migration.sql en Supabase.</p>';
-      if (!data?.length) return grid.innerHTML = '<p class="text-zinc-500 text-sm col-span-full">Tu Wishlist está vacía.</p>';
+      if (error) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Ejecuta wishlist_migration.sql en Supabase.</p>';
+      if (!data?.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Tu Wishlist está vacía.</p>';
       grid.innerHTML = data.map(w => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-2.5 space-y-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-2.5 space-y-2">
           ${w.image_url ? `<img src="${w.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${w.card_name}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-zinc-950" />` : ''}
           <p class="text-xs font-semibold truncate">${w.card_name}</p>
-          <p class="text-[11px] text-zinc-400">${w.set_name} · ${w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre'}</p>
+          <p class="text-[11px] text-slate-600">${w.set_name} · ${w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre'}</p>
         </div>
       `).join('');
     }
@@ -1588,11 +1640,11 @@
       const grid = document.getElementById('storeGrid');
       if (error) return grid.innerHTML = `<p class="text-red-400 text-sm">Error: ${error.message}</p>`;
       grid.innerHTML = rows.map(p => `
-        <div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col justify-between gap-3">
-          <div><span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${p.origin}</span><h3 class="font-semibold mt-2">${p.title}</h3></div>
-          <div class="flex items-center justify-between pt-2 border-t border-zinc-800"><span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span><span class="text-xs text-zinc-400">Stock: ${p.stock}</span></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+          <div><span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-sky-500/15 text-sky-400'}">${p.origin}</span><h3 class="font-semibold mt-2">${p.title}</h3></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200"><span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span><span class="text-xs text-slate-600">Stock: ${p.stock}</span></div>
         </div>
-      `).join('') || '<p class="text-zinc-500 text-sm col-span-full">Sin productos aún.</p>';
+      `).join('') || '<p class="text-slate-500 text-sm col-span-full">Sin productos aún.</p>';
     }
 
     async function generateInvite() {
@@ -1610,7 +1662,7 @@
       const stats = document.getElementById('invitesStats');
       const body = document.getElementById('invitesBody');
       const btn = document.getElementById('genInviteBtn');
-      if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-400">Inicia sesión.</td></tr>'; }
+      if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-600">Inicia sesión.</td></tr>'; }
 
       const { data: prof, error: profErr } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
       const { data: codes, error: codesErr } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
@@ -1620,7 +1672,7 @@
         stats.innerHTML = `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300 col-span-full">Error: ${msg}</div>`;
       } else {
         const left = prof?.invites_left ?? 0;
-        stats.innerHTML = `<div class="rounded-xl border border-zinc-800 bg-zinc-900 p-4"><p class="text-xs text-zinc-400">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>`;
+        stats.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>`;
         if (btn) {
           btn.disabled = left <= 0;
           btn.classList.toggle('opacity-50', left <= 0);
@@ -1628,7 +1680,7 @@
         }
       }
 
-      body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-zinc-400">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-zinc-800 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">Sin códigos aún.</td></tr>';
+      body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-slate-600">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Sin códigos aún.</td></tr>';
     }
 
     document.getElementById('productForm').addEventListener('submit', async (e) => {
@@ -1649,8 +1701,8 @@
       const { data } = await sb.from('store_products').select('*').order('created_at', { ascending: false });
       document.getElementById('ownerProductsBody').innerHTML = (data || []).map(p => {
         const margin = Number(p.price) - Number(p.cost_price);
-        return `<tr><td class="px-4 py-3">${p.title}</td><td class="px-4 py-3 text-xs">${p.origin}</td><td class="px-4 py-3">${p.stock}</td><td class="px-4 py-3 text-zinc-400">${Number(p.cost_price).toFixed(2)} €</td><td class="px-4 py-3">${Number(p.price).toFixed(2)} €</td><td class="px-4 py-3 ${margin >= 0 ? 'text-emerald-400' : 'text-red-400'}">${margin.toFixed(2)} €</td></tr>`;
-      }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-zinc-500">Sin productos.</td></tr>';
+        return `<tr><td class="px-4 py-3">${p.title}</td><td class="px-4 py-3 text-xs">${p.origin}</td><td class="px-4 py-3">${p.stock}</td><td class="px-4 py-3 text-slate-600">${Number(p.cost_price).toFixed(2)} €</td><td class="px-4 py-3">${Number(p.price).toFixed(2)} €</td><td class="px-4 py-3 ${margin >= 0 ? 'text-emerald-700' : 'text-red-400'}">${margin.toFixed(2)} €</td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Sin productos.</td></tr>';
     }
 
     populateProvinceSelects();
