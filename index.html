@@ -953,7 +953,9 @@
     async function logout() {
       await sb.auth.signOut();
       currentUser = null; currentProfile = null;
-      renderAuthArea(); showTab('market');
+      renderAuthArea();
+      syncStaffPanelUI();
+      showTab('market');
     }
 
     let sessionInitialized = false;
@@ -1077,12 +1079,14 @@
 
     function renderAuthArea() {
       const area = document.getElementById('authArea');
-      const role = currentProfile?.role;
+      const role = currentUser ? currentProfile?.role : null;
       const isStaff = ['owner', 'mod'].includes(role);
       const ownerBtn = document.getElementById('ownerNavBtn');
       if (ownerBtn) {
-        ownerBtn.classList.toggle('hidden', !isStaff);
-        if (role === 'mod') {
+        if (!isStaff) {
+          ownerBtn.className = 'nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold';
+          ownerBtn.textContent = 'Owner';
+        } else if (role === 'mod') {
           ownerBtn.textContent = 'Mod';
           ownerBtn.className = 'nav-btn px-3 py-1.5 rounded-lg bg-slate-950 text-purple-300 border border-purple-300/70 font-semibold';
         } else {
