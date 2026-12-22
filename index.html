@@ -922,6 +922,9 @@
             <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
               Reportar anuncio
             </button>
+            <button id="ldEditBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
+              Editar anuncio
+            </button>
             <button id="ldRemoveBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition">
               Retirar anuncio
             </button>
@@ -1323,6 +1326,32 @@
       renderPhotoQueuePreview(inputId, previewId);
     }
 
+    async function rotateQueuedPhoto(inputId, previewId, idx) {
+      const items = photoQueues[inputId] || [];
+      const item = items[idx];
+      if (!item || !item.dataUrl) return;
+      const rotated = await new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.height;
+          canvas.height = img.width;
+          const ctx = canvas.getContext('2d');
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          canvas.toBlob((blob) => {
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ blob: blob || item.blob, dataUrl });
+          }, 'image/jpeg', 0.85);
+        };
+        img.onerror = () => resolve(item);
+        img.src = item.dataUrl;
+      });
+      photoQueues[inputId][idx] = rotated;
+      renderPhotoQueuePreview(inputId, previewId);
+    }
+
     function renderPhotoQueuePreview(inputId, previewId) {
       const box = document.getElementById(previewId);
       if (!box) return;
@@ -1332,6 +1361,7 @@
       box.innerHTML = items.map((it, idx) => `
         <div class="relative w-16 h-22 rounded-lg overflow-hidden border ${idx === cover ? 'border-red-600 ring-2 ring-red-300' : 'border-slate-300'} bg-slate-100">
           <img src="${it.dataUrl}" class="w-full h-full object-cover" alt="Foto ${idx + 1}" />
+          <button type="button" onclick="rotateQueuedPhoto('${inputId}','${previewId}',${idx})" title="Rotar 90°" class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-slate-900/80 text-white text-[10px] leading-none flex items-center justify-center hover:bg-slate-900">↻</button>
           <button type="button" onclick="setQueuedCover('${inputId}','${previewId}',${idx})" class="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-white font-bold py-0.5">${idx === cover ? 'Portada' : 'Hacer portada'}</button>
           <button type="button" onclick="removeQueuedPhoto('${inputId}','${previewId}',${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center">✕</button>
         </div>
@@ -3007,6 +3037,19 @@
         openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || '');
       };
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
+      const isOwnerRole = currentProfile?.role === 'owner';
+      const editBtn = document.getElementById('ldEditBtn');
+      if (editBtn) {
+        if (isOwnerRole || currentUser?.id === l.seller_id) {
+          editBtn.classList.remove('hidden');
+          editBtn.onclick = () => {
+            closeModal('listingDetailModal');
+            openEditListingModal(l.id);
+          };
+        } else {
+          editBtn.classList.add('hidden');
+        }
+      }
       const remBtn = document.getElementById('ldRemoveBtn');
       if (canMod || currentUser?.id === l.seller_id) {
         remBtn.classList.remove('hidden');
@@ -3122,6 +3165,7 @@
             <div class="flex items-center gap-3 shrink-0">
               <span class="hidden sm:inline text-xs ${canViewSellerIdentity() ? 'text-emerald-700 font-medium' : 'text-slate-400 italic'}">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Vendedor oculto'}</span>
               <span class="text-sm font-bold text-red-600 min-w-[68px] text-right">${l.price > 0 ? Number(l.price).toFixed(2) + ' €' : 'Cambio'}</span>
+              ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-slate-900 text-white hover:bg-slate-800 font-semibold">Editar</button>` : ''}
               ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Retirar</button>` : ''}
             </div>
           </div>`;
@@ -3150,7 +3194,7 @@
             <p class="text-[11px] ${canViewSellerIdentity() ? 'text-emerald-700 hover:underline' : 'text-slate-400 italic'} truncate">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Verifica teléfono para ver vendedor'}</p>
           </div>
           ${l.description ? `<p class="text-[11px] text-slate-600 line-clamp-2 border-t border-slate-200 pt-1.5">${l.description}</p>` : ''}
-          ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
+          ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] text-slate-800 font-semibold hover:underline text-left mr-2">Editar</button>` : ''}${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
         </div>
       `;
       }).join('');
@@ -3204,7 +3248,7 @@
 
 
     function openEditListingModal(id) {
-      const l = (window._mySalesCache || []).find(x => x.id === id);
+      const l = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
       if (!l) return;
       document.getElementById('eId').value = l.id;
       document.getElementById('eTitle').value = l.title || '';
