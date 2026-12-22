@@ -590,6 +590,10 @@
             <label class="block text-xs text-slate-600">Foto propia de la carta (opcional, desde galería/cámara)</label>
             <input id="ccPhotoFile" type="file" accept="image/*" onchange="previewCustomPhoto(this)" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
           </div>
+                    <div id="ccStaffWhatsappWrap" class="hidden space-y-1">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="ccContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+          </div>
           <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         </div>
         <div class="flex gap-2">
@@ -627,6 +631,10 @@
         <div class="space-y-1.5">
           <label class="block text-xs text-slate-600">Foto de la carta desde galería (opcional)</label>
           <input id="mPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+        </div>
+                <div id="mStaffWhatsappWrap" class="hidden space-y-1">
+          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+          <input id="mContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
         </div>
         <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
@@ -675,6 +683,10 @@
           <label class="block text-xs text-slate-600">Foto propia del slab / carta gradeada (recomendada)</label>
           <input id="gPhotoFile" type="file" accept="image/*" required class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
         </div>
+                <div id="gStaffWhatsappWrap" class="hidden space-y-1">
+          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+          <input id="gContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+        </div>
         <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -715,6 +727,10 @@
           <label class="block text-xs text-slate-600">Foto del precinto / producto sellado (opcional)</label>
           <input id="sPhotoFile" type="file" accept="image/*" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
         </div>
+                <div id="sStaffWhatsappWrap" class="hidden space-y-1">
+          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+          <input id="sContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+        </div>
         <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -754,6 +770,10 @@
             <option value="reserved">Reservada</option>
             <option value="sold">Vendida</option>
           </select>
+        </div>
+                <div id="eStaffWhatsappWrap" class="hidden space-y-1">
+          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner)</label>
+          <input id="eContactWhatsapp" placeholder="Ej. 34600111222" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
         </div>
         <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
@@ -1129,6 +1149,39 @@
       return Boolean(String(currentProfile?.whatsapp_phone || '').replace(/[^0-9]/g, ''));
     }
 
+
+    function isStaffUser() {
+      return Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
+    }
+
+    function cleanPhoneDigits(val) {
+      const digits = String(val || '').replace(/[^0-9]/g, '');
+      return digits || null;
+    }
+
+    function syncStaffListingWhatsappFields() {
+      const show = isStaffUser();
+      ['ccStaffWhatsappWrap', 'mStaffWhatsappWrap', 'gStaffWhatsappWrap', 'sStaffWhatsappWrap', 'eStaffWhatsappWrap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !show);
+      });
+    }
+
+    async function insertListingWithOptionalWhatsapp(payload) {
+      const hasCustomWa = Boolean(payload.contact_whatsapp);
+      let { error } = await sb.from('marketplace_listings').insert(payload);
+      if (error && /contact_whatsapp/i.test(error.message || '')) {
+        const fallback = { ...payload };
+        delete fallback.contact_whatsapp;
+        const fbRes = await sb.from('marketplace_listings').insert(fallback);
+        error = fbRes.error;
+        if (!error && hasCustomWa) {
+          toast('Publicado, pero ejecuta pokenodo_v3_42_migration.sql para guardar el WhatsApp directo del anuncio.');
+        }
+      }
+      return { error };
+    }
+
     function requirePhoneForListing() {
       if (!currentUser) {
         openAuthModal('login');
@@ -1285,6 +1338,7 @@
       document.getElementById('catalogTitle').textContent = isWish ? 'Añadir a Wishlist (TCGdex)' : 'Publicar carta en venta (TCGdex)';
       document.getElementById('marketFieldsWrap').classList.toggle('hidden', isWish);
       document.getElementById('ccSubmitBtn').textContent = isWish ? 'Guardar en Wishlist' : 'Publicar en Mercadillo';
+      syncStaffListingWhatsappFields();
       openModal('catalogModal');
       const sel = document.getElementById('setSelect');
       if (sel.options.length <= 1) {
@@ -1463,7 +1517,8 @@
         loadWishlist();
       } else {
         const finalImgUrl = await uploadCardPhotoIfAny('ccPhotoFile', imgUrl);
-        const { error } = await sb.from('marketplace_listings').insert({
+        const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('ccContactWhatsapp')?.value) : null;
+        const { error } = await insertListingWithOptionalWhatsapp({
           seller_id: currentUser.id,
           title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
           set_name: selectedCatalogCard.set?.name || null,
@@ -1472,6 +1527,7 @@
           price: price,
           type: document.getElementById('ccType').value,
           description: document.getElementById('ccDesc').value,
+          contact_whatsapp: contactWa,
           image_url: finalImgUrl
         });
         customPhotoDataUrl = null;
@@ -1481,6 +1537,7 @@
         closeModal('cardConfirmModal');
         closeModal('catalogModal');
         document.getElementById('ccDesc').value = '';
+        if (document.getElementById('ccContactWhatsapp')) document.getElementById('ccContactWhatsapp').value = '';
         loadMarket();
         loadMySales();
       }
@@ -1547,11 +1604,13 @@
 
     function openGradedListingModal() {
       if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
       openModal('gradedListingModal');
     }
 
     function openSealedListingModal() {
       if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
       openModal('sealedListingModal');
     }
 
@@ -1579,7 +1638,8 @@
         image_url: photoUrl
       };
 
-      const { error } = await sb.from('marketplace_listings').insert(payload);
+      if (isStaffUser()) payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value);
+      const { error } = await insertListingWithOptionalWhatsapp(payload);
       if (error) return toast('Error al publicar gradeada: ' + error.message);
       closeModal('gradedListingModal');
       e.target.reset();
@@ -1606,7 +1666,8 @@
         image_url: photoUrl
       };
 
-      const { error } = await sb.from('marketplace_listings').insert(payload);
+      if (isStaffUser()) payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value);
+      const { error } = await insertListingWithOptionalWhatsapp(payload);
       if (error) return toast('Error al publicar sellado: ' + error.message);
       closeModal('sealedListingModal');
       e.target.reset();
@@ -1625,13 +1686,15 @@
 
     function openManualListingModal() {
       if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
       openModal('manualListingModal');
     }
 
     document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const photoUrl = await uploadCardPhotoIfAny('mPhotoFile', null);
-      const { error } = await sb.from('marketplace_listings').insert({
+      const contactWa = isStaffUser() ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null;
+      const { error } = await insertListingWithOptionalWhatsapp({
         seller_id: currentUser.id,
         title: document.getElementById('mTitle').value.trim(),
         set_name: document.getElementById('mSet').value.trim() || null,
@@ -1640,6 +1703,7 @@
         price: Number(document.getElementById('mPrice').value || 0),
         type: document.getElementById('mType').value,
         description: document.getElementById('mDesc').value.trim(),
+        contact_whatsapp: contactWa,
         image_url: photoUrl
       });
       if (error) return toast('Error: ' + error.message);
@@ -1759,7 +1823,7 @@
       return `https://wa.me/${digits}?text=${text}`;
     }
 
-    async function openSellerProfile(sellerId, listingTitle = '') {
+    async function openSellerProfile(sellerId, listingTitle = '', overridePhone = '') {
       if (!sellerId) return;
       openModal('sellerModal');
       const [{ data: prof }, { data: listings }] = await Promise.all([
@@ -1774,7 +1838,7 @@
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
       const canSeeWhatsApp = Boolean(currentUser && hasVerifiedPhone());
-      const rawPhone = prof?.whatsapp_phone || '';
+      const rawPhone = cleanPhoneDigits(overridePhone) || prof?.whatsapp_phone || '';
       const displayPhone = String(rawPhone).replace(/^\+?34/, '').replace(/[^0-9]/g, '');
       const waUrl = canSeeWhatsApp ? buildWhatsAppUrl(rawPhone, listingTitle || (listings?.[0]?.title || 'una carta')) : null;
       const waActionHtml = !canSeeWhatsApp
@@ -2041,7 +2105,7 @@
       }
       const offerVal = Number(document.getElementById('ldOfferInput').value || 0);
       if (offerVal <= 0) return toast('Introduce un precio de oferta válido.');
-      let phone = listing.profiles?.whatsapp_phone || '';
+      let phone = listing.contact_whatsapp || listing.profiles?.whatsapp_phone || '';
       if (!phone && listing.seller_id) {
         const { data: prof } = await sb.from('profiles').select('whatsapp_phone').eq('id', listing.seller_id).maybeSingle();
         phone = prof?.whatsapp_phone || '';
@@ -2612,7 +2676,7 @@
       document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
       document.getElementById('ldSellerBtn').onclick = () => {
         closeModal('listingDetailModal');
-        openSellerProfile(l.seller_id, l.title || '');
+        openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || '');
       };
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
       const remBtn = document.getElementById('ldRemoveBtn');
@@ -2803,13 +2867,15 @@
       document.getElementById('eType').value = l.type || 'sale';
       document.getElementById('eStatus').value = l.status || 'active';
       document.getElementById('eDesc').value = l.description || '';
+      if (document.getElementById('eContactWhatsapp')) document.getElementById('eContactWhatsapp').value = l.contact_whatsapp || '';
+      syncStaffListingWhatsappFields();
       openModal('editListingModal');
     }
 
     document.getElementById('editListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('eId').value;
-      const { error } = await sb.from('marketplace_listings').update({
+      const updPayload = {
         title: document.getElementById('eTitle').value.trim(),
         language: document.getElementById('eLang').value,
         condition: document.getElementById('eCond').value,
@@ -2817,7 +2883,9 @@
         type: document.getElementById('eType').value,
         status: document.getElementById('eStatus').value,
         description: document.getElementById('eDesc').value.trim()
-      }).eq('id', id);
+      };
+      if (isStaffUser()) updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value);
+      const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
       if (error) return toast('Error al editar: ' + error.message);
       closeModal('editListingModal');
       toast('Anuncio actualizado');
@@ -2984,6 +3052,7 @@
       if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
+      syncStaffListingWhatsappFields();
       const isStaff = ['owner', 'mod'].includes(currentProfile?.role);
       const ownerSec = document.getElementById('tab-owner');
       if (!isStaff && ownerSec && !ownerSec.classList.contains('hidden')) {
