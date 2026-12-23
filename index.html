@@ -181,9 +181,10 @@
       <!-- MENÚ VISUAL POR CATEGORÍAS (SLABS / SELLADO / SINGLES) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button id="catCard-graded" type="button" onclick="selectMarketCategoryCard('graded')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-amber-400 transition flex flex-col">
-          <div class="relative h-36 w-full bg-gradient-to-br from-amber-100 via-amber-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
-            <span id="catCount-graded" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-extrabold">0</span>
+          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
+            <img src="assets/cat-slabs.jpg" alt="SLABS Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+            <span id="catCount-graded" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-amber-300 border border-amber-300/60 text-[10px] font-extrabold shadow">0</span>
           </div>
           <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
             <div>
@@ -195,9 +196,10 @@
         </button>
 
         <button id="catCard-sealed" type="button" onclick="selectMarketCategoryCard('sealed')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-sky-500 transition flex flex-col">
-          <div class="relative h-36 w-full bg-gradient-to-br from-sky-100 via-blue-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
-            <span id="catCount-sealed" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-sky-300 text-[10px] font-extrabold">0</span>
+          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
+            <img src="assets/cat-sealed.jpg" alt="SELLADO Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+            <span id="catCount-sealed" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-sky-300 border border-sky-300/60 text-[10px] font-extrabold shadow">0</span>
           </div>
           <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
             <div>
@@ -209,9 +211,10 @@
         </button>
 
         <button id="catCard-raw" type="button" onclick="selectMarketCategoryCard('raw')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-red-500 transition flex flex-col">
-          <div class="relative h-36 w-full bg-gradient-to-br from-red-100 via-rose-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
-            <span id="catCount-raw" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-red-300 text-[10px] font-extrabold">0</span>
+          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
+            <img src="assets/cat-singles.jpg" alt="SINGLES Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
+            <span id="catCount-raw" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-red-300 border border-red-300/60 text-[10px] font-extrabold shadow">0</span>
           </div>
           <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
             <div>
@@ -1257,7 +1260,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '3.73',
+      version: '3.74',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 5,
