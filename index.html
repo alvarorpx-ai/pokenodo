@@ -793,7 +793,7 @@
           </select>
           <div class="space-y-1.5">
             <label class="block text-xs text-slate-600">Fotos de la carta (hasta 5: portada, trasera, detalles)</label>
-            <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" onchange="previewCustomPhoto(this)" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="ccPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
                               <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
@@ -1205,6 +1205,20 @@
     let baseMarketPrice = 0;
     let baseMarketMinPrice = 0;
     let compactMarket = true;
+
+
+    function safeBg(builder) {
+      return Promise.resolve(builder).catch(() => null);
+    }
+
+    const POKENODO_CONFIG = Object.freeze({
+      version: '3.72',
+      listingExpiryDays: 60,
+      renewThresholdDays: 30,
+      maxPhotosPerListing: 5,
+      lotCodePrefix: 'LOTE-',
+      tradeCodePrefix: 'TRATO-'
+    });
 
     const COND_MULT = { NM: 1.0, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.4 };
 
@@ -1760,7 +1774,7 @@
         if (error) return toast('Error al eliminar lote: ' + error.message);
       }
 
-      Promise.resolve(sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id)).catch(() => {});
+      safeBg(sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id)).catch(() => {});
       toast(`Lote ${lotCode} eliminado y precios anteriores restaurados`);
       loadMySales();
       loadMarket();
@@ -1770,7 +1784,7 @@
       if (!currentUser) return openAuthModal('login');
       const checked = Array.from(document.querySelectorAll('.my-lot-check:checked')).map(el => el.value);
       if (checked.length < 2) return toast('Selecciona al menos 2 anuncios para crear un lote.');
-      const lotCode = 'LOTE-' + String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+      const lotCode = POKENODO_CONFIG.lotCodePrefix + String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
       const lotPriceRaw = document.getElementById('lotPriceInput')?.value;
       const updates = { lot_code: lotCode };
       if (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0) {
@@ -3535,7 +3549,7 @@
           toast('Aviso: tratos repetidos entre mismas cuentas quedan bajo revisión de moderación.');
         }
       } catch (_) {}
-      const isLotCode = code.startsWith('LOTE-');
+      const isLotCode = code.startsWith(POKENODO_CONFIG.lotCodePrefix);
       const rpcName = isLotCode ? 'confirm_lot_by_code' : 'confirm_trade_by_code';
       const { data, error } = await sb.rpc(rpcName, {
         p_code: code,
@@ -4374,7 +4388,7 @@
       const prevL = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
       const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
       if (!error && currentUser && prevL && (Number(prevL.price || 0) !== Number(updPayload.price || 0) || prevL.status !== updPayload.status)) {
-        Promise.resolve(sb.from('listing_history_logs').insert({
+        safeBg(sb.from('listing_history_logs').insert({
           listing_id: id,
           actor_id: currentUser.id,
           event_type: prevL.status !== updPayload.status ? 'status_change' : 'price_change',
