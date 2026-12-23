@@ -131,11 +131,7 @@
 
       <nav class="hidden md:flex items-center gap-1 text-sm text-white">
         <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
-        <button onclick="showTab('top_sellers')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="top_sellers">Top Sellers</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
-        <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
-        <button onclick="showTab('wishlist')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="wishlist">Wishlist</button>
-        <button onclick="showTab('suggestions')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="suggestions">Sugerencias</button>
         <button onclick="showTab('contact')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="contact">Contacto</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
@@ -150,7 +146,6 @@
   <!-- BOTTOM NAV MÓVIL -->
   <nav class="md:hidden fixed bottom-16 inset-x-2 z-[60] bg-white/95 backdrop-blur border-2 border-red-600 rounded-2xl flex justify-around py-2 text-[11px] shadow-xl">
     <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-red-600 font-bold"><span>Mercado</span></button>
-    <button onclick="showTab('top_sellers')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Top</span></button>
     <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>En Venta</span></button>
     <button onclick="showTab('contact')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Contacto</span></button>
     <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
@@ -331,18 +326,6 @@
       <div id="marketGrid" class="binder-grid-3x3"></div>
     </section>
 
-    <!-- TOP SELLERS -->
-    <section id="tab-top_sellers" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Top Sellers de la Comunidad</h2>
-          <p class="text-slate-600 text-sm">Ranking basado en valoraciones verificadas por moderación e intercambios confirmados.</p>
-        </div>
-        <button type="button" onclick="loadTopSellers()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Actualizar ranking</button>
-      </div>
-      <div id="topSellersGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
     <!-- MIS CARTAS EN VENTA -->
     <section id="tab-my_sales" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -376,6 +359,18 @@
       </div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
 
+      <!-- WISHLIST INTEGRADA EN MIS CARTAS EN VENTA -->
+      <div class="space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Mi Wishlist</h3>
+            <p class="text-slate-600 text-xs">Cartas que buscas para completar sets o intercambiar. Pasa el cursor por encima para ver la miniatura.</p>
+          </div>
+          <button type="button" onclick="openCatalogModal('wishlist')" class="px-3.5 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-xs hover:bg-brand-500">+ Buscar en catálogo</button>
+        </div>
+        <div id="wishlistGrid" class="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200 overflow-visible"></div>
+      </div>
+
       <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
           <h3 class="font-bold text-sm text-slate-900">Confirmar compra con código de un solo uso</h3>
@@ -405,59 +400,6 @@
             <p class="text-slate-500">Sin ventas registradas aún.</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- TIENDA -->
-    <section id="tab-store" class="tab-section hidden space-y-5">
-      <div class="rounded-2xl border border-slate-200 bg-white/90 p-10 md:p-14 text-center max-w-xl mx-auto my-8">
-        <h2 class="text-2xl md:text-3xl font-bold text-brand-400">Próximamente</h2>
-      </div>
-      <div id="storeGrid" class="hidden"></div>
-    </section>
-
-    <!-- WISHLIST (LISTA INDEPENDIENTE) -->
-    <section id="tab-wishlist" class="tab-section hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Mi Wishlist</h2>
-          <p class="text-slate-600 text-sm">Cartas que buscas para completar sets o intercambiar. Pasa el cursor por encima para ver la miniatura.</p>
-        </div>
-        <button onclick="openCatalogModal('wishlist')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Buscar en catálogo</button>
-      </div>
-      <div id="wishlistGrid" class="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200 overflow-visible"></div>
-    </section>
-
-    <!-- SUGERENCIAS -->
-    <section id="tab-suggestions" class="tab-section hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-bold">Sugerencias de la Comunidad</h2>
-          <p class="text-slate-600 text-sm">Exclusivo para cuentas verificadas. Propón mejoras o cambios para PokéNodo.</p>
-        </div>
-        <button type="button" onclick="loadSuggestions()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Actualizar</button>
-      </div>
-
-      <div id="suggestionLockedBox" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950 space-y-2">
-        <p class="font-bold">Cuenta verificada requerida</p>
-        <p id="suggestionLockedMsg" class="text-xs text-amber-900">Inicia sesión y verifica tu teléfono en Ajustes para enviar sugerencias.</p>
-        <button id="suggestionLockedBtn" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Iniciar sesión</button>
-      </div>
-
-      <div id="suggestionFormCard" class="poke-panel rounded-2xl p-5 space-y-3">
-        <h3 class="font-bold text-base text-slate-900">Enviar una sugerencia</h3>
-        <form id="suggestionForm" class="space-y-3 text-sm">
-          <input id="sugTitle" placeholder="Título corto (opcional, ej. Filtro por envío certificado)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
-          <textarea id="sugComment" rows="3" required maxlength="600" placeholder="Escribe tu comentario o sugerencia..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
-          <div class="flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold hover:bg-brand-500">Enviar sugerencia</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="font-bold text-base text-slate-900">Mis sugerencias enviadas</h3>
-        <div id="mySuggestionsList" class="space-y-2.5 text-sm"></div>
       </div>
     </section>
 
@@ -493,12 +435,12 @@
               <span>Soporte y Mejoras</span>
             </div>
             <h3 class="text-xl font-bold text-slate-900">¿Necesitas ayuda?</h3>
-            <p class="text-sm text-slate-600">Si ya tienes tu cuenta verificada, también puedes enviar propuestas de mejora desde el buzón de sugerencias o reportar cualquier incidencia directamente en cada anuncio.</p>
+            <p class="text-sm text-slate-600">Puedes reportar cualquier incidencia directamente en cada anuncio o escribirnos por el grupo de WhatsApp de la comunidad.</p>
           </div>
           <div class="pt-2">
-            <button type="button" onclick="showTab('suggestions')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
-              Ir a Sugerencias
-            </button>
+            <a href="https://chat.whatsapp.com/IhhGWysOHDd4XdAUxou0A5" target="_blank" rel="noopener" class="block text-center w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              Abrir soporte en WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -1387,7 +1329,7 @@
       });
       const mobileNav = document.querySelector('nav[class*="md:hidden"]');
       if (mobileNav) {
-        const tabs = ['market', 'top_sellers', 'my_sales', 'contact', 'settings'];
+        const tabs = ['market', 'my_sales', 'contact', 'settings'];
         mobileNav.querySelectorAll('button').forEach((btn, idx) => {
           const isCurrent = tabs[idx] === tab;
           btn.classList.toggle('text-red-600', isCurrent);
@@ -1402,13 +1344,24 @@
       document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
       syncNavActive(tab);
+      if (tab === 'top_sellers' || tab === 'store' || tab === 'suggestions') {
+        document.getElementById('tab-' + tab)?.classList.add('hidden');
+        document.getElementById('tab-market')?.classList.remove('hidden');
+        syncNavActive('market');
+        loadMarket();
+        return;
+      }
       if (tab === 'market') loadMarket();
-      if (tab === 'top_sellers') loadTopSellers();
-      if (tab === 'my_sales') loadMySales();
-      if (tab === 'suggestions') loadSuggestions();
+      if (tab === 'my_sales') { loadMySales(); loadWishlist(); }
+      if (tab === 'wishlist') {
+        document.getElementById('tab-wishlist')?.classList.add('hidden');
+        document.getElementById('tab-my_sales')?.classList.remove('hidden');
+        syncNavActive('my_sales');
+        loadMySales();
+        loadWishlist();
+        return;
+      }
       if (tab === 'settings') loadSettings();
-      if (tab === 'wishlist') loadWishlist();
-      if (tab === 'store') { /* Tienda en mantenimiento */ }
       if (tab === 'invites') loadInvites();
       if (tab === 'owner') {
         if (!['owner', 'mod'].includes(currentProfile?.role)) {
