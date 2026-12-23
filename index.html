@@ -233,6 +233,10 @@
             <input id="fCmMinOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
             <span>Precio mínimo Cardmarket</span>
           </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
+            <input id="fHandTradeOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
+            <span>Trato en mano (mi provincia)</span>
+          </label>
           <div class="ml-auto flex gap-1.5">
             <button type="button" onclick="setPricePreset('', '5')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px]">≤ 5 €</button>
             <button type="button" onclick="setPricePreset('5', '20')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px]">5–20 €</button>
@@ -267,7 +271,21 @@
         </div>
         <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Subir carta a la venta</button>
       </div>
+      <div id="mySalesExpiryBanner" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+        <span id="mySalesExpiryMsg"></span>
+        <button type="button" onclick="renewExpiringListingsBatch()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold">Renovar todas las próximas a caducar</button>
+      </div>
       <div id="mySalesStats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div>
+          <p class="font-bold text-slate-900">Crear lote para un mismo comprador</p>
+          <p class="text-slate-500">Agrupa varias cartas o productos tuyos bajo un código de lote (ej. LOTE-XXXXXX) para cerrar un trato conjunto.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="lotPriceInput" type="number" step="0.5" min="0" placeholder="Precio lote € (opc.)" class="w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-900" />
+          <button type="button" onclick="createLotFromSelected()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Crear lote</button>
+        </div>
+      </div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
 
       <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
@@ -577,6 +595,55 @@
               </tr>
             </thead>
             <tbody id="staffInviteTreeBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerAuditLogsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Visor de Seguridad y Auditoría (Owner)</h3>
+            <p class="text-xs text-slate-500">Colisiones de teléfono, cambios de rol, intentos de auto-trato y alertas.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportAuditLogsCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Exportar CSV</button>
+            <button type="button" onclick="loadOwnerAuditLogs()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Evento</th>
+                <th class="px-4 py-3">Actor / Objetivo</th>
+                <th class="px-4 py-3">Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="ownerAuditLogsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerHistoryLogsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Historial de Cambios de Precio / Reserva (Staff)</h3>
+            <p class="text-xs text-slate-500">Auditoría rápida para resolver disputas antes de cierres.</p>
+          </div>
+          <button type="button" onclick="loadStaffHistoryLogs()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Anuncio</th>
+                <th class="px-4 py-3">Cambio</th>
+                <th class="px-4 py-3">Precio</th>
+              </tr>
+            </thead>
+            <tbody id="staffHistoryLogsBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -1023,7 +1090,13 @@
               Compartir
             </button>
             <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
-              Reportar anuncio
+              Reportar
+            </button>
+            <button type="button" onclick="activeDetailListing && reportListing(activeDetailListing.id, 'Duplicado')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-100 transition">
+              Duplicado
+            </button>
+            <button type="button" onclick="activeDetailListing && reportListing(activeDetailListing.id, 'Foto no real')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-100 transition">
+              Foto
             </button>
             <button id="ldEditBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
               Editar anuncio
@@ -1188,6 +1261,8 @@
         loadOwnerUsers();
         loadOwnerClosedTrades();
         loadInviteTree();
+        loadOwnerAuditLogs();
+        loadStaffHistoryLogs();
         loadOwnerSuggestions();
       }
     }
@@ -1578,6 +1653,120 @@
         </tr>
       `;
       }).join('');
+    }
+
+
+    window._ownerAuditLogsCache = [];
+
+    async function renewExpiringListingsBatch() {
+      const targets = (window._mySalesCache || []).filter(x => getListingExpiryMeta(x).canRenew);
+      if (!targets.length) return toast('No hay anuncios pendientes de renovar.');
+      for (const t of targets) {
+        await renewListing(t.id);
+      }
+    }
+
+    async function createLotFromSelected() {
+      if (!currentUser) return openAuthModal('login');
+      const checked = Array.from(document.querySelectorAll('.my-lot-check:checked')).map(el => el.value);
+      if (checked.length < 2) return toast('Selecciona al menos 2 anuncios para crear un lote.');
+      const lotCode = 'LOTE-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const lotPriceRaw = document.getElementById('lotPriceInput')?.value;
+      const updates = { lot_code: lotCode };
+      if (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0) {
+        updates.price = Number(lotPriceRaw);
+      }
+      let { error } = await sb.from('marketplace_listings').update(updates).in('id', checked).eq('seller_id', currentUser.id);
+      if (error && /lot_code/i.test(error.message || '')) {
+        return toast('Ejecuta pokenodo_v3_63_migration.sql para activar lotes.');
+      }
+      if (error) return toast('Error al crear lote: ' + error.message);
+      await navigator.clipboard.writeText(lotCode).catch(() => {});
+      toast(`Lote creado y copiado: ${lotCode}`);
+      loadMySales();
+      loadMarket();
+    }
+
+    async function cascadeBanUser(userId, username) {
+      if (currentProfile?.role !== 'owner') return;
+      const reason = prompt(`Motivo del bloqueo en cascada para ${username} y su rama de invitaciones:`);
+      if (reason === null) return;
+      const { data, error } = await sb.rpc('cascade_ban_invite_tree', {
+        p_root_user_id: userId,
+        p_reason: reason.trim() || 'Bloqueo en cascada por invitación'
+      });
+      if (error) return toast('Error en bloqueo en cascada: ' + error.message);
+      if (data && data.ok === false) return toast(data.error || 'Operación denegada');
+      toast(`Bloqueo en cascada aplicado (${data?.affected_users || 1} cuenta(s))`);
+      loadOwnerUsers();
+      loadInviteTree();
+      loadOwnerAuditLogs();
+    }
+
+    function exportAuditLogsCsv() {
+      const rows = (window._ownerAuditLogsCache || []).map(r => [
+        r.created_at || '',
+        r.event_type || '',
+        r.actor_id || '',
+        r.target_id || '',
+        JSON.stringify(r.metadata || {})
+      ]);
+      exportCsvFile('pokenodo_auditoria_seguridad.csv', ['fecha','evento','actor_id','target_id','metadata'], rows);
+    }
+
+    async function loadOwnerAuditLogs() {
+      const body = document.getElementById('ownerAuditLogsBody');
+      if (!body || currentProfile?.role !== 'owner') return;
+      const { data, error } = await sb
+        .from('security_audit_logs')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(150);
+      if (error) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin registros o migración pendiente.</td></tr>';
+        return;
+      }
+      const rows = data || [];
+      window._ownerAuditLogsCache = rows;
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin eventos de seguridad registrados.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 text-xs text-slate-600 whitespace-nowrap">${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : '—'}</td>
+          <td class="px-4 py-2.5 text-xs font-bold text-red-700">${escapeHtmlSug(r.event_type)}</td>
+          <td class="px-4 py-2.5 font-mono text-[11px] text-slate-700">${escapeHtmlSug((r.actor_id || '').slice(0, 8))} → ${escapeHtmlSug((r.target_id || '').slice(0, 8) || '—')}</td>
+          <td class="px-4 py-2.5 font-mono text-[11px] text-slate-600">${escapeHtmlSug(JSON.stringify(r.metadata || {}))}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadStaffHistoryLogs() {
+      const body = document.getElementById('staffHistoryLogsBody');
+      if (!body || !isStaffUser()) return;
+      const { data, error } = await sb
+        .from('listing_history_logs')
+        .select('*, marketplace_listings(title)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin cambios registrados o migración pendiente.</td></tr>';
+        return;
+      }
+      const rows = data || [];
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin cambios de precio/reserva aún.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 text-xs text-slate-600 whitespace-nowrap">${r.created_at ? new Date(r.created_at).toLocaleString('es-ES') : '—'}</td>
+          <td class="px-4 py-2.5 text-xs font-semibold text-slate-900">${escapeHtmlSug(r.marketplace_listings?.title || r.listing_id)}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${escapeHtmlSug(r.old_status || '')} → ${escapeHtmlSug(r.new_status || '')}</td>
+          <td class="px-4 py-2.5 text-xs font-mono text-emerald-700">${Number(r.old_price || 0).toFixed(2)} € → ${Number(r.new_price || 0).toFixed(2)} €</td>
+        </tr>
+      `).join('');
     }
 
     async function loadOwnerClosedTrades() {
@@ -2806,6 +2995,8 @@
       document.getElementById('fWishlistOnly').checked = false;
       const cmChk = document.getElementById('fCmMinOnly');
       if (cmChk) cmChk.checked = false;
+      const htChk = document.getElementById('fHandTradeOnly');
+      if (htChk) htChk.checked = false;
       applyMarketFilters();
     }
 
@@ -3003,16 +3194,32 @@
     }
 
     // -------- REPORTES Y MODERACIÓN --------
-    async function reportListing(listingId) {
+    async function reportListing(listingId, presetReason = '') {
       if (!currentUser) return openAuthModal('login');
-      const reason = prompt('Motivo del reporte (ej. Sin foto real, Precio erróneo, Duplicado, Posible estafa):');
+      try {
+        const { data: existing } = await sb
+          .from('listing_reports')
+          .select('id')
+          .eq('listing_id', listingId)
+          .eq('reporter_id', currentUser.id)
+          .maybeSingle();
+        if (existing) {
+          return toast('Ya has reportado este anuncio anteriormente (1 reporte por usuario).');
+        }
+      } catch (_) {}
+      const reason = presetReason || prompt('Motivo del reporte (ej. Sin foto real, Precio erróneo, Duplicado, Posible estafa):');
       if (!reason || !reason.trim()) return;
       const { error } = await sb.from('listing_reports').insert({
         listing_id: listingId,
         reporter_id: currentUser.id,
         reason: reason.trim()
       });
-      if (error) return toast('Error al reportar: ' + error.message);
+      if (error) {
+        if (/duplicate|unique/i.test(error.message || '')) {
+          return toast('Ya has reportado este anuncio anteriormente (1 reporte por usuario).');
+        }
+        return toast('Error al reportar: ' + error.message);
+      }
       toast('Reporte enviado a moderación');
     }
 
@@ -3384,6 +3591,7 @@
               <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
               <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
             </select>
+            ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${escapeHtmlSug(u.username || u.id)}')" class="ml-1.5 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Bloqueo cascada</button>` : ''}
           </td>
         </tr>
       `;
@@ -3745,6 +3953,7 @@
       const sort = document.getElementById('fSort')?.value || 'recent';
       const wishOnly = Boolean(document.getElementById('fWishlistOnly')?.checked);
       const cmMinOnly = Boolean(document.getElementById('fCmMinOnly')?.checked);
+      const handTradeOnly = Boolean(document.getElementById('fHandTradeOnly')?.checked);
 
       let list = marketListingsCache.filter(l => {
         if (cat && detectListingCategory(l) !== cat) return false;
@@ -3758,6 +3967,7 @@
         if (prov && getListingProvince(l) !== prov) return false;
         if (wishOnly && !isWishlistMatch(l.title)) return false;
         if (cmMinOnly && !l.accepts_cm_min) return false;
+        if (handTradeOnly && !isSameProvinceHandTrade(l)) return false;
         return true;
       });
 
@@ -3767,7 +3977,7 @@
       if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
       const afBadge = document.getElementById('activeFiltersBadge');
       if (afBadge) {
-        const activeCnt = [q, minP, maxP, cat, type, lang, cond, prov].filter(Boolean).length + (wishOnly ? 1 : 0) + (cmMinOnly ? 1 : 0);
+        const activeCnt = [q, minP, maxP, cat, type, lang, cond, prov].filter(Boolean).length + (wishOnly ? 1 : 0) + (cmMinOnly ? 1 : 0) + (handTradeOnly ? 1 : 0);
         afBadge.textContent = `${activeCnt} filtro${activeCnt === 1 ? '' : 's'} activo${activeCnt === 1 ? '' : 's'}`;
         afBadge.classList.toggle('hidden', activeCnt === 0);
       }
@@ -3852,6 +4062,17 @@
       const activeItems = items.filter(x => !getListingExpiryMeta(x).expired);
       const expiredCnt = items.length - activeItems.length;
       const total = activeItems.reduce((a, x) => a + Number(x.price || 0), 0);
+      const expiringSoon = items.filter(x => getListingExpiryMeta(x).canRenew);
+      const expBanner = document.getElementById('mySalesExpiryBanner');
+      const expMsg = document.getElementById('mySalesExpiryMsg');
+      if (expBanner && expMsg) {
+        if (expiringSoon.length > 0) {
+          expMsg.textContent = `Aviso: tienes ${expiringSoon.length} anuncio(s) caducados o a 30 días o menos de caducar.`;
+          expBanner.classList.remove('hidden');
+        } else {
+          expBanner.classList.add('hidden');
+        }
+      }
       stats.innerHTML = `
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Activas</p><p class="text-2xl font-bold">${activeItems.length}</p></div>
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
@@ -3866,7 +4087,10 @@
           ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
           <div>
             <div class="flex items-center justify-between gap-1">
-              <p class="text-xs font-semibold truncate">${l.title}</p>
+              <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" class="my-lot-check accent-red-600 shrink-0" value="${l.id}" />
+                <p class="text-xs font-semibold truncate">${l.title}</p>
+              </label>
               <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${exp.label}</span>
             </div>
             <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${Number(l.price).toFixed(2)} €</span></p>
@@ -3918,7 +4142,19 @@
         description: document.getElementById('eDesc').value.trim()
       };
       if (isStaffUser()) { if (currentProfile?.role === 'owner') updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
+      const prevL = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
       const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
+      if (!error && currentUser && prevL && (Number(prevL.price || 0) !== Number(updPayload.price || 0) || prevL.status !== updPayload.status)) {
+        sb.from('listing_history_logs').insert({
+          listing_id: id,
+          actor_id: currentUser.id,
+          event_type: prevL.status !== updPayload.status ? 'status_change' : 'price_change',
+          old_price: Number(prevL.price || 0),
+          new_price: Number(updPayload.price || 0),
+          old_status: prevL.status,
+          new_status: updPayload.status
+        }).catch(() => {});
+      }
       if (error) return toast('Error al editar: ' + error.message);
       closeModal('editListingModal');
       toast('Anuncio actualizado');
@@ -4138,6 +4374,10 @@
       if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
       const invSec = document.getElementById('staffInviteTreeSection');
       if (invSec) invSec.classList.toggle('hidden', !isStaffRole);
+      const audSec = document.getElementById('ownerAuditLogsSection');
+      if (audSec) audSec.classList.toggle('hidden', !isOwnerOnly);
+      const histSec = document.getElementById('ownerHistoryLogsSection');
+      if (histSec) histSec.classList.toggle('hidden', !isStaffRole);
       if (isStaffRole && typeof loadInviteTree === 'function') loadInviteTree().catch(() => {});
       const sugSec = document.getElementById('ownerSuggestionsSection');
       if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
