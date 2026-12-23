@@ -1721,7 +1721,7 @@
         .eq('lot_code', lotCode)
         .eq('seller_id', currentUser.id);
       if (error) return toast('Error al eliminar lote: ' + error.message);
-      sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id).catch(() => {});
+      Promise.resolve(sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id)).catch(() => {});
       toast(`Lote ${lotCode} eliminado (las cartas siguen en venta por separado)`);
       loadMySales();
       loadMarket();
