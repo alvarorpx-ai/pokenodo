@@ -1223,8 +1223,12 @@
         if (signData.session) {
           await sb.rpc('redeem_invite_code', { p_code: inviteCode });
           if (province) await sb.from('profiles').update({ province }).eq('id', signData.user.id);
+        } else {
+          try {
+            window.localStorage.setItem('pokenodo_pending_invite', JSON.stringify({ code: inviteCode, province }));
+          } catch (_) {}
         }
-        toast('Registro completado.');
+        toast('Registro completado. Si requiere confirmación de email, canjeará el código al entrar.');
       } else {
         const { data: loginData, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
@@ -1233,6 +1237,15 @@
         }
         if (loginData?.user) {
           currentUser = loginData.user;
+          try {
+            const rawPend = window.localStorage.getItem('pokenodo_pending_invite');
+            if (rawPend) {
+              const pend = JSON.parse(rawPend);
+              if (pend?.code) await sb.rpc('redeem_invite_code', { p_code: pend.code });
+              if (pend?.province) await sb.from('profiles').update({ province: pend.province }).eq('id', loginData.user.id);
+              window.localStorage.removeItem('pokenodo_pending_invite');
+            }
+          } catch (_) {}
           await hydrateUserProfile(loginData.user);
           renderAuthArea();
         }
@@ -1480,12 +1493,58 @@
       if (!isStaff) return;
       body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Cargando árbol de invitaciones...</td></tr>';
       let rows = [];
+      let rpcErrMsg = '';
       try {
         const { data, error } = await sb.rpc('get_invite_tree');
-        if (!error && Array.isArray(data)) rows = data;
-      } catch (_) {}
+        if (error) {
+          rpcErrMsg = error.message || String(error);
+        } else if (Array.isArray(data)) {
+          rows = data;
+        }
+      } catch (err) {
+        rpcErrMsg = err?.message || String(err);
+      }
+
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Ejecuta pokenodo_v3_58_migration.sql o sin invitaciones registradas.</td></tr>';
+        try {
+          const { data: codes, error: cErr } = await sb
+            .from('invite_codes')
+            .select('code, created_by, used_by, created_at, used_at')
+            .order('created_at', { ascending: false });
+          if (!cErr && Array.isArray(codes) && codes.length) {
+            const profIds = [...new Set(codes.flatMap(c => [c.created_by, c.used_by]).filter(Boolean))];
+            let profMap = new Map();
+            if (profIds.length) {
+              const { data: profs } = await sb
+                .from('profiles')
+                .select('id, username, role, province')
+                .in('id', profIds);
+              (profs || []).forEach(p => profMap.set(String(p.id), p));
+            }
+            rows = codes.map(c => {
+              const inv = profMap.get(String(c.created_by)) || {};
+              const usr = profMap.get(String(c.used_by)) || {};
+              return {
+                invite_code: c.code,
+                inviter_id: c.created_by,
+                inviter_username: inv.username || null,
+                inviter_role: inv.role || null,
+                invited_id: c.used_by,
+                invited_username: usr.username || null,
+                invited_province: usr.province || null,
+                created_at: c.created_at,
+                used_at: c.used_at
+              };
+            });
+          }
+        } catch (_) {}
+      }
+
+      if (!rows.length) {
+        const msg = rpcErrMsg
+          ? `Error RPC get_invite_tree: ${escapeHtmlSug(rpcErrMsg)}. Ejecuta pokenodo_v3_62_migration.sql.`
+          : 'Sin invitaciones registradas.';
+        body.innerHTML = `<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">${msg}</td></tr>`;
         return;
       }
       window._inviteTreeCache = rows;
