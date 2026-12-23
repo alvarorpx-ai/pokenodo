@@ -178,6 +178,51 @@
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-slate-950 text-amber-300 border-2 border-amber-300 hover:bg-slate-900 font-bold text-sm shadow-sm">+ Catálogo</button>
         </div>
       </div>
+      <!-- MENÚ VISUAL POR CATEGORÍAS (SLABS / SELLADO / SINGLES) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button id="catCard-graded" type="button" onclick="selectMarketCategoryCard('graded')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-amber-400 transition flex flex-col">
+          <div class="relative h-36 w-full bg-gradient-to-br from-amber-100 via-amber-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
+            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
+            <span id="catCount-graded" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-amber-300 text-[10px] font-extrabold">0</span>
+          </div>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold tracking-wide text-amber-300">SLABS</p>
+              <p class="text-[11px] text-slate-300">Cartas gradeadas (PSA, BGS, CGC)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0">Explorar</span>
+          </div>
+        </button>
+
+        <button id="catCard-sealed" type="button" onclick="selectMarketCategoryCard('sealed')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-sky-500 transition flex flex-col">
+          <div class="relative h-36 w-full bg-gradient-to-br from-sky-100 via-blue-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
+            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
+            <span id="catCount-sealed" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-sky-300 text-[10px] font-extrabold">0</span>
+          </div>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold tracking-wide text-sky-300">SELLADO</p>
+              <p class="text-[11px] text-slate-300">Booster Boxes, ETBs, Packs</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 text-[11px] font-bold shrink-0">Explorar</span>
+          </div>
+        </button>
+
+        <button id="catCard-raw" type="button" onclick="selectMarketCategoryCard('raw')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-red-500 transition flex flex-col">
+          <div class="relative h-36 w-full bg-gradient-to-br from-red-100 via-rose-50 to-slate-100 flex flex-col items-center justify-center border-b border-slate-200">
+            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-300 text-[11px] font-bold text-slate-700 shadow-sm">FOTO PRÓXIMAMENTE</span>
+            <span id="catCount-raw" class="mt-2 px-2 py-0.5 rounded-full bg-slate-900 text-red-300 text-[10px] font-extrabold">0</span>
+          </div>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold tracking-wide text-red-400">SINGLES</p>
+              <p class="text-[11px] text-slate-300">Cartas sueltas & coleccionismo</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold shrink-0">Explorar</span>
+          </div>
+        </button>
+      </div>
+
       <!-- BARRA DE FILTROS DEL MERCADILLO -->
       <div class="poke-panel rounded-2xl p-3.5 space-y-3">
         <div class="flex flex-wrap gap-2">
@@ -1212,7 +1257,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '3.72',
+      version: '3.73',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 5,
@@ -4149,6 +4194,13 @@
       openModal('listingDetailModal');
     }
 
+    function selectMarketCategoryCard(catKey) {
+      const sel = document.getElementById('fCategory');
+      if (!sel) return;
+      sel.value = (sel.value === catKey) ? '' : catKey;
+      applyMarketFilters();
+    }
+
     function applyMarketFilters() {
       const grid = document.getElementById('marketGrid');
       const countEl = document.getElementById('marketCount');
@@ -4164,6 +4216,29 @@
       const wishOnly = Boolean(document.getElementById('fWishlistOnly')?.checked);
       const cmMinOnly = Boolean(document.getElementById('fCmMinOnly')?.checked);
       const handTradeOnly = Boolean(document.getElementById('fHandTradeOnly')?.checked);
+
+      const cGraded = marketListingsCache.filter(l => detectListingCategory(l) === 'graded').length;
+      const cSealed = marketListingsCache.filter(l => detectListingCategory(l) === 'sealed').length;
+      const cRaw = marketListingsCache.filter(l => detectListingCategory(l) === 'raw').length;
+      const elG = document.getElementById('catCount-graded');
+      const elS = document.getElementById('catCount-sealed');
+      const elR = document.getElementById('catCount-raw');
+      if (elG) elG.textContent = `${cGraded} slab${cGraded === 1 ? '' : 's'}`;
+      if (elS) elS.textContent = `${cSealed} sellado${cSealed === 1 ? '' : 's'}`;
+      if (elR) elR.textContent = `${cRaw} single${cRaw === 1 ? '' : 's'}`;
+
+      const cardMap = {
+        graded: { id: 'catCard-graded', ring: 'border-amber-400 ring-2 ring-amber-300' },
+        sealed: { id: 'catCard-sealed', ring: 'border-sky-500 ring-2 ring-sky-300' },
+        raw:    { id: 'catCard-raw',    ring: 'border-red-600 ring-2 ring-red-300' }
+      };
+      Object.entries(cardMap).forEach(([k, cfg]) => {
+        const btn = document.getElementById(cfg.id);
+        if (!btn) return;
+        const active = cat === k;
+        btn.classList.toggle('border-slate-200', !active);
+        cfg.ring.split(' ').forEach(cls => btn.classList.toggle(cls, active));
+      });
 
       let list = marketListingsCache.filter(l => {
         if (cat && detectListingCategory(l) !== cat) return false;
