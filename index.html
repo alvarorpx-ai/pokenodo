@@ -1726,6 +1726,7 @@
         .eq('lot_code', lotCode)
         .eq('seller_id', currentUser.id);
       if (error) return toast('Error al eliminar lote: ' + error.message);
+      sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id).catch(() => {});
       toast(`Lote ${lotCode} eliminado (las cartas siguen en venta por separado)`);
       loadMySales();
       loadMarket();
@@ -1746,6 +1747,19 @@
         return toast('Ejecuta pokenodo_v3_63_migration.sql para activar lotes.');
       }
       if (error) return toast('Error al crear lote: ' + error.message);
+      const selectedItems = (window._mySalesCache || []).filter(x => checked.includes(String(x.id)));
+      const totalPrice = (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0)
+        ? Number(lotPriceRaw)
+        : selectedItems.reduce((s, x) => s + Number(x.price || 0), 0);
+      try {
+        await sb.from('lot_trades').insert({
+          lot_code: lotCode,
+          seller_id: currentUser.id,
+          listing_ids: checked,
+          total_price: totalPrice,
+          status: 'pending'
+        });
+      } catch (_) {}
       await navigator.clipboard.writeText(lotCode).catch(() => {});
       toast(`Lote creado y copiado: ${lotCode}`);
       loadMySales();
@@ -3470,7 +3484,9 @@
           toast('Aviso: tratos repetidos entre mismas cuentas quedan bajo revisión de moderación.');
         }
       } catch (_) {}
-      const { data, error } = await sb.rpc('confirm_trade_by_code', {
+      const isLotCode = code.startsWith('LOTE-');
+      const rpcName = isLotCode ? 'confirm_lot_by_code' : 'confirm_trade_by_code';
+      const { data, error } = await sb.rpc(rpcName, {
         p_code: code,
         p_rating: rating,
         p_comment: comment
@@ -3478,13 +3494,23 @@
       if (error) return toast('Error: ' + error.message);
       if (!data?.ok) return toast(data?.error || 'No se pudo confirmar el código');
       e.target.reset();
-      toast('Trato confirmado. Valoración enviada a moderación.');
+      toast(isLotCode
+        ? `Lote confirmado (${Number(data.total_price || 0).toFixed(2)} €). Valoración enviada a moderación.`
+        : 'Trato confirmado. Valoración enviada a moderación.');
       loadSalesHistory();
+      loadMySales();
+      loadMarket();
     });
 
     async function loadSalesHistory() {
       const el = document.getElementById('salesHistoryList');
       if (!el || !currentUser) return;
+      const { data: lotsData } = await sb
+        .from('lot_trades')
+        .select('*')
+        .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false })
+        .limit(15);
       const { data, error } = await sb
         .from('trade_confirmations')
         .select('*, marketplace_listings(title)')
@@ -3499,7 +3525,19 @@
         el.innerHTML = '<p class="text-slate-500">Sin ventas registradas aún.</p>';
         return;
       }
-      el.innerHTML = data.map(t => `
+      const lotRows = (lotsData || []).filter(l => l.status !== 'confirmed').map(l => `
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 truncate">Lote (${(l.listing_ids || []).length} artículos)</p>
+            <p class="text-[11px] text-slate-600">Código: <span class="font-mono">${escapeHtmlSug(l.lot_code)}</span> · ${Number(l.total_price || 0).toFixed(2)} €</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyCode('${escapeHtmlSug(l.lot_code)}')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 text-[10px] font-semibold">Copiar</button>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">Pendiente</span>
+          </div>
+        </div>
+      `);
+      const tradeRows = data.map(t => `
         <div class="rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="font-semibold text-slate-900 truncate">${t.marketplace_listings?.title || 'Anuncio'}</p>
@@ -3507,7 +3545,8 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">${t.status !== 'confirmed' && t.trade_code ? `<button type="button" onclick="copyCode('${t.trade_code}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-semibold">Copiar</button>` : ''}<span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span></div>
         </div>
-      `).join('');
+      `);
+      el.innerHTML = [...lotRows, ...tradeRows].join('');
     }
 
     // -------- MODERACIÓN: VALORACIONES VERIFICADAS + USUARIOS Y ROLES --------
