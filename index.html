@@ -170,56 +170,82 @@
           <h1 class="text-2xl font-bold">Mercadillo de la Comunidad</h1>
           <p class="text-slate-600 text-sm">Cartas publicadas directamente por los miembros para venta o cambio.</p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="marketViewBtn" onclick="toggleMarketView()" class="px-3 py-2 rounded-lg bg-slate-900 text-white border border-slate-900 hover:bg-slate-800 text-sm font-semibold">Vista: 3x3</button>
-          <button onclick="openManualListingModal()" class="px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 text-sm font-semibold shadow-sm">+ Manual</button>
-          <button onclick="openGradedListingModal()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-500 text-sm font-semibold shadow-sm">+ Gradeada</button>
-          <button onclick="openSealedListingModal()" class="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold shadow-sm">+ Sellado</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="marketViewBtn" onclick="toggleMarketView()" class="px-3 py-2 rounded-lg bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 text-sm font-semibold shadow-sm">Vista: 3x3</button>
+          <div class="relative">
+            <button id="publishMenuBtn" type="button" onclick="togglePublishMenu()" class="px-3.5 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 text-sm font-semibold shadow-sm inline-flex items-center gap-1.5">
+              <span>+ Publicar</span>
+              <span class="text-xs opacity-90">▾</span>
+            </button>
+            <div id="publishMenuDropdown" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 z-30 text-sm">
+              <button type="button" onclick="closePublishMenu(); openManualListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-red-50 text-slate-900 font-medium flex items-center justify-between">
+                <span>Añadir single</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">Single</span>
+              </button>
+              <button type="button" onclick="closePublishMenu(); openGradedListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-amber-50 text-slate-900 font-medium flex items-center justify-between">
+                <span>+ Gradeada</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Slab</span>
+              </button>
+              <button type="button" onclick="closePublishMenu(); openSealedListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 text-slate-900 font-medium flex items-center justify-between">
+                <span>+ Sellado</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">Box</span>
+              </button>
+            </div>
+          </div>
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-slate-950 text-amber-300 border-2 border-amber-300 hover:bg-slate-900 font-bold text-sm shadow-sm">+ Catálogo</button>
         </div>
       </div>
       <!-- MENÚ VISUAL POR CATEGORÍAS (SLABS / SELLADO / SINGLES) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button id="catCard-graded" type="button" onclick="selectMarketCategoryCard('graded')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-amber-400 transition flex flex-col">
-          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
-            <img src="cat_slabs.avif" alt="SLABS Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
-            <span id="catCount-graded" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-amber-300 border border-amber-300/60 text-[10px] font-extrabold shadow">0</span>
+        <button id="catCard-graded" type="button" onclick="selectMarketCategoryCard('graded')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-950 shadow-sm hover:border-amber-400 transition flex flex-col">
+          <div class="relative h-40 w-full bg-slate-900 overflow-hidden">
+            <img src="cat_slabs.avif" alt="SLABS Pokémon" class="h-full w-full object-cover object-[50%_28%] group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+            <span id="catBadge-graded" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold shadow">Activo</span>
           </div>
-          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-extrabold tracking-wide text-amber-300">SLABS</p>
-              <p class="text-[11px] text-slate-300">Cartas gradeadas (PSA, BGS, CGC)</p>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2 border-t border-white/10">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold tracking-wide text-amber-300">SLABS</p>
+                <span id="catCount-graded" class="px-2 py-0.5 rounded-full bg-white/10 text-amber-200 text-[10px] font-bold">0</span>
+              </div>
+              <p class="text-[11px] text-slate-300 truncate">Cartas gradeadas (PSA, BGS, CGC)</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-amber-300 text-slate-950 text-[11px] font-bold shrink-0">Explorar</span>
           </div>
         </button>
 
-        <button id="catCard-sealed" type="button" onclick="selectMarketCategoryCard('sealed')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-sky-500 transition flex flex-col">
-          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
-            <img src="cat_sealed.jpeg" alt="SELLADO Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
-            <span id="catCount-sealed" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-sky-300 border border-sky-300/60 text-[10px] font-extrabold shadow">0</span>
+        <button id="catCard-sealed" type="button" onclick="selectMarketCategoryCard('sealed')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-950 shadow-sm hover:border-sky-400 transition flex flex-col">
+          <div class="relative h-40 w-full bg-slate-900 overflow-hidden">
+            <img src="cat_sealed.jpeg" alt="SELLADO Pokémon" class="h-full w-full object-cover object-center group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+            <span id="catBadge-sealed" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 text-[10px] font-extrabold shadow">Activo</span>
           </div>
-          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-extrabold tracking-wide text-sky-300">SELLADO</p>
-              <p class="text-[11px] text-slate-300">Booster Boxes, ETBs, Packs</p>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2 border-t border-white/10">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold tracking-wide text-sky-300">SELLADO</p>
+                <span id="catCount-sealed" class="px-2 py-0.5 rounded-full bg-white/10 text-sky-200 text-[10px] font-bold">0</span>
+              </div>
+              <p class="text-[11px] text-slate-300 truncate">Booster Boxes, ETBs, Packs</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 text-[11px] font-bold shrink-0">Explorar</span>
           </div>
         </button>
 
-        <button id="catCard-raw" type="button" onclick="selectMarketCategoryCard('raw')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-white shadow-sm hover:border-red-500 transition flex flex-col">
-          <div class="relative h-36 w-full bg-slate-900 overflow-hidden border-b border-slate-200">
-            <img src="cat_singles.jpeg" alt="SINGLES Pokémon" class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent"></div>
-            <span id="catCount-raw" class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/85 text-red-300 border border-red-300/60 text-[10px] font-extrabold shadow">0</span>
+        <button id="catCard-raw" type="button" onclick="selectMarketCategoryCard('raw')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-950 shadow-sm hover:border-red-500 transition flex flex-col">
+          <div class="relative h-40 w-full bg-slate-900 overflow-hidden">
+            <img src="cat_singles.jpeg" alt="SINGLES Pokémon" class="h-full w-full object-cover object-center group-hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+            <span id="catBadge-raw" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold shadow">Activo</span>
           </div>
-          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2">
-            <div>
-              <p class="text-sm font-extrabold tracking-wide text-red-400">SINGLES</p>
-              <p class="text-[11px] text-slate-300">Cartas sueltas & coleccionismo</p>
+          <div class="p-3.5 bg-slate-950 text-white flex items-center justify-between gap-2 border-t border-white/10">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-extrabold tracking-wide text-red-400">SINGLES</p>
+                <span id="catCount-raw" class="px-2 py-0.5 rounded-full bg-white/10 text-red-200 text-[10px] font-bold">0</span>
+              </div>
+              <p class="text-[11px] text-slate-300 truncate">Cartas sueltas & coleccionismo</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold shrink-0">Explorar</span>
           </div>
@@ -243,11 +269,33 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
+            <input id="fWishlistOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-brand-400" />
+            <span>Wishlist</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
+            <input id="fCmMinOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
+            <span>Mín. Cardmarket</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
+            <input id="fHandTradeOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
+            <span>En mano</span>
+          </label>
+          <button id="moreFiltersBtn" type="button" onclick="toggleMoreFilters()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-semibold">Más filtros</button>
+          <div class="ml-auto flex items-center gap-1.5">
+            <button type="button" onclick="setPricePreset('', '5')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium">≤ 5 €</button>
+            <button type="button" onclick="setPricePreset('5', '20')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium">5–20 €</button>
+            <button type="button" onclick="setPricePreset('20', '')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-medium">20 €+</button>
+            <button type="button" onclick="resetMarketFilters()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-[11px] font-semibold">Reset</button>
+          </div>
+        </div>
+
+        <div id="moreFiltersPanel" class="hidden flex-wrap items-center gap-2 text-xs pt-2.5 border-t border-slate-200/80">
           <select id="fCategory" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Categoría: Todo</option>
-            <option value="raw">Cartas sueltas</option>
-            <option value="graded">Gradeadas</option>
-            <option value="sealed">Producto sellado</option>
+            <option value="raw">Singles</option>
+            <option value="graded">Slabs</option>
+            <option value="sealed">Sellado</option>
           </select>
           <select id="fType" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="">Tipo: Todos</option>
@@ -271,27 +319,9 @@
             <option value="PL">PL</option>
             <option value="PO">PO</option>
           </select>
-          <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 max-w-[160px]">
+          <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 max-w-[180px]">
             <option value="">Provincia: Todas</option>
           </select>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
-            <input id="fWishlistOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-brand-400" />
-            <span>En mi Wishlist</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
-            <input id="fCmMinOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
-            <span>Precio mínimo Cardmarket</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 cursor-pointer">
-            <input id="fHandTradeOnly" type="checkbox" onchange="applyMarketFilters()" class="accent-emerald-600" />
-            <span>Trato en mano (mi provincia)</span>
-          </label>
-          <div class="ml-auto flex gap-1.5">
-            <button type="button" onclick="setPricePreset('', '5')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px]">≤ 5 €</button>
-            <button type="button" onclick="setPricePreset('5', '20')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px]">5–20 €</button>
-            <button type="button" onclick="setPricePreset('20', '')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px]">20 €+</button>
-            <button type="button" onclick="resetMarketFilters()" class="px-2 py-1 rounded-md border border-zinc-700 text-slate-700 hover:bg-slate-100 text-[11px]">Reset</button>
-          </div>
         </div>
       </div>
 
@@ -874,7 +904,7 @@
   <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Publicar carta manualmente</h3>
+        <h3 class="text-lg font-bold">Añadir single</h3>
         <button type="button" onclick="closeModal('manualListingModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
       </div>
       <form id="manualListingForm" class="space-y-3 text-sm">
@@ -1260,7 +1290,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '3.75',
+      version: '3.76',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 5,
@@ -4197,6 +4227,29 @@
       openModal('listingDetailModal');
     }
 
+    function togglePublishMenu() {
+      const dd = document.getElementById('publishMenuDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+    function closePublishMenu() {
+      const dd = document.getElementById('publishMenuDropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+    function toggleMoreFilters() {
+      const panel = document.getElementById('moreFiltersPanel');
+      const btn = document.getElementById('moreFiltersBtn');
+      if (!panel) return;
+      const isHidden = panel.classList.toggle('hidden');
+      panel.classList.toggle('flex', !isHidden);
+      if (btn) btn.textContent = isHidden ? 'Más filtros' : 'Ocultar filtros';
+    }
+    document.addEventListener('click', (ev) => {
+      const btn = document.getElementById('publishMenuBtn');
+      const dd = document.getElementById('publishMenuDropdown');
+      if (!btn || !dd) return;
+      if (!btn.contains(ev.target) && !dd.contains(ev.target)) dd.classList.add('hidden');
+    });
+
     function selectMarketCategoryCard(catKey) {
       const sel = document.getElementById('fCategory');
       if (!sel) return;
@@ -4237,10 +4290,12 @@
       };
       Object.entries(cardMap).forEach(([k, cfg]) => {
         const btn = document.getElementById(cfg.id);
+        const badge = document.getElementById('catBadge-' + k);
         if (!btn) return;
         const active = cat === k;
         btn.classList.toggle('border-slate-200', !active);
         cfg.ring.split(' ').forEach(cls => btn.classList.toggle(cls, active));
+        if (badge) badge.classList.toggle('hidden', !active);
       });
 
       let list = marketListingsCache.filter(l => {
