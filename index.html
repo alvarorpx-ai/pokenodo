@@ -1123,12 +1123,7 @@
             <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
               Reportar
             </button>
-            <button type="button" onclick="activeDetailListing && reportListing(activeDetailListing.id, 'Duplicado')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-100 transition">
-              Duplicado
-            </button>
-            <button type="button" onclick="activeDetailListing && reportListing(activeDetailListing.id, 'Foto no real')" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-[11px] hover:bg-slate-100 transition">
-              Foto
-            </button>
+
             <button id="ldEditBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
               Editar anuncio
             </button>
@@ -4271,7 +4266,7 @@
               </label>
               <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${exp.label}</span>
             </div>
-            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${Number(l.price).toFixed(2)} €</span></p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${l.accepts_cm_min && Number(l.price || 0) === 0 ? 'Mín. Cardmarket' : Number(l.price).toFixed(2) + ' €'}</span></p>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Editar</button>
@@ -4323,7 +4318,7 @@
       const prevL = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
       const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
       if (!error && currentUser && prevL && (Number(prevL.price || 0) !== Number(updPayload.price || 0) || prevL.status !== updPayload.status)) {
-        sb.from('listing_history_logs').insert({
+        Promise.resolve(sb.from('listing_history_logs').insert({
           listing_id: id,
           actor_id: currentUser.id,
           event_type: prevL.status !== updPayload.status ? 'status_change' : 'price_change',
@@ -4331,7 +4326,7 @@
           new_price: Number(updPayload.price || 0),
           old_status: prevL.status,
           new_status: updPayload.status
-        }).catch(() => {});
+        })).catch(() => {});
       }
       if (error) return toast('Error al editar: ' + error.message);
       closeModal('editListingModal');
