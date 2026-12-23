@@ -136,6 +136,7 @@
         <button onclick="showTab('store')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="store">Tienda</button>
         <button onclick="showTab('wishlist')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="wishlist">Wishlist</button>
         <button onclick="showTab('suggestions')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="suggestions">Sugerencias</button>
+        <button onclick="showTab('contact')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="contact">Contacto</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
 
@@ -151,6 +152,7 @@
     <button onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-red-600 font-bold"><span>Mercado</span></button>
     <button onclick="showTab('top_sellers')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Top</span></button>
     <button onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>En Venta</span></button>
+    <button onclick="showTab('contact')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Contacto</span></button>
     <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
   </nav>
 
@@ -456,6 +458,49 @@
       <div class="space-y-2">
         <h3 class="font-bold text-base text-slate-900">Mis sugerencias enviadas</h3>
         <div id="mySuggestionsList" class="space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="tab-contact" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold">Contacto y Comunidad</h2>
+        <p class="text-slate-600 text-sm">Únete al grupo oficial de WhatsApp de PokéNodo para dudas, tratos y soporte.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="poke-panel rounded-2xl p-6 space-y-4 flex flex-col justify-between border-2 border-emerald-500/30">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+              <span>Comunidad Oficial</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">Grupo de WhatsApp</h3>
+            <p class="text-sm text-slate-600">Entra a la comunidad para hablar con otros coleccionistas, resolver dudas, pedir código de invitación o contactar con moderadores.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <a href="https://chat.whatsapp.com/IhhGWysOHDd4XdAUxou0A5" target="_blank" rel="noopener" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+              Unirme al grupo de WhatsApp
+            </a>
+            <button type="button" onclick="copyCode('https://chat.whatsapp.com/IhhGWysOHDd4XdAUxou0A5')" class="py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-sm transition">
+              Copiar enlace
+            </button>
+          </div>
+        </div>
+
+        <div class="poke-panel rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+              <span>Soporte y Mejoras</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900">¿Necesitas ayuda?</h3>
+            <p class="text-sm text-slate-600">Si ya tienes tu cuenta verificada, también puedes enviar propuestas de mejora desde el buzón de sugerencias o reportar cualquier incidencia directamente en cada anuncio.</p>
+          </div>
+          <div class="pt-2">
+            <button type="button" onclick="showTab('suggestions')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              Ir a Sugerencias
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1342,7 +1387,7 @@
       });
       const mobileNav = document.querySelector('nav[class*="md:hidden"]');
       if (mobileNav) {
-        const tabs = ['market', 'top_sellers', 'my_sales', 'settings'];
+        const tabs = ['market', 'top_sellers', 'my_sales', 'contact', 'settings'];
         mobileNav.querySelectorAll('button').forEach((btn, idx) => {
           const isCurrent = tabs[idx] === tab;
           btn.classList.toggle('text-red-600', isCurrent);
