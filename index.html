@@ -287,6 +287,13 @@
           <button type="button" onclick="createLotFromSelected()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Crear lote</button>
         </div>
       </div>
+      <div id="myLotsBox" class="hidden rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900">Mis Lotes creados</h3>
+          <span class="text-slate-500">Agrupados por código LOTE-...</span>
+        </div>
+        <div id="myLotsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
 
       <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
@@ -531,6 +538,29 @@
               </tr>
             </thead>
             <tbody id="ownerUsersBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="ownerBannedUsersSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-red-700">Usuarios Baneados (Owner)</h3>
+            <p class="text-xs text-slate-500">Cuentas suspendidas con invitaciones revocadas. Sus invitados no fueron baneados.</p>
+          </div>
+          <button type="button" onclick="loadOwnerUsers()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-red-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Provincia</th>
+                <th class="px-4 py-3">Motivo</th>
+                <th class="px-4 py-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="ownerBannedUsersBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -1352,6 +1382,16 @@
         const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
         if (data) {
           currentProfile = data;
+          if (data.is_banned) {
+            const reason = data.ban_reason || 'Cuenta suspendida por moderación.';
+            await sb.auth.signOut().catch(() => {});
+            currentUser = null;
+            currentProfile = null;
+            renderAuthArea();
+            showTab('market');
+            toast('Cuenta baneada: ' + reason);
+            return;
+          }
         } else if (!currentProfile) {
           const fallbackName = currentUser.user_metadata?.username || (currentUser.email || '').split('@')[0] || 'Usuario';
           currentProfile = { id: currentUser.id, username: fallbackName, role: 'user' };
@@ -1690,6 +1730,17 @@
       loadMarket();
     }
 
+
+    async function unbanUser(userId) {
+      if (currentProfile?.role !== 'owner' || !userId) return;
+      const { error } = await sb.from('profiles').update({ is_banned: false, ban_reason: null }).eq('id', userId);
+      if (error) return toast('Error al desbanear: ' + error.message);
+      await logSecurityAudit('user_unbanned', userId, {});
+      toast('Usuario desbaneado');
+      loadOwnerUsers();
+      loadOwnerAuditLogs();
+    }
+
     async function cascadeBanUser(userId, username) {
       if (currentProfile?.role !== 'owner') return;
       const reason = prompt(`Motivo para banear a ${username} y revocar sus invitaciones (sus invitados NO serán baneados):`);
@@ -1721,11 +1772,16 @@
     async function loadOwnerAuditLogs() {
       const body = document.getElementById('ownerAuditLogsBody');
       if (!body || currentProfile?.role !== 'owner') return;
-      const { data, error } = await sb
-        .from('security_audit_logs')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(150);
+      let { data, error } = await sb.rpc('get_security_audit_logs');
+      if (error) {
+        const fb = await sb
+          .from('security_audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(150);
+        data = fb.data;
+        error = fb.error;
+      }
       if (error) {
         body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error auditoría: ${escapeHtmlSug(error.message)}. Ejecuta pokenodo_v3_64_migration.sql.</td></tr>`;
         return;
@@ -3564,17 +3620,40 @@
       sec.classList.toggle('hidden', !isOwnerOnly);
       if (!isOwnerOnly) return;
 
-      const { data, error } = await sb
+      let { data, error } = await sb
         .from('profiles')
-        .select('id, username, province, total_trades, role')
+        .select('id, username, province, total_trades, role, is_banned, ban_reason')
         .order('username', { ascending: true })
         .limit(100);
+      if (error && /is_banned|ban_reason/i.test(error.message || '')) {
+        const fb = await sb.from('profiles').select('id, username, province, total_trades, role').order('username', { ascending: true }).limit(100);
+        data = fb.data;
+        error = fb.error;
+      }
       if (error) {
         body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">${error.message}</td></tr>`;
         return;
       }
+      const allUsers = data || [];
+      const activeUsers = allUsers.filter(u => !u.is_banned);
+      const bannedUsers = allUsers.filter(u => Boolean(u.is_banned));
+      const bannedSec = document.getElementById('ownerBannedUsersSection');
+      const bannedBody = document.getElementById('ownerBannedUsersBody');
+      if (bannedSec) bannedSec.classList.toggle('hidden', !isOwnerOnly);
+      if (bannedBody) {
+        bannedBody.innerHTML = bannedUsers.length ? bannedUsers.map(u => `
+          <tr>
+            <td class="px-4 py-2.5 font-medium text-red-700">${escapeHtmlSug(u.username || u.id)}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtmlSug(u.province || '—')}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-700">${escapeHtmlSug(u.ban_reason || 'Suspendida')}</td>
+            <td class="px-4 py-2.5 text-right">
+              <button type="button" onclick="unbanUser('${u.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Desbanear</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">No hay usuarios baneados.</td></tr>';
+      }
       const volMap = await fetchSellerVolumeMap();
-      body.innerHTML = (data || []).map(u => {
+      body.innerHTML = activeUsers.map(u => {
         const st = volMap.get(String(u.id)) || {};
         const vol = Number(st.volume_eur || 0);
         const trades = Math.max(Number(u.total_trades ?? 0), Number(st.confirmed_trades || 0));
@@ -4009,6 +4088,7 @@
               ${cat === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Gradeada</span>' : ''}
               ${cat === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
               ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+              ${l.lot_code ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-bold">${escapeHtmlSug(l.lot_code)}</span>` : ''}
               ${isSameProvinceHandTrade(l) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">En mano</span>' : ''}
               ${l.accepts_cm_min ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">Mín. CM</span>' : ''}
               ${getListingImages(l).length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-bold">📷 ${getListingImages(l).length}</span>` : ''}
@@ -4084,6 +4164,35 @@
         <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Caducadas</p><p class="text-2xl font-bold ${expiredCnt ? 'text-amber-700' : 'text-slate-400'}">${expiredCnt}</p></div>
       `;
       loadSalesHistory().catch(() => {});
+      const lotsBox = document.getElementById('myLotsBox');
+      const lotsList = document.getElementById('myLotsList');
+      const lotGroups = new Map();
+      items.forEach(it => {
+        if (it.lot_code) {
+          if (!lotGroups.has(it.lot_code)) lotGroups.set(it.lot_code, []);
+          lotGroups.get(it.lot_code).push(it);
+        }
+      });
+      if (lotsBox && lotsList) {
+        if (lotGroups.size > 0) {
+          lotsBox.classList.remove('hidden');
+          lotsList.innerHTML = [...lotGroups.entries()].map(([code, arr]) => {
+            const totalLot = arr.reduce((s, x) => s + Number(x.price || 0), 0);
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono font-bold text-red-700">${escapeHtmlSug(code)}</span>
+                  <button type="button" onclick="copyCode('${escapeHtmlSug(code)}')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-semibold">Copiar</button>
+                </div>
+                <p class="text-[11px] text-slate-700 font-semibold">${arr.length} artículo(s) · ${totalLot.toFixed(2)} €</p>
+                <p class="text-[10px] text-slate-500 truncate">${arr.map(x => escapeHtmlSug(x.title)).join(', ')}</p>
+              </div>
+            `;
+          }).join('');
+        } else {
+          lotsBox.classList.add('hidden');
+        }
+      }
       if (!items.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
       grid.innerHTML = items.map(l => {
         const exp = getListingExpiryMeta(l);
