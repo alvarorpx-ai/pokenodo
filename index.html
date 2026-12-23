@@ -1715,14 +1715,53 @@
 
     async function deleteLot(lotCode) {
       if (!currentUser || !lotCode) return;
-      const { error } = await sb
-        .from('marketplace_listings')
-        .update({ lot_code: null, lot_buyer_id: null })
-        .eq('lot_code', lotCode)
-        .eq('seller_id', currentUser.id);
-      if (error) return toast('Error al eliminar lote: ' + error.message);
+      let snapshots = {};
+      try {
+        const { data: lt } = await sb
+          .from('lot_trades')
+          .select('price_snapshots')
+          .eq('lot_code', lotCode)
+          .eq('seller_id', currentUser.id)
+          .maybeSingle();
+        if (lt?.price_snapshots && typeof lt.price_snapshots === 'object') {
+          snapshots = lt.price_snapshots;
+        }
+      } catch (_) {}
+
+      const lotItems = (window._mySalesCache || []).filter(x => String(x.lot_code || '') === String(lotCode));
+      if (lotItems.length && Object.keys(snapshots).length) {
+        for (const it of lotItems) {
+          const snap = snapshots[String(it.id)];
+          if (snap) {
+            await sb
+              .from('marketplace_listings')
+              .update({
+                lot_code: null,
+                lot_buyer_id: null,
+                price: Number(snap.price || 0),
+                accepts_cm_min: Boolean(snap.accepts_cm_min)
+              })
+              .eq('id', it.id)
+              .eq('seller_id', currentUser.id);
+          } else {
+            await sb
+              .from('marketplace_listings')
+              .update({ lot_code: null, lot_buyer_id: null })
+              .eq('id', it.id)
+              .eq('seller_id', currentUser.id);
+          }
+        }
+      } else {
+        const { error } = await sb
+          .from('marketplace_listings')
+          .update({ lot_code: null, lot_buyer_id: null })
+          .eq('lot_code', lotCode)
+          .eq('seller_id', currentUser.id);
+        if (error) return toast('Error al eliminar lote: ' + error.message);
+      }
+
       Promise.resolve(sb.from('lot_trades').delete().eq('lot_code', lotCode).eq('seller_id', currentUser.id)).catch(() => {});
-      toast(`Lote ${lotCode} eliminado (las cartas siguen en venta por separado)`);
+      toast(`Lote ${lotCode} eliminado y precios anteriores restaurados`);
       loadMySales();
       loadMarket();
     }
@@ -1746,14 +1785,31 @@
       const totalPrice = (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0)
         ? Number(lotPriceRaw)
         : selectedItems.reduce((s, x) => s + Number(x.price || 0), 0);
+      const priceSnapshots = {};
+      selectedItems.forEach(it => {
+        priceSnapshots[String(it.id)] = {
+          price: Number(it.price || 0),
+          accepts_cm_min: Boolean(it.accepts_cm_min)
+        };
+      });
       try {
-        await sb.from('lot_trades').insert({
+        const { error: ltErr } = await sb.from('lot_trades').insert({
           lot_code: lotCode,
           seller_id: currentUser.id,
           listing_ids: checked,
           total_price: totalPrice,
+          price_snapshots: priceSnapshots,
           status: 'pending'
         });
+        if (ltErr && /price_snapshots/i.test(ltErr.message || '')) {
+          await sb.from('lot_trades').insert({
+            lot_code: lotCode,
+            seller_id: currentUser.id,
+            listing_ids: checked,
+            total_price: totalPrice,
+            status: 'pending'
+          });
+        }
       } catch (_) {}
       await navigator.clipboard.writeText(lotCode).catch(() => {});
       toast(`Lote creado y copiado: ${lotCode}`);
