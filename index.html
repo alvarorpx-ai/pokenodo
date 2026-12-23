@@ -4152,7 +4152,7 @@
               <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
             </div>
             <div class="flex items-center gap-3 shrink-0">
-              <span class="hidden sm:inline text-xs ${canViewSellerIdentity() ? 'text-emerald-700 font-medium' : 'text-slate-400 italic'}">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Vendedor oculto'}</span>
+              <span class="hidden sm:inline text-xs ${canViewSellerIdentity() ? 'text-emerald-700 font-medium' : 'text-slate-400 italic'}">${canViewSellerIdentity() ? (getListingContactName(l) + (getListingProvince(l) ? ' · ' + getListingProvince(l) : '')) : 'Vendedor oculto'}</span>
               <span class="text-sm font-bold text-red-600 min-w-[68px] text-right">${formatListingPriceLabel(l)}</span>
               ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-slate-900 text-white hover:bg-slate-800 font-semibold">Editar</button>` : ''}
               ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Retirar</button>` : ''}
@@ -4180,7 +4180,7 @@
           <div>
             <p class="text-xs font-semibold truncate">${l.title}</p>
             <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p>
-            <p class="text-[11px] ${canViewSellerIdentity() ? 'text-emerald-700 hover:underline' : 'text-slate-400 italic'} truncate">${canViewSellerIdentity() ? ((l.profiles?.username || 'Usuario') + (l.profiles?.province ? ' · ' + l.profiles.province : '')) : 'Verifica teléfono para ver vendedor'}</p>
+            <p class="text-[11px] ${canViewSellerIdentity() ? 'text-emerald-700 hover:underline' : 'text-slate-400 italic'} truncate">${canViewSellerIdentity() ? (getListingContactName(l) + (getListingProvince(l) ? ' · ' + getListingProvince(l) : '')) : 'Verifica teléfono para ver vendedor'}</p>
           </div>
           ${l.description ? `<p class="text-[11px] text-slate-600 line-clamp-2 border-t border-slate-200 pt-1.5">${l.description}</p>` : ''}
           ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] text-slate-800 font-semibold hover:underline text-left mr-2">Editar</button>` : ''}${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
