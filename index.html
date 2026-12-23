@@ -609,6 +609,7 @@
             <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
               <tr>
                 <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Teléfono</th>
                 <th class="px-4 py-3">Provincia</th>
                 <th class="px-4 py-3">Tratos</th>
                 <th class="px-4 py-3">Nivel</th>
@@ -1290,7 +1291,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '3.77',
+      version: '3.78',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 5,
@@ -3826,16 +3827,16 @@
 
       let { data, error } = await sb
         .from('profiles')
-        .select('id, username, province, total_trades, role, is_banned, ban_reason')
+        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason')
         .order('username', { ascending: true })
         .limit(100);
       if (error && /is_banned|ban_reason/i.test(error.message || '')) {
-        const fb = await sb.from('profiles').select('id, username, province, total_trades, role').order('username', { ascending: true }).limit(100);
+        const fb = await sb.from('profiles').select('id, username, whatsapp_phone, province, total_trades, role').order('username', { ascending: true }).limit(100);
         data = fb.data;
         error = fb.error;
       }
       if (error) {
-        body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">${error.message}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="6" class="px-4 py-3 text-xs text-red-700">${error.message}</td></tr>`;
         return;
       }
       const allUsers = data || [];
@@ -3864,9 +3865,15 @@
         const avg = Number(st.rating_avg || 0);
         const revs = Number(st.approved_reviews || 0);
         const tier = computeSellerTier(vol, trades, avg, revs);
+        const cleanWa = String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
+        const displayWa = cleanWa ? cleanWa.replace(/^34(?=[0-9]{9}$)/, '') : '';
+        const phoneCell = cleanWa
+          ? `<span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${escapeHtmlSug(displayWa)}</span>`
+          : `<span class="text-xs text-slate-400">No verificado</span>`;
         return `
         <tr>
           <td class="px-4 py-2.5 font-medium">${u.username || u.id}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap">${phoneCell}</td>
           <td class="px-4 py-2.5 text-xs text-slate-600">${u.province || '—'}</td>
           <td class="px-4 py-2.5 text-xs">${trades}</td>
           <td class="px-4 py-2.5">${sellerTierBadgeHtml(tier)}</td>
