@@ -174,11 +174,16 @@
               <span>+ Publicar</span>
               <span class="text-xs opacity-90">▾</span>
             </button>
-            <div id="publishMenuDropdown" class="hidden absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 z-30 text-sm">
-              <button type="button" onclick="closePublishMenu(); openManualListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-red-50 text-slate-900 font-medium flex items-center justify-between">
-                <span>Añadir single</span>
-                <span class="text-[11px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold">Single</span>
+            <div id="publishMenuDropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-xl py-1.5 z-30 text-sm">
+              <button type="button" onclick="closePublishMenu(); openCatalogModal('market');" class="w-full text-left px-3.5 py-2 hover:bg-red-50 text-slate-900 font-semibold flex items-center justify-between">
+                <span>Single (Catálogo)</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 font-bold">Recomendado</span>
               </button>
+              <button type="button" onclick="closePublishMenu(); openManualListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center justify-between">
+                <span>Single manual</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">Si no aparece</span>
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
               <button type="button" onclick="closePublishMenu(); openGradedListingModal();" class="w-full text-left px-3.5 py-2 hover:bg-amber-50 text-slate-900 font-medium flex items-center justify-between">
                 <span>+ Gradeada</span>
                 <span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Slab</span>
@@ -813,6 +818,7 @@
             <option value="">Cargando colecciones...</option>
           </select>
           <input id="cardSearch" oninput="filterCatalogCards()" placeholder="Buscar carta o nº..." class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm w-44" />
+          <button type="button" onclick="closeModal('catalogModal'); openManualListingModal();" class="px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold">¿No aparece? Añadir manual</button>
           <button onclick="closeModal('catalogModal')" class="px-2.5 py-2 text-slate-600 hover:text-white">✕</button>
         </div>
       </div>
@@ -847,10 +853,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
           <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-emerald-950">
             <input id="ccUseCmMin" type="checkbox" onchange="applyConditionPrice()" class="accent-emerald-600" />
-            <span>Usar mínimo de Cardmarket</span>
+            <span>Usar ref. Cardmarket</span>
           </label>
-          <span id="ccCmMinLabel" class="text-emerald-800 font-mono">Mín: —</span>
+          <div class="flex items-center gap-2">
+            <span id="ccCmMinLabel" class="text-emerald-800 font-mono">Mín. global: —</span>
+            <a id="ccCmLink" href="#" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-semibold">Comprobar en Cardmarket ↗</a>
+          </div>
         </div>
+        <p class="text-[11px] text-slate-500 -mt-1.5 px-1">La API muestra un valor global (cualquier idioma/estado). Pulsa <strong>Comprobar en Cardmarket</strong> para ver el precio exacto de tu idioma y estado.</p>
         <div id="marketFieldsWrap" class="space-y-3">
           <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="sale">En Venta</option>
@@ -2607,7 +2617,7 @@
 
       catalogCardsCache = cards;
       if (!cards.length) {
-        grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Esta colección aún no tiene cartas indexadas en TCGdex. Cambia a EN o usa "+ Manual".</p>';
+        grid.innerHTML = '<div class="col-span-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-center space-y-2"><p class="text-slate-600 text-sm">Esta colección aún no tiene cartas indexadas en TCGdex. Prueba cambiando a EN o añádela manualmente.</p><button type="button" onclick="closeModal(\'catalogModal\'); openManualListingModal();" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Añadir single manual</button></div>';
         return;
       }
       renderCatalogCards(catalogCardsCache);
@@ -2701,11 +2711,17 @@
       const card = await res.json();
       selectedCatalogCard = card;
       const cm = card.pricing?.cardmarket || {};
-      baseMarketMinPrice = Number(cm.low || cm.avg30 || cm.avg || cm.trend || 0);
+      baseMarketMinPrice = Number(cm.trend || cm.avg30 || cm.avg || cm.low || 0);
       baseMarketPrice = Number(cm.trend || cm.avg7 || cm.avg || cm.low || 0);
+      const cmLowGlobal = Number(cm.low || 0);
       const minLbl = document.getElementById('ccCmMinLabel');
       const minChk = document.getElementById('ccUseCmMin');
-      if (minLbl) minLbl.textContent = baseMarketMinPrice > 0 ? `Mín. orientativo: ${baseMarketMinPrice.toFixed(2)} €` : 'Mín: —';
+      if (minLbl) minLbl.textContent = cmLowGlobal > 0 ? `Mín. global: ${cmLowGlobal.toFixed(2)} €` : (baseMarketMinPrice > 0 ? `Trend: ${baseMarketMinPrice.toFixed(2)} €` : 'Mín: —');
+      const cmLink = document.getElementById('ccCmLink');
+      if (cmLink) {
+        const searchQ = encodeURIComponent(`${card.name || ''} ${card.localId || ''}`.trim());
+        cmLink.href = `https://www.cardmarket.com/es/Pokemon/Products/Search?searchString=${searchQ}`;
+      }
       if (minChk) { minChk.checked = false; minChk.disabled = !(baseMarketMinPrice > 0); }
 
       const ccEl = document.getElementById('ccImg');
