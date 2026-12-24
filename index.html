@@ -858,9 +858,13 @@
             <option value="both">Venta / Cambio</option>
           </select>
           <div class="space-y-1.5">
-            <label class="block text-xs text-slate-600">Fotos de la carta (hasta 5: portada, trasera, detalles)</label>
+            <label class="block text-xs text-slate-600">Fotos de la carta (hasta 8: portada, trasera, esquinas, detalles)</label>
             <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="ccPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
+            </div>
           </div>
                               <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
@@ -917,9 +921,13 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Fotos de la carta (hasta 5 desde galería)</label>
+          <label class="block text-xs text-slate-600">Fotos de la carta (hasta 8 desde galería)</label>
           <input id="mPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('mPhotoFile', 'mPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="mPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
+            </div>
         </div>
                           <div id="mStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
@@ -985,9 +993,13 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 5, opcional)</label>
+          <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 8, opcional)</label>
           <input id="gPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('gPhotoFile', 'gPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="gPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Frontal con etiqueta y nº de certificación legible, trasera del slab y posibles marcas en el acrílico.</p>
+            </div>
         </div>
                           <div id="gStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
@@ -1046,9 +1058,13 @@
           <option value="both">Venta / Cambio</option>
         </select>
         <div class="space-y-1.5">
-          <label class="block text-xs text-slate-600">Fotos del precinto / sellado (hasta 5)</label>
+          <label class="block text-xs text-slate-600">Fotos del precinto / sellado (hasta 8)</label>
           <input id="sPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('sPhotoFile', 'sPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
             <div id="sPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Vista general del producto, esquinas de la caja/cartón y detalle del precinto o retráctil en bordes.</p>
+            </div>
         </div>
                           <div id="sStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
@@ -1281,7 +1297,7 @@
       version: '3.79',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
-      maxPhotosPerListing: 5,
+      maxPhotosPerListing: 8,
       lotCodePrefix: 'LOTE-',
       tradeCodePrefix: 'TRATO-'
     });
@@ -2169,14 +2185,14 @@
       const files = Array.from(input?.files || []);
       if (!files.length) return;
       const existing = photoQueues[inputId] || [];
-      const slotsLeft = Math.max(0, 5 - existing.length);
+      const slotsLeft = Math.max(0, POKENODO_CONFIG.maxPhotosPerListing - existing.length);
       if (slotsLeft === 0) {
-        toast('Máximo 5 fotos por anuncio.');
+        toast('Máximo 8 fotos por anuncio.');
         input.value = '';
         return;
       }
       const chosen = files.slice(0, slotsLeft);
-      if (files.length > slotsLeft) toast(`Solo se añadieron ${slotsLeft} foto(s) más (máx. 5).`);
+      if (files.length > slotsLeft) toast(`Solo se añadieron ${slotsLeft} foto(s) más (máx. 8).`);
 
       for (const f of chosen) {
         const compressed = await compressImageFile(f);
@@ -2289,7 +2305,7 @@
         delete fallback.accepts_cm_min;
         const fbRes = await sb.from('marketplace_listings').insert(fallback);
         error = fbRes.error;
-        if (!error) toast('Publicado, pero ejecuta pokenodo_v3_43_migration.sql para guardar 5 fotos y datos extra.');
+        if (!error) toast('Publicado, pero ejecuta pokenodo_v3_43_migration.sql para guardar 8 fotos y datos extra.');
       }
       return { error };
     }
@@ -2689,7 +2705,7 @@
       baseMarketPrice = Number(cm.trend || cm.avg7 || cm.avg || cm.low || 0);
       const minLbl = document.getElementById('ccCmMinLabel');
       const minChk = document.getElementById('ccUseCmMin');
-      if (minLbl) minLbl.textContent = baseMarketMinPrice > 0 ? `Mín: ${baseMarketMinPrice.toFixed(2)} €` : 'Mín: —';
+      if (minLbl) minLbl.textContent = baseMarketMinPrice > 0 ? `Mín. orientativo: ${baseMarketMinPrice.toFixed(2)} €` : 'Mín: —';
       if (minChk) { minChk.checked = false; minChk.disabled = !(baseMarketMinPrice > 0); }
 
       const ccEl = document.getElementById('ccImg');
@@ -2700,7 +2716,7 @@
       document.getElementById('ccName').textContent = `${card.name} #${card.localId || ''}`;
       document.getElementById('ccSet').textContent = card.set?.name || '';
       document.getElementById('ccMarketHint').textContent = baseMarketPrice > 0
-        ? `Ref. Cardmarket: ${baseMarketPrice.toFixed(2)} €`
+        ? `Ref. Cardmarket (orientativo): ${baseMarketPrice.toFixed(2)} €`
         : 'Sin precio Cardmarket (ponlo a mano)';
       applyConditionPrice();
       openModal('cardConfirmModal');
@@ -4135,7 +4151,7 @@
       if (cat === 'sealed') badges.push('<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 text-[11px] font-bold">Sellado</span>');
       if (isWishlistMatch(l.title)) badges.push('<span class="px-2 py-0.5 rounded bg-pink-500 text-white text-[11px] font-bold">Wishlist</span>');
       if (isSameProvinceHandTrade(l)) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-bold">Posible trato en mano</span>');
-      if (l.accepts_cm_min) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">Acepto mín. Cardmarket</span>');
+      if (l.accepts_cm_min) badges.push('<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">Ref. mín. Cardmarket (orientativo)</span>');
       document.getElementById('ldBadges').innerHTML = badges.join('');
       document.getElementById('ldPrice').textContent = formatListingPriceLabel(l);
       const verifiedViewer = canViewSellerIdentity();
