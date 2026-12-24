@@ -811,9 +811,9 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="catalogLang" onchange="reloadCatalogSets()" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
-            <option value="en">Europeas (EN)</option>
-            <option value="es">Europeas (ES)</option>
+            <option value="en">Europeas (EN/ES)</option>
             <option value="ja">Japonesas (JP)</option>
+            <option value="zh">Chinas (ZH)</option>
           </select>
           <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm max-w-xs">
             <option value="">Cargando colecciones...</option>
@@ -1052,8 +1052,11 @@
             <option value="ETB">ETB</option>
             <option value="Booster Box">Booster Box</option>
             <option value="Booster Bundle">Booster Bundle</option>
+            <option value="Mini Tin">Mini Tin</option>
+            <option value="Tin">Tin</option>
             <option value="Packs Promo">Packs Promo</option>
-            <option value="Tin / Caja">Tin / Caja</option>
+            <option value="Blíster">Blíster</option>
+            <option value="Sobre suelto">Sobre suelto</option>
             <option value="Colección">Colección</option>
           </select>
           <select id="sLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
@@ -2545,6 +2548,53 @@
       return out;
     }
 
+    function isPhysicalTcgSet(setObj) {
+      const id = String(setObj?.id || '').trim().toLowerCase();
+      const name = String(setObj?.name || '').trim().toLowerCase();
+      const serie = String(setObj?.serie?.id || setObj?.serie?.name || '').trim().toLowerCase();
+
+      if (
+        id.startsWith('tcgp') ||
+        id.startsWith('pocket') ||
+        id.startsWith('p-a') ||
+        /^a[0-9]+[a-z]?$/.test(id) ||
+        /^b[0-9]+[a-z]?$/.test(id) ||
+        serie.includes('pocket') ||
+        serie.includes('tcgp') ||
+        name.includes('tcg pocket') ||
+        name.includes('genetic apex') ||
+        name.includes('mythical island') ||
+        name.includes('space-time smackdown') ||
+        name.includes('triumphant light') ||
+        name.includes('shining revelry') ||
+        name.includes('celestial guardians') ||
+        name.includes('extradimensional crisis') ||
+        name.includes('eevee groove') ||
+        name.includes('secluded springs') ||
+        name.includes('mega rising') ||
+        name.includes('crimson blaze') ||
+        name.includes('promo-a')
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    const SET_NAME_MAP = {
+      'sv8a': 'Terastal Festival ex',
+      'sv9': 'Battle Partners',
+      'sv10': 'Glory of Team Rocket',
+      'cbb1c': 'Gem Pack Vol. 1',
+      'cbb2c': 'Gem Pack Vol. 2'
+    };
+
+    function getReadableSetName(s) {
+      const id = String(s?.id || '').toLowerCase();
+      if (SET_NAME_MAP[id]) return SET_NAME_MAP[id];
+      const hasCjk = /[\u3040-\u30ff\u3400-\u9fff]/.test(s?.name || '');
+      return hasCjk ? `Set ${String(s.id || '').toUpperCase()}` : (s?.name || id.toUpperCase());
+    }
+
     async function reloadCatalogSets() {
       currentCatalogLang = document.getElementById('catalogLang')?.value || 'es';
       const sel = document.getElementById('setSelect');
@@ -2557,7 +2607,8 @@
         toast('TCGdex no tiene todos los sets JP activos; usando catálogo EN como respaldo.');
       }
       const rawSets = await res.json();
-      const enriched = await enrichSetsWithYear(rawSets, fetchLang);
+      const physicalSets = (Array.isArray(rawSets) ? rawSets : []).filter(isPhysicalTcgSet);
+      const enriched = await enrichSetsWithYear(physicalSets, fetchLang);
 
       const groups = new Map();
       for (const s of enriched) {
@@ -2579,7 +2630,8 @@
         const items = groups.get(year).slice().reverse().map(s => {
           const total = s.cardCount?.total ?? s.cardCount?.official ?? '?';
           const code = String(s.id || '').toUpperCase();
-          return `<option value="${s.id}">${s.name} [${code}] (${total})</option>`;
+          const rName = getReadableSetName(s);
+          return `<option value="${s.id}">${rName} [${code}] (${total})</option>`;
         }).join('');
         return `<optgroup label="${year}">${items}</optgroup>`;
       }).join('');
