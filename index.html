@@ -151,13 +151,12 @@
     <button onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
   </nav>
 
-  <div id="runtimeDiag" class="hidden max-w-7xl mx-auto px-4 pt-3">
-    <div class="rounded-xl border border-red-600 bg-red-50 text-red-900 px-4 py-2.5 text-xs flex items-center justify-between gap-3">
-      <span id="runtimeDiagMsg"></span>
-      <button type="button" onclick="loadMarket()" class="px-2.5 py-1 rounded bg-red-600 text-white font-semibold">Reintentar</button>
+    <div id="runtimeDiag" class="hidden max-w-7xl mx-auto px-4 pt-3">
+      <div class="rounded-xl border border-red-600 bg-red-50 text-red-900 px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+        <span id="runtimeDiagMsg"></span>
+        <button type="button" onclick="loadMarket()" class="px-2.5 py-1 rounded bg-red-600 text-white font-semibold">Reintentar</button>
+      </div>
     </div>
-  </div>
-
   <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="toast" class="hidden fixed bottom-32 md:bottom-6 right-5 z-[70] px-4 py-3 rounded-xl bg-slate-100 border border-zinc-700 text-sm shadow-xl"></div>
 
@@ -198,7 +197,6 @@
           <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-slate-950 text-amber-300 border-2 border-amber-300 hover:bg-slate-900 font-bold text-sm shadow-sm">+ Catálogo</button>
         </div>
       </div>
-
       <!-- MENÚ VISUAL POR CATEGORÍAS (SLABS / SELLADO / SINGLES) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <button id="catCard-graded" type="button" onclick="selectMarketCategoryCard('graded')" class="group text-left rounded-2xl overflow-hidden border-2 border-slate-200 bg-slate-950 shadow-sm hover:border-amber-400 transition flex flex-col">
@@ -813,9 +811,9 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="catalogLang" onchange="reloadCatalogSets()" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
-            <option value="es">ES</option>
-            <option value="en">EN</option>
-            <option value="ja">JP</option>
+            <option value="en">Europeas (EN)</option>
+            <option value="es">Europeas (ES)</option>
+            <option value="ja">Japonesas (JP)</option>
           </select>
           <select id="setSelect" onchange="loadSetCards(this.value)" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm max-w-xs">
             <option value="">Cargando colecciones...</option>
@@ -879,7 +877,7 @@
               <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
             </div>
           </div>
-          <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+                              <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
             <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
             <input id="ccContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -936,28 +934,28 @@
         <div class="space-y-1.5">
           <label class="block text-xs text-slate-600">Fotos de la carta (hasta 8 desde galería)</label>
           <input id="mPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('mPhotoFile', 'mPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
-          <div id="mPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
-            <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
-            <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
-          </div>
-        </div>
-        <div id="mStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="mContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
-              <select id="mContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
-                <option value="">Provincia del perfil...</option>
-              </select>
+            <div id="mPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
             </div>
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
-              <input id="mContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+        </div>
+                          <div id="mStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="mContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="mContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="mContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
             </div>
           </div>
-        </div>
         <textarea id="mDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('manualListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -966,6 +964,8 @@
       </form>
     </div>
   </div>
+
+
 
   <!-- MODAL CARTA GRADEADA MANUAL -->
   <div id="gradedListingModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
@@ -1006,28 +1006,28 @@
         <div class="space-y-1.5">
           <label class="block text-xs text-slate-600">Fotos del slab / gradeada (hasta 8, opcional)</label>
           <input id="gPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('gPhotoFile', 'gPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
-          <div id="gPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
-            <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
-            <p>Frontal con etiqueta y nº de certificación legible, trasera del slab y posibles marcas en el acrílico.</p>
-          </div>
-        </div>
-        <div id="gStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="gContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
-              <select id="gContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
-                <option value="">Provincia del perfil...</option>
-              </select>
+            <div id="gPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Frontal con etiqueta y nº de certificación legible, trasera del slab y posibles marcas en el acrílico.</p>
             </div>
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
-              <input id="gContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+        </div>
+                          <div id="gStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="gContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="gContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="gContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
             </div>
           </div>
-        </div>
         <textarea id="gDesc" rows="2" placeholder="Detalles del slab, envío certificado, entrega en mano..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('gradedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -1073,28 +1073,28 @@
         <div class="space-y-1.5">
           <label class="block text-xs text-slate-600">Fotos del precinto / sellado (hasta 8)</label>
           <input id="sPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('sPhotoFile', 'sPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
-          <div id="sPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
-          <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
-            <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
-            <p>Vista general del producto, esquinas de la caja/cartón y detalle del precinto o retráctil en bordes.</p>
-          </div>
-        </div>
-        <div id="sStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="sContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
-              <select id="sContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
-                <option value="">Provincia del perfil...</option>
-              </select>
+            <div id="sPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Vista general del producto, esquinas de la caja/cartón y detalle del precinto o retráctil en bordes.</p>
             </div>
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
-              <input id="sContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+        </div>
+                          <div id="sStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="sContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="sContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="sContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
             </div>
           </div>
-        </div>
         <textarea id="sDesc" rows="2" placeholder="Estado del retractilado, unidades disponibles, envío..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('sealedListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -1139,22 +1139,22 @@
             <option value="sold">Vendida</option>
           </select>
         </div>
-        <div id="eStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
-          <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-          <input id="eContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
-              <select id="eContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
-                <option value="">Provincia del perfil...</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
-              <input id="eContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+                          <div id="eStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="eContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="eContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="eContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
             </div>
           </div>
-        </div>
         <textarea id="eDesc" rows="2" placeholder="Notas o estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('editListingModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
@@ -1163,6 +1163,7 @@
       </form>
     </div>
   </div>
+
 
   <!-- MODAL DETALLE DEL PRODUCTO (IMAGEN GRANDE + PERFIL VENDEDOR) -->
   <div id="listingDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-3 md:p-4" onclick="if(event.target===this) closeModal('listingDetailModal')">
@@ -1220,6 +1221,7 @@
             <button id="ldReportBtn" type="button" class="flex-1 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition">
               Reportar
             </button>
+
             <button id="ldEditBtn" type="button" class="hidden flex-1 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition">
               Editar anuncio
             </button>
@@ -1302,6 +1304,7 @@
     let baseMarketMinPrice = 0;
     let compactMarket = true;
 
+
     function safeBg(builder) {
       return Promise.resolve(builder).catch(() => null);
     }
@@ -1325,6 +1328,7 @@
       'Santa Cruz de Tenerife','Segovia','Sevilla','Soria','Tarragona','Teruel','Toledo','Valencia','Valladolid',
       'Vizcaya','Zamora','Zaragoza'
     ];
+
 
     function showDiag(msg) {
       const box = document.getElementById('runtimeDiag');
@@ -1493,7 +1497,7 @@
         return;
       }
       try {
-        const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+        const { data, error } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
         if (data) {
           currentProfile = data;
           if (data.is_banned) {
@@ -1522,6 +1526,7 @@
 
     async function initSession() {
       syncNavActive('market');
+      // Cargar mercadillo inmediatamente sin bloquearlo por la sesión o el perfil
       loadMarket().catch(() => {});
 
       try {
@@ -1536,6 +1541,7 @@
       if (qListing && marketListingsCache.some(x => String(x.id) === String(qListing))) openListingDetail(qListing);
       sessionInitialized = true;
 
+      // Reintento breve por si Supabase terminó de refrescar el token justo después de pintar
       if (!marketListingsCache.length) {
         setTimeout(() => loadMarket().catch(() => {}), 800);
       }
@@ -1558,6 +1564,8 @@
         await loadMarket();
       }
     });
+
+
 
     async function logSecurityAudit(eventType, targetId = null, metadata = {}) {
       const uid = currentUser?.id || (await sb.auth.getUser().catch(() => ({}))).data?.user?.id || null;
@@ -1582,8 +1590,15 @@
     }
 
     function exportCsvFile(filename, headers, rows) {
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))];
+      const esc = (v) => {
+        const s = String(v ?? '');
+        const clean = s.replace(/"/g, '""');
+        return `"${clean}"`;
+      };
+      const lines = [
+        headers.map(esc).join(','),
+        ...rows.map(r => r.map(esc).join(','))
+      ];
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1682,6 +1697,7 @@
       return map;
     }
 
+
     window._ownerClosedTradesCache = [];
     window._inviteTreeCache = [];
 
@@ -1724,8 +1740,11 @@
       let rpcErrMsg = '';
       try {
         const { data, error } = await sb.rpc('get_invite_tree');
-        if (error) rpcErrMsg = error.message || String(error);
-        else if (Array.isArray(data)) rows = data;
+        if (error) {
+          rpcErrMsg = error.message || String(error);
+        } else if (Array.isArray(data)) {
+          rows = data;
+        }
       } catch (err) {
         rpcErrMsg = err?.message || String(err);
       }
@@ -1740,7 +1759,10 @@
             const profIds = [...new Set(codes.flatMap(c => [c.created_by, c.used_by]).filter(Boolean))];
             let profMap = new Map();
             if (profIds.length) {
-              const { data: profs } = await sb.from('profiles').select('id, username, role, province').in('id', profIds);
+              const { data: profs } = await sb
+                .from('profiles')
+                .select('id, username, role, province')
+                .in('id', profIds);
               (profs || []).forEach(p => profMap.set(String(p.id), p));
             }
             rows = codes.map(c => {
@@ -1802,13 +1824,17 @@
       }).join('');
     }
 
+
     window._ownerAuditLogsCache = [];
 
     async function renewExpiringListingsBatch() {
       const targets = (window._mySalesCache || []).filter(x => getListingExpiryMeta(x).canRenew);
       if (!targets.length) return toast('No hay anuncios pendientes de renovar.');
-      for (const t of targets) await renewListing(t.id);
+      for (const t of targets) {
+        await renewListing(t.id);
+      }
     }
+
 
     async function deleteLot(lotCode) {
       if (!currentUser || !lotCode) return;
@@ -1820,7 +1846,9 @@
           .eq('lot_code', lotCode)
           .eq('seller_id', currentUser.id)
           .maybeSingle();
-        if (lt?.price_snapshots && typeof lt.price_snapshots === 'object') snapshots = lt.price_snapshots;
+        if (lt?.price_snapshots && typeof lt.price_snapshots === 'object') {
+          snapshots = lt.price_snapshots;
+        }
       } catch (_) {}
 
       const lotItems = (window._mySalesCache || []).filter(x => String(x.lot_code || '') === String(lotCode));
@@ -1828,16 +1856,30 @@
         for (const it of lotItems) {
           const snap = snapshots[String(it.id)];
           if (snap) {
-            await sb.from('marketplace_listings').update({
-              lot_code: null, lot_buyer_id: null,
-              price: Number(snap.price || 0), accepts_cm_min: Boolean(snap.accepts_cm_min)
-            }).eq('id', it.id).eq('seller_id', currentUser.id);
+            await sb
+              .from('marketplace_listings')
+              .update({
+                lot_code: null,
+                lot_buyer_id: null,
+                price: Number(snap.price || 0),
+                accepts_cm_min: Boolean(snap.accepts_cm_min)
+              })
+              .eq('id', it.id)
+              .eq('seller_id', currentUser.id);
           } else {
-            await sb.from('marketplace_listings').update({ lot_code: null, lot_buyer_id: null }).eq('id', it.id).eq('seller_id', currentUser.id);
+            await sb
+              .from('marketplace_listings')
+              .update({ lot_code: null, lot_buyer_id: null })
+              .eq('id', it.id)
+              .eq('seller_id', currentUser.id);
           }
         }
       } else {
-        const { error } = await sb.from('marketplace_listings').update({ lot_code: null, lot_buyer_id: null }).eq('lot_code', lotCode).eq('seller_id', currentUser.id);
+        const { error } = await sb
+          .from('marketplace_listings')
+          .update({ lot_code: null, lot_buyer_id: null })
+          .eq('lot_code', lotCode)
+          .eq('seller_id', currentUser.id);
         if (error) return toast('Error al eliminar lote: ' + error.message);
       }
 
@@ -1854,9 +1896,13 @@
       const lotCode = POKENODO_CONFIG.lotCodePrefix + String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
       const lotPriceRaw = document.getElementById('lotPriceInput')?.value;
       const updates = { lot_code: lotCode };
-      if (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0) updates.price = Number(lotPriceRaw);
+      if (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0) {
+        updates.price = Number(lotPriceRaw);
+      }
       let { error } = await sb.from('marketplace_listings').update(updates).in('id', checked).eq('seller_id', currentUser.id);
-      if (error && /lot_code/i.test(error.message || '')) return toast('Ejecuta pokenodo_v3_63_migration.sql para activar lotes.');
+      if (error && /lot_code/i.test(error.message || '')) {
+        return toast('Ejecuta pokenodo_v3_63_migration.sql para activar lotes.');
+      }
       if (error) return toast('Error al crear lote: ' + error.message);
       const selectedItems = (window._mySalesCache || []).filter(x => checked.includes(String(x.id)));
       const totalPrice = (lotPriceRaw !== '' && lotPriceRaw !== undefined && Number(lotPriceRaw) >= 0)
@@ -1864,16 +1910,27 @@
         : selectedItems.reduce((s, x) => s + Number(x.price || 0), 0);
       const priceSnapshots = {};
       selectedItems.forEach(it => {
-        priceSnapshots[String(it.id)] = { price: Number(it.price || 0), accepts_cm_min: Boolean(it.accepts_cm_min) };
+        priceSnapshots[String(it.id)] = {
+          price: Number(it.price || 0),
+          accepts_cm_min: Boolean(it.accepts_cm_min)
+        };
       });
       try {
         const { error: ltErr } = await sb.from('lot_trades').insert({
-          lot_code: lotCode, seller_id: currentUser.id, listing_ids: checked,
-          total_price: totalPrice, price_snapshots: priceSnapshots, status: 'pending'
+          lot_code: lotCode,
+          seller_id: currentUser.id,
+          listing_ids: checked,
+          total_price: totalPrice,
+          price_snapshots: priceSnapshots,
+          status: 'pending'
         });
         if (ltErr && /price_snapshots/i.test(ltErr.message || '')) {
           await sb.from('lot_trades').insert({
-            lot_code: lotCode, seller_id: currentUser.id, listing_ids: checked, total_price: totalPrice, status: 'pending'
+            lot_code: lotCode,
+            seller_id: currentUser.id,
+            listing_ids: checked,
+            total_price: totalPrice,
+            status: 'pending'
           });
         }
       } catch (_) {}
@@ -1882,6 +1939,7 @@
       loadMySales();
       loadMarket();
     }
+
 
     async function unbanUser(userId) {
       if (currentProfile?.role !== 'owner' || !userId) return;
@@ -1898,7 +1956,10 @@
       const reason = prompt(`Motivo para banear a ${username} y revocar sus invitaciones (sus invitados NO serán baneados):`);
       if (reason === null) return;
       const cleanReason = reason.trim() || 'Bloqueo de cuenta y revocación de invitaciones';
-      const { data, error } = await sb.rpc('cascade_ban_invite_tree', { p_root_user_id: userId, p_reason: cleanReason });
+      const { data, error } = await sb.rpc('cascade_ban_invite_tree', {
+        p_root_user_id: userId,
+        p_reason: cleanReason
+      });
       if (error) return toast('Error al bloquear: ' + error.message);
       if (data && data.ok === false) return toast(data.error || 'Operación denegada');
       toast(`Usuario baneado y ${data?.revoked_invites ?? 0} invitación(es) revocadas`);
@@ -1909,7 +1970,11 @@
 
     function exportAuditLogsCsv() {
       const rows = (window._ownerAuditLogsCache || []).map(r => [
-        r.created_at || '', r.event_type || '', r.actor_id || '', r.target_id || '', JSON.stringify(r.metadata || {})
+        r.created_at || '',
+        r.event_type || '',
+        r.actor_id || '',
+        r.target_id || '',
+        JSON.stringify(r.metadata || {})
       ]);
       exportCsvFile('pokenodo_auditoria_seguridad.csv', ['fecha','evento','actor_id','target_id','metadata'], rows);
     }
@@ -1919,8 +1984,13 @@
       if (!body || currentProfile?.role !== 'owner') return;
       let { data, error } = await sb.rpc('get_security_audit_logs');
       if (error) {
-        const fb = await sb.from('security_audit_logs').select('*').order('created_at', { ascending: false }).limit(150);
-        data = fb.data; error = fb.error;
+        const fb = await sb
+          .from('security_audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(150);
+        data = fb.data;
+        error = fb.error;
       }
       if (error) {
         body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error auditoría: ${escapeHtmlSug(error.message)}. Ejecuta pokenodo_v3_64_migration.sql.</td></tr>`;
@@ -1945,7 +2015,11 @@
     async function loadStaffHistoryLogs() {
       const body = document.getElementById('staffHistoryLogsBody');
       if (!body || !isStaffUser()) return;
-      const { data, error } = await sb.from('listing_history_logs').select('*, marketplace_listings(title)').order('created_at', { ascending: false }).limit(100);
+      const { data, error } = await sb
+        .from('listing_history_logs')
+        .select('*, marketplace_listings(title)')
+        .order('created_at', { ascending: false })
+        .limit(100);
       if (error) {
         body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin cambios registrados o migración pendiente.</td></tr>';
         return;
@@ -1985,7 +2059,8 @@
       let { data, error } = await query;
       if (error) {
         const fb = await sb.from('trade_confirmations').select('*').order('created_at', { ascending: false }).limit(150);
-        data = fb.data; error = fb.error;
+        data = fb.data;
+        error = fb.error;
       }
       if (error) {
         body.innerHTML = `<tr><td colspan="6" class="px-4 py-3 text-xs text-red-700">${escapeHtmlSug(error.message)}</td></tr>`;
@@ -2038,9 +2113,13 @@
       if (!profile) return 'new_user';
       if (profile.role === 'owner') return 'owner';
       if (profile.role === 'mod') return 'mod';
-      if (profile.role === 'seller' || profile.role === 'verified_seller') return 'seller';
+      if (profile.role === 'seller' || profile.role === 'verified_seller') {
+        return 'seller';
+      }
       const hasPhone = Boolean(String(profile.whatsapp_phone || '').replace(/[^0-9]/g, ''));
-      if (hasPhone || profile.role === 'phone_verified') return 'phone_verified';
+      if (hasPhone || profile.role === 'phone_verified') {
+        return 'phone_verified';
+      }
       return 'new_user';
     }
 
@@ -2069,6 +2148,8 @@
       return Boolean(String(currentProfile?.whatsapp_phone || '').replace(/[^0-9]/g, ''));
     }
 
+
+
     const photoQueues = { ccPhotoFile: [], mPhotoFile: [], gPhotoFile: [], sPhotoFile: [] };
     let photoCoverIdx = { ccPhotoFile: 0, mPhotoFile: 0, gPhotoFile: 0, sPhotoFile: 0 };
 
@@ -2079,10 +2160,11 @@
       });
     }
 
+
     function buildCardmarketSearchUrl(l) {
       const rawTitle = String(l?.title || '')
         .replace(/^\[Sellado\s*·\s*[^\]]+\]\s*/i, '')
-        .replace(/·\s*(PSA|BGS|CGC|ACE|TAG|Otra)\b.*$/i, '')
+        .replace(/·\s*(PSA|BGS|CGC|ACE|TAG|Otra).*$/i, '')
         .trim();
       const setHint = String(l?.set_name || '').replace(/^Sellado\s*·\s*/i, '').trim();
       const query = [rawTitle, setHint].filter(Boolean).join(' ').trim();
@@ -2237,18 +2319,24 @@
 
     async function insertListingWithExtras(payload) {
       const dup = findExactDuplicateListing(payload);
-      if (dup) return { error: { message: 'Anuncio duplicado exacto (coincide en todo con uno activo). Elimina o edita el anterior.' } };
+      if (dup) {
+        return { error: { message: 'Anuncio duplicado exacto (coincide en todo con uno activo). Elimina o edita el anterior.' } };
+      }
       let { error } = await sb.from('marketplace_listings').insert(payload);
       if (error && /(contact_whatsapp|contact_province|contact_name|images)/i.test(error.message || '')) {
         const fallback = { ...payload };
-        delete fallback.contact_whatsapp; delete fallback.contact_province; delete fallback.contact_name;
-        delete fallback.images; delete fallback.accepts_cm_min;
+        delete fallback.contact_whatsapp;
+        delete fallback.contact_province;
+        delete fallback.contact_name;
+        delete fallback.images;
+        delete fallback.accepts_cm_min;
         const fbRes = await sb.from('marketplace_listings').insert(fallback);
         error = fbRes.error;
         if (!error) toast('Publicado, pero ejecuta pokenodo_v3_43_migration.sql para guardar 8 fotos y datos extra.');
       }
       return { error };
     }
+
 
     function getListingExpiryMeta(l) {
       if (!l?.expires_at) return { expired: false, daysLeft: 60, canRenew: false, label: '60 días' };
@@ -2258,7 +2346,12 @@
       const expired = diffDays <= 0;
       const daysLeft = Math.max(0, Math.ceil(diffDays));
       const canRenew = expired || diffDays <= 30;
-      return { expired, daysLeft, canRenew, label: expired ? 'Caducada' : `Caduca en ${daysLeft}d` };
+      return {
+        expired,
+        daysLeft,
+        canRenew,
+        label: expired ? 'Caducada' : `Caduca en ${daysLeft}d`
+      };
     }
 
     async function renewListing(id) {
@@ -2272,7 +2365,10 @@
       } catch (_) {}
       if (!ok) {
         const nextExp = new Date(Date.now() + 60 * 86400000).toISOString();
-        const { error } = await sb.from('marketplace_listings').update({ expires_at: nextExp, renewed_at: new Date().toISOString() }).eq('id', id);
+        const { error } = await sb
+          .from('marketplace_listings')
+          .update({ expires_at: nextExp, renewed_at: new Date().toISOString() })
+          .eq('id', id);
         if (error) return toast('Error al renovar: ' + error.message);
       }
       toast('Anuncio renovado (+60 días)');
@@ -2283,20 +2379,36 @@
       const l = (window._mySalesCache || []).find(x => String(x.id) === String(id));
       if (!l || !currentUser) return;
       const imgs = getListingImages(l);
-      const { error } = await insertListingWithExtras({
-        seller_id: currentUser.id, title: l.title, set_name: l.set_name || null,
-        language: l.language || 'ES', condition: l.condition || 'NM', price: Number(l.price || 0),
-        type: l.type || 'sale', description: l.description || '', image_url: l.image_url || null,
-        images: imgs, contact_whatsapp: l.contact_whatsapp || null,
-        contact_province: l.contact_province || null, contact_name: l.contact_name || null
-      });
+      const payload = {
+        seller_id: currentUser.id,
+        title: l.title,
+        set_name: l.set_name || null,
+        language: l.language || 'ES',
+        condition: l.condition || 'NM',
+        price: Number(l.price || 0),
+        type: l.type || 'sale',
+        description: l.description || '',
+        image_url: l.image_url || null,
+        images: imgs,
+        contact_whatsapp: l.contact_whatsapp || null,
+        contact_province: l.contact_province || null,
+        contact_name: l.contact_name || null
+      };
+      const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al duplicar: ' + error.message);
       toast('Anuncio duplicado');
-      loadMySales(); loadMarket();
+      loadMySales();
+      loadMarket();
     }
 
-    function isStaffUser() { return Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role)); }
-    function cleanPhoneDigits(val) { const d = String(val || '').replace(/[^0-9]/g, ''); return d || null; }
+    function isStaffUser() {
+      return Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
+    }
+
+    function cleanPhoneDigits(val) {
+      const digits = String(val || '').replace(/[^0-9]/g, '');
+      return digits || null;
+    }
 
     function syncStaffListingWhatsappFields() {
       populateStaffProvinceSelects();
@@ -2313,8 +2425,26 @@
       });
     }
 
+    async function insertListingWithOptionalWhatsapp(payload) {
+      const hasCustomWa = Boolean(payload.contact_whatsapp);
+      let { error } = await sb.from('marketplace_listings').insert(payload);
+      if (error && /contact_whatsapp/i.test(error.message || '')) {
+        const fallback = { ...payload };
+        delete fallback.contact_whatsapp;
+        const fbRes = await sb.from('marketplace_listings').insert(fallback);
+        error = fbRes.error;
+        if (!error && hasCustomWa) {
+          toast('Publicado, pero ejecuta pokenodo_v3_42_migration.sql para guardar el WhatsApp directo del anuncio.');
+        }
+      }
+      return { error };
+    }
+
     function requirePhoneForListing() {
-      if (!currentUser) { openAuthModal('login'); return false; }
+      if (!currentUser) {
+        openAuthModal('login');
+        return false;
+      }
       if (!hasVerifiedPhone()) {
         toast('Añade tu número de WhatsApp en Ajustes para poder publicar anuncios.');
         showTab('settings');
@@ -2373,8 +2503,8 @@
       }
     }
 
-    // CATÁLOGO VISUAL TCGdex
-    let currentCatalogLang = 'es';
+    // CATÁLOGO VISUAL TCGdex (PARA PUBLICAR EN VENTA O WISHLIST)
+    let currentCatalogLang = 'en';
     let currentCatalogSetId = '';
 
     function inferSetYear(setObj) {
@@ -2437,7 +2567,8 @@
       }
 
       const sortedYears = [...groups.keys()].sort((a, b) => {
-        const na = parseInt(a, 10), nb = parseInt(b, 10);
+        const na = parseInt(a, 10);
+        const nb = parseInt(b, 10);
         if (!isNaN(na) && !isNaN(nb)) return nb - na;
         if (!isNaN(na)) return -1;
         if (!isNaN(nb)) return 1;
@@ -2447,7 +2578,8 @@
       sel.innerHTML = sortedYears.map(year => {
         const items = groups.get(year).slice().reverse().map(s => {
           const total = s.cardCount?.total ?? s.cardCount?.official ?? '?';
-          return `<option value="${s.id}">${s.name} (${total})</option>`;
+          const code = String(s.id || '').toUpperCase();
+          return `<option value="${s.id}">${s.name} [${code}] (${total})</option>`;
         }).join('');
         return `<optgroup label="${year}">${items}</optgroup>`;
       }).join('');
@@ -2474,7 +2606,9 @@
       syncStaffListingWhatsappFields();
       openModal('catalogModal');
       const sel = document.getElementById('setSelect');
-      if (sel.options.length <= 1) await reloadCatalogSets();
+      if (sel.options.length <= 1) {
+        await reloadCatalogSets();
+      }
     }
 
     async function loadSetCards(setId) {
@@ -2491,6 +2625,7 @@
       } catch (_) {}
 
       let cards = data?.cards || [];
+      // Si el set en ES viene vacío (ej. promos/sets nuevos), probar automáticamente en EN
       if (!cards.length && lang !== 'en') {
         try {
           const resEn = await fetch(`https://api.tcgdex.net/v2/en/sets/${setId}`);
@@ -2536,8 +2671,12 @@
     }
 
     function buildAssetBase(cardOrBase, setId = '', localId = '', lang = 'es') {
-      if (cardOrBase && typeof cardOrBase === 'string') return cardOrBase.replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
-      if (cardOrBase?.image) return String(cardOrBase.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      if (cardOrBase && typeof cardOrBase === 'string') {
+        return cardOrBase.replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      }
+      if (cardOrBase?.image) {
+        return String(cardOrBase.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '');
+      }
       if (setId && localId) {
         const series = setId.replace(/[0-9].*$/, '') || 'sv';
         return `https://assets.tcgdex.net/${lang}/${series}/${setId}/${localId}`;
@@ -2559,10 +2698,26 @@
       const setPrefix = setId || (cardId ? cardId.split('-')[0] : '');
       const series = setPrefix.replace(/[0-9].*$/, '') || 'base';
 
-      if (step === 0 && base) { imgEl.dataset.fallbackStep = '1'; imgEl.src = `${base}/low.webp`; return; }
-      if (step === 1 && base) { imgEl.dataset.fallbackStep = '2'; imgEl.src = `${base}/high.png`; return; }
-      if (step === 2 && setPrefix && localId) { imgEl.dataset.fallbackStep = '3'; imgEl.src = `https://assets.tcgdex.net/${lang}/${series}/${setPrefix}/${localId}/high.webp`; return; }
-      if (step === 3 && setPrefix && localId) { imgEl.dataset.fallbackStep = '4'; imgEl.src = `https://assets.tcgdex.net/en/${series}/${setPrefix}/${localId}/high.webp`; return; }
+      if (step === 0 && base) {
+        imgEl.dataset.fallbackStep = '1';
+        imgEl.src = `${base}/low.webp`;
+        return;
+      }
+      if (step === 1 && base) {
+        imgEl.dataset.fallbackStep = '2';
+        imgEl.src = `${base}/high.png`;
+        return;
+      }
+      if (step === 2 && setPrefix && localId) {
+        imgEl.dataset.fallbackStep = '3';
+        imgEl.src = `https://assets.tcgdex.net/${lang}/${series}/${setPrefix}/${localId}/high.webp`;
+        return;
+      }
+      if (step === 3 && setPrefix && localId) {
+        imgEl.dataset.fallbackStep = '4';
+        imgEl.src = `https://assets.tcgdex.net/en/${series}/${setPrefix}/${localId}/high.webp`;
+        return;
+      }
       imgEl.onerror = null;
       imgEl.classList.add('opacity-20');
     }
@@ -2589,7 +2744,9 @@
     async function selectCatalogCard(cardId, preferredLang = null) {
       const lang = preferredLang || document.getElementById('catalogLang')?.value || 'es';
       let res = await fetch(`https://api.tcgdex.net/v2/${lang}/cards/${cardId}`);
-      if (!res.ok && lang !== 'en') res = await fetch(`https://api.tcgdex.net/v2/en/cards/${cardId}`);
+      if (!res.ok && lang !== 'en') {
+        res = await fetch(`https://api.tcgdex.net/v2/en/cards/${cardId}`);
+      }
       const card = await res.json();
       selectedCatalogCard = card;
       const cm = card.pricing?.cardmarket || {};
@@ -2638,33 +2795,67 @@
 
       if (catalogMode === 'wishlist') {
         const { error } = await sb.from('wishlist_cards').insert({
-          user_id: currentUser.id, api_card_id: selectedCatalogCard.id, card_name: selectedCatalogCard.name,
-          set_name: selectedCatalogCard.set?.name || '', preferred_lang: lang, max_price: price || null, image_url: imgUrl
+          user_id: currentUser.id,
+          api_card_id: selectedCatalogCard.id,
+          card_name: selectedCatalogCard.name,
+          set_name: selectedCatalogCard.set?.name || '',
+          preferred_lang: lang,
+          max_price: price || null,
+          image_url: imgUrl
         });
         if (error) return toast('Error: ' + error.message);
         toast('Añadida a tu Wishlist');
-        closeModal('cardConfirmModal'); closeModal('catalogModal'); loadWishlist();
+        closeModal('cardConfirmModal');
+        closeModal('catalogModal');
+        loadWishlist();
       } else {
         const up = await uploadMultiPhotos('ccPhotoFile', imgUrl);
         const contactWa = (currentProfile?.role === 'owner') ? cleanPhoneDigits(document.getElementById('ccContactWhatsapp')?.value) : null;
         const contactProv = isStaffUser() ? (document.getElementById('ccContactProvince')?.value || null) : null;
         const contactName = isStaffUser() ? (document.getElementById('ccContactName')?.value.trim() || null) : null;
         const { error } = await insertListingWithExtras({
-          seller_id: currentUser.id, title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
-          set_name: selectedCatalogCard.set?.name || null, language: lang, condition: cond, price: price,
-          type: document.getElementById('ccType').value, description: document.getElementById('ccDesc').value,
-          contact_whatsapp: contactWa, contact_province: contactProv, contact_name: contactName,
-          accepts_cm_min: Boolean(document.getElementById('ccUseCmMin')?.checked), image_url: up.coverUrl, images: up.images
+          seller_id: currentUser.id,
+          title: `${selectedCatalogCard.name} #${selectedCatalogCard.localId || ''}`,
+          set_name: selectedCatalogCard.set?.name || null,
+          language: lang,
+          condition: cond,
+          price: price,
+          type: document.getElementById('ccType').value,
+          description: document.getElementById('ccDesc').value,
+          contact_whatsapp: contactWa,
+          contact_province: contactProv,
+          contact_name: contactName,
+          accepts_cm_min: Boolean(document.getElementById('ccUseCmMin')?.checked),
+          image_url: up.coverUrl,
+          images: up.images
         });
+        customPhotoDataUrl = null;
         document.getElementById('ccPhotoFile').value = '';
         if (error) return toast('Error: ' + error.message);
         toast('Carta publicada en el Mercadillo');
-        closeModal('cardConfirmModal'); closeModal('catalogModal');
+        closeModal('cardConfirmModal');
+        closeModal('catalogModal');
         document.getElementById('ccDesc').value = '';
         if (document.getElementById('ccContactWhatsapp')) document.getElementById('ccContactWhatsapp').value = '';
-        loadMarket(); loadMySales();
+        loadMarket();
+        loadMySales();
       }
     });
+
+
+    let customPhotoDataUrl = null;
+    function previewCustomPhoto(input) {
+      const file = input.files?.[0];
+      if (!file) { customPhotoDataUrl = null; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        customPhotoDataUrl = reader.result;
+        const ccEl = document.getElementById('ccImg');
+        ccEl.onerror = null;
+        ccEl.src = customPhotoDataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
 
     async function compressImageFile(file, maxSide = 1280, quality = 0.8) {
       return await new Promise((resolve) => {
@@ -2687,77 +2878,105 @@
       });
     }
 
-    function openGradedListingModal() { if (!requirePhoneForListing()) return; syncStaffListingWhatsappFields(); openModal('gradedListingModal'); }
-    function openSealedListingModal() { if (!requirePhoneForListing()) return; syncStaffListingWhatsappFields(); openModal('sealedListingModal'); }
-    function openManualListingModal() { if (!requirePhoneForListing()) return; syncStaffListingWhatsappFields(); openModal('manualListingModal'); }
+    async function uploadCardPhotoIfAny(fileInputId, fallbackUrl = null) {
+      const input = document.getElementById(fileInputId);
+      const rawFile = input?.files?.[0];
+      if (!rawFile) return fallbackUrl;
+      const file = await compressImageFile(rawFile);
+      try {
+        const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error } = await sb.storage.from('card-photos').upload(path, file, { upsert: false, contentType: 'image/jpeg' });
+        if (!error) {
+          const { data } = sb.storage.from('card-photos').getPublicUrl(path);
+          if (data?.publicUrl) return data.publicUrl;
+        }
+      } catch (_) {}
+      // Respaldo local si aún no creaste el bucket card-photos en Storage
+      return await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result || fallbackUrl);
+        reader.onerror = () => resolve(fallbackUrl);
+        reader.readAsDataURL(file);
+      });
+    }
+
+
+    function openGradedListingModal() {
+      if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
+      openModal('gradedListingModal');
+    }
+
+    function openSealedListingModal() {
+      if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
+      openModal('sealedListingModal');
+    }
 
     document.getElementById('gradedListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const upG = await uploadMultiPhotos('gPhotoFile', null);
+      const photoUrl = upG.coverUrl;
       const company = document.getElementById('gCompany').value;
       const grade = document.getElementById('gGrade').value.trim();
       const cert = document.getElementById('gCert').value.trim();
       const baseTitle = document.getElementById('gTitle').value.trim();
-      const description = [cert ? `Cert #${cert}` : '', document.getElementById('gDesc').value.trim()].filter(Boolean).join(' — ');
+      const fullTitle = `${baseTitle} · ${company} ${grade}`;
+      const extraNote = cert ? `Cert #${cert}` : '';
+      const userDesc = document.getElementById('gDesc').value.trim();
+      const description = [extraNote, userDesc].filter(Boolean).join(' — ');
+
       const payload = {
-        seller_id: currentUser.id, title: `${baseTitle} · ${company} ${grade}`, set_name: `${company} · ${grade}`,
-        language: document.getElementById('gLang').value, condition: `${company} ${grade}`,
-        price: Number(document.getElementById('gPrice').value || 0), type: document.getElementById('gType').value,
-        description, accepts_cm_min: Boolean(document.getElementById('gAcceptCmMin')?.checked),
-        image_url: upG.coverUrl, images: upG.images
+        seller_id: currentUser.id,
+        title: fullTitle,
+        set_name: `${company} · ${grade}`,
+        language: document.getElementById('gLang').value,
+        condition: `${company} ${grade}`,
+        price: Number(document.getElementById('gPrice').value || 0),
+        type: document.getElementById('gType').value,
+        description,
+        accepts_cm_min: Boolean(document.getElementById('gAcceptCmMin')?.checked),
+        image_url: photoUrl
       };
-      if (isStaffUser()) {
-        if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value);
-        payload.contact_province = document.getElementById('gContactProvince')?.value || null;
-        payload.contact_name = document.getElementById('gContactName')?.value.trim() || null;
-      }
+
+      payload.images = upG.images;
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('gContactWhatsapp')?.value); payload.contact_province = document.getElementById('gContactProvince')?.value || null; payload.contact_name = document.getElementById('gContactName')?.value.trim() || null; }
       const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar gradeada: ' + error.message);
-      closeModal('gradedListingModal'); e.target.reset(); toast('Carta gradeada publicada');
+      closeModal('gradedListingModal');
+      e.target.reset();
+      toast('Carta gradeada publicada');
       loadMarket(); loadMySales();
     });
 
     document.getElementById('sealedListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const upS = await uploadMultiPhotos('sPhotoFile', null);
+      const photoUrl = upS.coverUrl;
       const fmt = document.getElementById('sFormat').value;
-      const setVal = document.getElementById('sSet')?.value.trim();
+      const baseTitle = document.getElementById('sTitle').value.trim();
+      const fullTitle = `[Sellado · ${fmt}] ${baseTitle}`;
+
       const payload = {
-        seller_id: currentUser.id, title: `[Sellado · ${fmt}] ${document.getElementById('sTitle').value.trim()}`,
-        set_name: setVal ? `${setVal} · ${fmt}` : `Sellado · ${fmt}`,
-        language: document.getElementById('sLang').value, condition: 'SEALED',
-        price: Number(document.getElementById('sPrice').value || 0), type: document.getElementById('sType').value,
-        description: document.getElementById('sDesc').value.trim(), accepts_cm_min: Boolean(document.getElementById('sAcceptCmMin')?.checked),
-        image_url: upS.coverUrl, images: upS.images
+        seller_id: currentUser.id,
+        title: fullTitle,
+        set_name: (document.getElementById('sSet')?.value.trim() ? `${document.getElementById('sSet').value.trim()} · ${fmt}` : `Sellado · ${fmt}`),
+        language: document.getElementById('sLang').value,
+        condition: 'SEALED',
+        price: Number(document.getElementById('sPrice').value || 0),
+        type: document.getElementById('sType').value,
+        description: document.getElementById('sDesc').value.trim(),
+        accepts_cm_min: Boolean(document.getElementById('sAcceptCmMin')?.checked),
+        image_url: photoUrl
       };
-      if (isStaffUser()) {
-        if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value);
-        payload.contact_province = document.getElementById('sContactProvince')?.value || null;
-        payload.contact_name = document.getElementById('sContactName')?.value.trim() || null;
-      }
+
+      payload.images = upS.images;
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') payload.contact_whatsapp = cleanPhoneDigits(document.getElementById('sContactWhatsapp')?.value); payload.contact_province = document.getElementById('sContactProvince')?.value || null; payload.contact_name = document.getElementById('sContactName')?.value.trim() || null; }
       const { error } = await insertListingWithExtras(payload);
       if (error) return toast('Error al publicar sellado: ' + error.message);
-      closeModal('sealedListingModal'); e.target.reset(); toast('Producto sellado publicado');
-      loadMarket(); loadMySales();
-    });
-
-    document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const upM = await uploadMultiPhotos('mPhotoFile', null);
-      const payload = {
-        seller_id: currentUser.id, title: document.getElementById('mTitle').value.trim(),
-        set_name: document.getElementById('mSet').value.trim() || null, language: document.getElementById('mLang').value,
-        condition: document.getElementById('mCond').value, price: Number(document.getElementById('mPrice').value || 0),
-        type: document.getElementById('mType').value, description: document.getElementById('mDesc').value.trim(),
-        contact_whatsapp: (currentProfile?.role === 'owner') ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null,
-        contact_province: isStaffUser() ? (document.getElementById('mContactProvince')?.value || null) : null,
-        contact_name: isStaffUser() ? (document.getElementById('mContactName')?.value.trim() || null) : null,
-        accepts_cm_min: Boolean(document.getElementById('mAcceptCmMin')?.checked),
-        image_url: upM.coverUrl, images: upM.images
-      };
-      const { error } = await insertListingWithExtras(payload);
-      if (error) return toast('Error: ' + error.message);
-      closeModal('manualListingModal'); e.target.reset(); toast('Carta publicada manualmente');
+      closeModal('sealedListingModal');
+      e.target.reset();
+      toast('Producto sellado publicado');
       loadMarket(); loadMySales();
     });
 
@@ -2766,34 +2985,115 @@
       const title = String(l.title || '').toLowerCase();
       const setName = String(l.set_name || '').toLowerCase();
       if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
-      if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title) || /\b(psa|bgs|cgc|ace|tag|otra)\b/.test(setName) || /·\s*(psa|bgs|cgc|ace|tag|otra)\b/i.test(String(l.title || ''))) return 'graded';
+      if (
+        /^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) ||
+        /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title) ||
+        /\b(psa|bgs|cgc|ace|tag|otra)\b/.test(setName) ||
+        /·\s*(psa|bgs|cgc|ace|tag|otra)\b/i.test(String(l.title || ''))
+      ) return 'graded';
       return 'raw';
     }
 
-    function hasSavedProvince() { return Boolean(String(currentProfile?.province || '').trim()); }
+    function openManualListingModal() {
+      if (!requirePhoneForListing()) return;
+      syncStaffListingWhatsappFields();
+      openModal('manualListingModal');
+    }
+
+    document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const upM = await uploadMultiPhotos('mPhotoFile', null);
+      const photoUrl = upM.coverUrl;
+      const contactWa = (currentProfile?.role === 'owner') ? cleanPhoneDigits(document.getElementById('mContactWhatsapp')?.value) : null;
+      const contactProv = isStaffUser() ? (document.getElementById('mContactProvince')?.value || null) : null;
+      const contactName = isStaffUser() ? (document.getElementById('mContactName')?.value.trim() || null) : null;
+      const { error } = await insertListingWithExtras({
+        seller_id: currentUser.id,
+        title: document.getElementById('mTitle').value.trim(),
+        set_name: document.getElementById('mSet').value.trim() || null,
+        language: document.getElementById('mLang').value,
+        condition: document.getElementById('mCond').value,
+        price: Number(document.getElementById('mPrice').value || 0),
+        type: document.getElementById('mType').value,
+        description: document.getElementById('mDesc').value.trim(),
+        contact_whatsapp: contactWa,
+        contact_province: contactProv,
+        contact_name: contactName,
+        accepts_cm_min: Boolean(document.getElementById('mAcceptCmMin')?.checked),
+        image_url: photoUrl,
+        images: upM.images
+      });
+      if (error) return toast('Error: ' + error.message);
+      closeModal('manualListingModal');
+      e.target.reset();
+      toast('Carta publicada manualmente');
+      loadMarket(); loadMySales();
+    });
+
+
+    function hasSavedProvince() {
+      return Boolean(String(currentProfile?.province || '').trim());
+    }
 
     function syncWhatsappSettingsUI() {
-      const verified = hasVerifiedPhone(), hasProv = hasSavedProvince();
-      const wrap = document.getElementById('profWhatsappWrap'), badge = document.getElementById('profWhatsappVerifiedBadge'), disp = document.getElementById('profWhatsappDisplay');
-      const provWrap = document.getElementById('profProvinceWrap'), provBadge = document.getElementById('profProvinceLockedBadge'), provDisp = document.getElementById('profProvinceDisplay');
+      const verified = hasVerifiedPhone();
+      const hasProv = hasSavedProvince();
+
+      const wrap = document.getElementById('profWhatsappWrap');
+      const badge = document.getElementById('profWhatsappVerifiedBadge');
+      const disp = document.getElementById('profWhatsappDisplay');
+
+      const provWrap = document.getElementById('profProvinceWrap');
+      const provBadge = document.getElementById('profProvinceLockedBadge');
+      const provDisp = document.getElementById('profProvinceDisplay');
+
       const btn = document.getElementById('profSaveBtn');
-      if (wrap) { wrap.classList.toggle('hidden', verified); wrap.style.display = verified ? 'none' : ''; }
-      if (badge) { badge.classList.toggle('hidden', !verified); badge.style.display = verified ? '' : 'none'; }
-      if (disp) { const rawP = String(currentProfile?.whatsapp_phone || ''); disp.textContent = rawP.replace(/^\+?34/, '').replace(/[^0-9]/g, '') || rawP; }
-      if (provWrap) { provWrap.classList.toggle('hidden', hasProv); provWrap.style.display = hasProv ? 'none' : ''; }
-      if (provBadge) { provBadge.classList.toggle('hidden', !hasProv); provBadge.style.display = hasProv ? '' : 'none'; }
+
+      if (wrap) {
+        wrap.classList.toggle('hidden', verified);
+        wrap.style.display = verified ? 'none' : '';
+      }
+      if (badge) {
+        badge.classList.toggle('hidden', !verified);
+        badge.style.display = verified ? '' : 'none';
+      }
+      if (disp) {
+        const rawP = String(currentProfile?.whatsapp_phone || '');
+        disp.textContent = rawP.replace(/^\+?34/, '').replace(/[^0-9]/g, '') || rawP;
+      }
+
+      if (provWrap) {
+        provWrap.classList.toggle('hidden', hasProv);
+        provWrap.style.display = hasProv ? 'none' : '';
+      }
+      if (provBadge) {
+        provBadge.classList.toggle('hidden', !hasProv);
+        provBadge.style.display = hasProv ? '' : 'none';
+      }
       if (provDisp) provDisp.textContent = currentProfile?.province || '';
-      const waInput = document.getElementById('profWhatsapp'), provSelect = document.getElementById('profProvince');
+
+      const waInput = document.getElementById('profWhatsapp');
+      const provSelect = document.getElementById('profProvince');
       if (waInput) waInput.disabled = verified;
       if (provSelect) provSelect.disabled = hasProv;
+
       if (btn) {
-        if (verified && hasProv) { btn.classList.add('hidden'); btn.style.display = 'none'; }
-        else { btn.classList.remove('hidden'); btn.style.display = ''; btn.textContent = verified ? 'Guardar provincia' : (hasProv ? 'Guardar WhatsApp' : 'Guardar ajustes'); }
+        if (verified && hasProv) {
+          btn.classList.add('hidden');
+          btn.style.display = 'none';
+        } else {
+          btn.classList.remove('hidden');
+          btn.style.display = '';
+          btn.textContent = verified ? 'Guardar provincia' : (hasProv ? 'Guardar WhatsApp' : 'Guardar ajustes');
+        }
       }
     }
 
     async function loadSettings() {
-      if (!currentUser) { document.getElementById('wishlistGrid').innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tu configuración.</p>'; return; }
+      if (!currentUser) {
+        document.getElementById('wishlistGrid').innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tu configuración.</p>';
+        return;
+      }
       const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
       if (prof) {
         currentProfile = prof;
@@ -2807,9 +3107,11 @@
     document.getElementById('profileForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return;
-      const alreadyVerified = hasVerifiedPhone(), alreadyHasProv = hasSavedProvince();
+      const alreadyVerified = hasVerifiedPhone();
+      const alreadyHasProv = hasSavedProvince();
       const updatePayload = {};
       let cleanPhone = currentProfile?.whatsapp_phone || null;
+
       if (!alreadyVerified) {
         cleanPhone = document.getElementById('profWhatsapp').value.replace(/[^0-9]/g, '') || null;
         if (cleanPhone) {
@@ -2827,24 +3129,38 @@
         const cleanProv = document.getElementById('profProvince').value || null;
         if (cleanProv) updatePayload.province = cleanProv;
       }
-      if (Object.keys(updatePayload).length === 0) { syncWhatsappSettingsUI(); return toast('Los datos ya están guardados y no son editables.'); }
+      if (Object.keys(updatePayload).length === 0) {
+        syncWhatsappSettingsUI();
+        return toast('Los datos ya están guardados y no son editables.');
+      }
+
       const { error } = await sb.from('profiles').update(updatePayload).eq('id', currentUser.id);
-      if (error) return toast(/duplicate|unique|asociado a otra cuenta|whatsapp_phone/i.test(error.message || '') ? 'Ese número de WhatsApp ya está asociado a otra cuenta.' : 'Error al guardar: ' + error.message);
+      if (error) {
+        if (/duplicate|unique|asociado a otra cuenta|whatsapp_phone/i.test(error.message || '')) {
+          return toast('Ese número de WhatsApp ya está asociado a otra cuenta.');
+        }
+        return toast('Error al guardar: ' + error.message);
+      }
       currentProfile = { ...currentProfile, ...updatePayload };
-      syncWhatsappSettingsUI(); renderAuthArea();
+      syncWhatsappSettingsUI();
+      renderAuthArea();
       toast(!alreadyVerified && cleanPhone ? 'Ajustes guardados · Rol: Teléfono verificado' : 'Ajustes guardados');
     });
 
     function buildWhatsAppUrl(phone, cardTitle = '') {
       const digits = String(phone || '').replace(/[^0-9]/g, '');
       if (!digits) return null;
-      return `https://wa.me/${digits}?text=${encodeURIComponent(`Hola! Vi tu carta "${cardTitle}" en PokéNodo, ¿sigue disponible?`)}`;
+      const text = encodeURIComponent(`Hola! Vi tu carta "${cardTitle}" en PokéNodo, ¿sigue disponible?`);
+      return `https://wa.me/${digits}?text=${text}`;
     }
 
     function openSellerListingDetail(id) {
       const item = (window._sellerListingsCache || []).find(x => String(x.id) === String(id));
-      if (item && !marketListingsCache.some(x => String(x.id) === String(id))) marketListingsCache = [item, ...marketListingsCache];
-      closeModal('sellerModal'); openListingDetail(id);
+      if (item && !marketListingsCache.some(x => String(x.id) === String(id))) {
+        marketListingsCache = [item, ...marketListingsCache];
+      }
+      closeModal('sellerModal');
+      openListingDetail(id);
     }
 
     async function openSellerProfile(sellerId, listingTitle = '', overridePhone = '') {
@@ -2855,7 +3171,10 @@
         sb.from('marketplace_listings').select('*').eq('seller_id', sellerId).eq('status', 'active').order('created_at', { ascending: false })
       ]);
       const verifiedViewer = canViewSellerIdentity();
-      document.getElementById('sellerHeader').innerHTML = `<h3 class="text-lg font-bold">${verifiedViewer ? (prof?.username || 'Vendedor') : 'Vendedor protegido'}</h3>${prof && verifiedViewer ? roleBadge(prof) : ''}`;
+      document.getElementById('sellerHeader').innerHTML = `
+        <h3 class="text-lg font-bold">${verifiedViewer ? (prof?.username || 'Vendedor') : 'Vendedor protegido'}</h3>
+        ${prof && verifiedViewer ? roleBadge(prof) : ''}
+      `;
       const contacts = [];
       if (prof?.telegram_handle) contacts.push(`Telegram: @${prof.telegram_handle.replace(/^@/, '')}`);
       const canSeeWhatsApp = Boolean(currentUser && hasVerifiedPhone());
@@ -2865,7 +3184,11 @@
       const waActionHtml = !canSeeWhatsApp
         ? `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 font-semibold">Verifica tu teléfono para ver el WhatsApp</span>`
         : (waUrl
-          ? `<div class="ml-auto flex flex-wrap items-center gap-2"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-[11px]">${displayPhone || rawPhone}</span><button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-slate-800 hover:bg-slate-100 text-[11px]">Copiar nº</button><a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a></div>`
+          ? `<div class="ml-auto flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono text-[11px]">${displayPhone || rawPhone}</span>
+              <button type="button" onclick="copyCode('${displayPhone || rawPhone}')" class="px-2.5 py-1 rounded-lg border border-zinc-700 text-slate-800 hover:bg-slate-100 text-[11px]">Copiar nº</button>
+              <a href="${waUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold hover:bg-emerald-400 transition">WhatsApp</a>
+             </div>`
           : `<span class="ml-auto text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-zinc-700">Sin WhatsApp en perfil</span>`);
       const volMap = await fetchSellerVolumeMap();
       const vStats = volMap.get(String(sellerId)) || {};
@@ -2874,122 +3197,338 @@
       const rAvg = Number(vStats.rating_avg || prof?.rating_avg || 0);
       const rCnt = Math.max(Number(prof?.rating_count || 0), Number(vStats.approved_reviews || 0));
       const tier = computeSellerTier(volEur, tradesCnt, rAvg, rCnt);
-      document.getElementById('sellerMeta').innerHTML = `${sellerTierBadgeHtml(tier)}<span>Volumen: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span>${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}<span>Valoración: <strong class="text-amber-700">${rCnt > 0 ? rAvg.toFixed(2) + ' ★' : 'Sin nota'}</strong> <span class="text-slate-500">(${rCnt} val.)</span></span><span>Intercambios: <strong class="text-slate-800">${tradesCnt}</strong></span><span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}${waActionHtml}`;
+      document.getElementById('sellerMeta').innerHTML = `
+        ${sellerTierBadgeHtml(tier)}
+        <span>Volumen: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span>
+        ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
+        <span>Valoración: <strong class="text-amber-700">${rCnt > 0 ? rAvg.toFixed(2) + ' ★' : 'Sin nota'}</strong> <span class="text-slate-500">(${rCnt} val.)</span></span>
+        <span>Intercambios: <strong class="text-slate-800">${tradesCnt}</strong></span>
+        <span>Publicaciones activas: <strong class="text-brand-400">${listings?.length ?? 0}</strong></span>
+        ${contacts.length ? `<span class="text-sky-400">${contacts.join(' · ')}</span>` : ''}
+        ${waActionHtml}
+      `;
       const revEl = document.getElementById('sellerReviewsList');
       if (revEl) {
+        revEl.innerHTML = '<p class="text-slate-500">Cargando valoraciones...</p>';
         try {
-          const { data: revs, error: revErr } = await sb.from('trade_confirmations').select('rating, comment, confirmed_at, review_status, buyer:profiles!trade_confirmations_buyer_id_fkey(username)').eq('seller_id', sellerId).eq('status', 'confirmed').eq('review_status', 'approved').order('confirmed_at', { ascending: false }).limit(12);
-          if (revErr || !revs?.length) revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>';
-          else revEl.innerHTML = revs.map(rv => `<div class="rounded-lg border border-slate-200 bg-white px-3 py-2 flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-slate-900">${escapeHtmlSug(rv.buyer?.username || 'Comprador')} · <span class="text-amber-700">${rv.rating || 5} ★</span></p><p class="text-slate-600">${escapeHtmlSug(rv.comment || 'Trato confirmado')}</p></div><span class="text-[10px] text-slate-400 shrink-0">${rv.confirmed_at ? new Date(rv.confirmed_at).toLocaleDateString('es-ES') : ''}</span></div>`).join('');
-        } catch (_) { revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>'; }
+          const { data: revs, error: revErr } = await sb
+            .from('trade_confirmations')
+            .select('rating, comment, confirmed_at, review_status, buyer:profiles!trade_confirmations_buyer_id_fkey(username)')
+            .eq('seller_id', sellerId)
+            .eq('status', 'confirmed')
+            .eq('review_status', 'approved')
+            .order('confirmed_at', { ascending: false })
+            .limit(12);
+          if (revErr || !revs?.length) {
+            revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>';
+          } else {
+            revEl.innerHTML = revs.map(rv => `
+              <div class="rounded-lg border border-slate-200 bg-white px-3 py-2 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-semibold text-slate-900">${escapeHtmlSug(rv.buyer?.username || 'Comprador')} · <span class="text-amber-700">${rv.rating || 5} ★</span></p>
+                  <p class="text-slate-600">${escapeHtmlSug(rv.comment || 'Trato confirmado')}</p>
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">${rv.confirmed_at ? new Date(rv.confirmed_at).toLocaleDateString('es-ES') : ''}</span>
+              </div>
+            `).join('');
+          }
+        } catch (_) {
+          revEl.innerHTML = '<p class="text-slate-500">Sin valoraciones verificadas todavía.</p>';
+        }
       }
       window._sellerListingsCache = listings || [];
       const grid = document.getElementById('sellerListingsGrid');
-      if (!listings?.length) { grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>'; return; }
-      grid.innerHTML = listings.map(l => `<div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}<div><p class="text-xs font-semibold truncate">${l.title}</p><p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p></div>${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${l.description}</p>` : ''}</div>`).join('');
+      if (!listings?.length) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
+        return;
+      }
+      grid.innerHTML = listings.map(l => `
+        <div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
+          <div>
+            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p>
+          </div>
+          ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${l.description}</p>` : ''}
+        </div>
+      `).join('');
     }
 
+    // MERCADILLO C2C
     let marketViewMode = '3x3';
     function toggleMarketView() {
       if (marketViewMode === '3x3') marketViewMode = '9x9';
       else if (marketViewMode === '9x9') marketViewMode = 'list';
       else marketViewMode = '3x3';
-      const grid = document.getElementById('marketGrid'), btn = document.getElementById('marketViewBtn');
-      if (marketViewMode === '3x3') { grid.className = 'binder-grid-3x3'; if (btn) btn.textContent = 'Vista: 3x3'; }
-      else if (marketViewMode === '9x9') { grid.className = 'binder-grid-9x9'; if (btn) btn.textContent = 'Vista: 9x9'; }
-      else { grid.className = 'flex flex-col gap-2'; if (btn) btn.textContent = 'Vista: Lista'; }
+
+      const grid = document.getElementById('marketGrid');
+      const btn = document.getElementById('marketViewBtn');
+      if (marketViewMode === '3x3') {
+        grid.className = 'binder-grid-3x3';
+        if (btn) btn.textContent = 'Vista: 3x3';
+      } else if (marketViewMode === '9x9') {
+        grid.className = 'binder-grid-9x9';
+        if (btn) btn.textContent = 'Vista: 9x9';
+      } else {
+        grid.className = 'flex flex-col gap-2';
+        if (btn) btn.textContent = 'Vista: Lista';
+      }
       applyMarketFilters();
     }
 
-    let marketListingsCache = [], wishlistNamesCache = new Set();
+    let marketListingsCache = [];
+    let wishlistNamesCache = new Set();
 
     function populateProvinceSelects() {
       const opts = SPAIN_PROVINCES.map(p => `<option value="${p}">${p}</option>`).join('');
-      ['fProvince', 'authProvince', 'profProvince'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && el.options.length <= 1) el.insertAdjacentHTML('beforeend', opts);
-      });
+      const f = document.getElementById('fProvince');
+      const a = document.getElementById('authProvince');
+      const p = document.getElementById('profProvince');
+      if (f && f.options.length <= 1) f.insertAdjacentHTML('beforeend', opts);
+      if (a && a.options.length <= 1) a.insertAdjacentHTML('beforeend', opts);
+      if (p && p.options.length <= 1) p.insertAdjacentHTML('beforeend', opts);
     }
 
-    function setPricePreset(minV, maxV) { document.getElementById('fMinPrice').value = minV; document.getElementById('fMaxPrice').value = maxV; applyMarketFilters(); }
+    function setPricePreset(minV, maxV) {
+      document.getElementById('fMinPrice').value = minV;
+      document.getElementById('fMaxPrice').value = maxV;
+      applyMarketFilters();
+    }
+
     function resetMarketFilters() {
-      ['fSearch','fMinPrice','fMaxPrice','fCategory','fType','fLang','fCond','fProvince'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['fSearch','fMinPrice','fMaxPrice','fCategory','fType','fLang','fCond','fProvince'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       document.getElementById('fSort').value = 'recent';
       document.getElementById('fWishlistOnly').checked = false;
-      const cmChk = document.getElementById('fCmMinOnly'); if (cmChk) cmChk.checked = false;
-      const htChk = document.getElementById('fHandTradeOnly'); if (htChk) htChk.checked = false;
+      const cmChk = document.getElementById('fCmMinOnly');
+      if (cmChk) cmChk.checked = false;
+      const htChk = document.getElementById('fHandTradeOnly');
+      if (htChk) htChk.checked = false;
       applyMarketFilters();
     }
 
     function isWishlistMatch(title) {
       const t = String(title || '').toLowerCase();
-      for (const name of wishlistNamesCache) { if (name && t.includes(name)) return true; }
+      for (const name of wishlistNamesCache) {
+        if (name && t.includes(name)) return true;
+      }
       return false;
     }
 
     async function loadMarket() {
       populateProvinceSelects();
       const grid = document.getElementById('marketGrid');
-      if (!marketListingsCache.length && grid) grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando mercadillo...</p>';
-      let listingsRes = await sb.from('marketplace_listings').select('*, profiles(username, role, province)').in('status', ['active', 'reserved']).order('created_at', { ascending: false });
-      if (listingsRes.error || !listingsRes.data || listingsRes.data.length === 0) {
-        const fb = await sb.from('marketplace_listings').select('*').in('status', ['active', 'reserved']).order('created_at', { ascending: false });
-        if (!fb.error && (fb.data?.length || listingsRes.error)) listingsRes = fb;
+      if (!marketListingsCache.length && grid) {
+        grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando mercadillo...</p>';
       }
-      const wishRes = currentUser ? await sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id) : { data: [] };
-      if (listingsRes.error) { if (!marketListingsCache.length && grid) grid.innerHTML = `<p class="text-red-700 text-sm col-span-full">Error: ${listingsRes.error.message}</p>`; return; }
+
+      let listingsRes = await sb
+        .from('marketplace_listings')
+        .select('*, profiles(username, role, province)')
+        .in('status', ['active', 'reserved'])
+        .order('created_at', { ascending: false });
+
+      if (listingsRes.error || !listingsRes.data || listingsRes.data.length === 0) {
+        const fallbackRes = await sb
+          .from('marketplace_listings')
+          .select('*')
+          .in('status', ['active', 'reserved'])
+          .order('created_at', { ascending: false });
+        if (!fallbackRes.error && (fallbackRes.data?.length || listingsRes.error)) {
+          listingsRes = fallbackRes;
+        }
+      }
+
+      if (listingsRes.error || !listingsRes.data || listingsRes.data.length === 0) {
+        try {
+          const restUrl = `${SUPABASE_URL}/rest/v1/marketplace_listings?select=*&status=in.(active,reserved)&order=created_at.desc`;
+          const r = await fetch(restUrl, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          });
+          if (r.ok) {
+            const restData = await r.json();
+            if (Array.isArray(restData) && restData.length) {
+              listingsRes = { data: restData, error: null };
+            }
+          }
+        } catch (_) {}
+      }
+
+      const wishRes = currentUser
+        ? await sb.from('wishlist_cards').select('card_name').eq('user_id', currentUser.id)
+        : { data: [] };
+
+      if (listingsRes.error) {
+        if (!marketListingsCache.length && grid) {
+          grid.innerHTML = `<p class="text-red-700 text-sm col-span-full">Error: ${listingsRes.error.message}</p>`;
+        }
+        return;
+      }
+
       const rows = listingsRes.data || [];
+      const missingIds = [...new Set(rows.filter(r => !r.profiles && r.seller_id).map(r => r.seller_id))];
+      if (missingIds.length) {
+        try {
+          const { data: profs } = await sb
+            .from('profiles')
+            .select('id, username, role, province')
+            .in('id', missingIds);
+          if (profs?.length) {
+            const pMap = new Map(profs.map(p => [p.id, p]));
+            rows.forEach(r => {
+              if (!r.profiles && pMap.has(r.seller_id)) {
+                r.profiles = pMap.get(r.seller_id);
+              }
+            });
+          }
+        } catch (_) {}
+      }
       const nowTs = Date.now();
-      marketListingsCache = rows.filter(r => { if (!r.expires_at) return true; const exp = Date.parse(r.expires_at); return Number.isNaN(exp) ? true : exp > nowTs; });
+      marketListingsCache = rows.filter(r => {
+        if (!r.expires_at) return true;
+        const exp = Date.parse(r.expires_at);
+        return Number.isNaN(exp) ? true : exp > nowTs;
+      });
       wishlistNamesCache = new Set((wishRes?.data || []).map(w => String(w.card_name || '').trim().toLowerCase()).filter(Boolean));
       applyMarketFilters();
     }
 
+
+    // -------- NOTIFICACIONES (CAMPANA WISHLIST) --------
     let userNotifsCache = [];
-    function toggleNotifDropdown() { const dd = document.getElementById('notifDropdown'); if (dd) { dd.classList.toggle('hidden'); if (!dd.classList.contains('hidden')) loadNotifications(); } }
+
+    function toggleNotifDropdown() {
+      const dd = document.getElementById('notifDropdown');
+      if (!dd) return;
+      dd.classList.toggle('hidden');
+      if (!dd.classList.contains('hidden')) loadNotifications();
+    }
+
     async function loadNotifications() {
       if (!currentUser) return;
-      try { const { data, error } = await sb.from('user_notifications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(30); if (!error) { userNotifsCache = data || []; renderNotifications(); } } catch (_) {}
+      try {
+        const { data, error } = await sb
+          .from('user_notifications')
+          .select('*')
+          .eq('user_id', currentUser.id)
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (error) return;
+        userNotifsCache = data || [];
+        renderNotifications();
+      } catch (_) {}
     }
+
     function renderNotifications() {
-      const badge = document.getElementById('notifBadge'), listEl = document.getElementById('notifList');
+      const badge = document.getElementById('notifBadge');
+      const listEl = document.getElementById('notifList');
       const unread = userNotifsCache.filter(n => !n.is_read).length;
-      if (badge) { badge.textContent = unread > 9 ? '9+' : String(unread); badge.classList.toggle('hidden', unread === 0); }
+      if (badge) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
       if (!listEl) return;
-      if (!userNotifsCache.length) { listEl.innerHTML = '<p class="p-4 text-slate-500 text-center">Sin notificaciones aún.</p>'; return; }
-      listEl.innerHTML = userNotifsCache.map(n => `<button type="button" onclick="openNotification('${n.id}', '${n.listing_id || ''}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition ${n.is_read ? 'opacity-70' : 'bg-amber-50/70'}"><p class="font-semibold text-slate-900 ${n.is_read ? '' : 'text-red-700'}">${n.title}</p>${n.message ? `<p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>` : ''}<p class="text-[10px] text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('es-ES')}</p></button>`).join('');
+      if (!userNotifsCache.length) {
+        listEl.innerHTML = '<p class="p-4 text-slate-500 text-center">Sin notificaciones aún.</p>';
+        return;
+      }
+      listEl.innerHTML = userNotifsCache.map(n => `
+        <button type="button" onclick="openNotification('${n.id}', '${n.listing_id || ''}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition ${n.is_read ? 'opacity-70' : 'bg-amber-50/70'}">
+          <p class="font-semibold text-slate-900 ${n.is_read ? '' : 'text-red-700'}">${n.title}</p>
+          ${n.message ? `<p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>` : ''}
+          <p class="text-[10px] text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('es-ES')}</p>
+        </button>
+      `).join('');
     }
+
     async function openNotification(notifId, listingId) {
-      try { await sb.from('user_notifications').update({ is_read: true }).eq('id', notifId); } catch (_) {}
+      try {
+        await sb.from('user_notifications').update({ is_read: true }).eq('id', notifId);
+        const item = userNotifsCache.find(n => n.id === notifId);
+        if (item) item.is_read = true;
+        renderNotifications();
+      } catch (_) {}
       document.getElementById('notifDropdown')?.classList.add('hidden');
-      if (listingId) { if (!marketListingsCache.some(l => String(l.id) === String(listingId))) await loadMarket(); openListingDetail(listingId); }
+      if (listingId) {
+        if (!marketListingsCache.some(l => String(l.id) === String(listingId))) {
+          await loadMarket();
+        }
+        openListingDetail(listingId);
+      }
     }
+
     async function markAllNotifsRead() {
       if (!currentUser) return;
       await sb.from('user_notifications').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
-      userNotifsCache.forEach(n => n.is_read = true); renderNotifications();
+      userNotifsCache.forEach(n => n.is_read = true);
+      renderNotifications();
     }
 
+    // -------- OFERTA RÁPIDA POR WHATSAPP --------
     let activeDetailListing = null;
-    function applyOfferDiscount(mult) { if (activeDetailListing && Number(activeDetailListing.price || 0) > 0) document.getElementById('ldOfferInput').value = (Number(activeDetailListing.price) * mult).toFixed(2); }
+    function applyOfferDiscount(mult) {
+      if (!activeDetailListing) return;
+      const base = Number(activeDetailListing.price || 0);
+      if (base <= 0) return;
+      document.getElementById('ldOfferInput').value = (base * mult).toFixed(2);
+    }
+
     async function sendOfferWhatsApp(listing) {
-      if (!currentUser) { closeModal('listingDetailModal'); return openAuthModal('login'); }
-      if (!hasVerifiedPhone()) { toast('Verifica tu número de WhatsApp en Ajustes para poder contactar o hacer ofertas.'); closeModal('listingDetailModal'); return showTab('settings'); }
+      if (!currentUser) {
+        toast('Inicia sesión para poder contactar por WhatsApp con el vendedor.');
+        closeModal('listingDetailModal');
+        return openAuthModal('login');
+      }
+      if (!hasVerifiedPhone()) {
+        toast('Verifica tu número de WhatsApp en Ajustes para poder contactar o hacer ofertas.');
+        closeModal('listingDetailModal');
+        return showTab('settings');
+      }
       const offerVal = Number(document.getElementById('ldOfferInput').value || 0);
       if (offerVal <= 0) return toast('Introduce un precio de oferta válido.');
       let phone = listing.contact_whatsapp || listing.profiles?.whatsapp_phone || '';
-      if (!phone && listing.seller_id) { const { data: prof } = await sb.from('profiles').select('whatsapp_phone').eq('id', listing.seller_id).maybeSingle(); phone = prof?.whatsapp_phone || ''; }
+      if (!phone && listing.seller_id) {
+        const { data: prof } = await sb.from('profiles').select('whatsapp_phone').eq('id', listing.seller_id).maybeSingle();
+        phone = prof?.whatsapp_phone || '';
+      }
       const digits = String(phone).replace(/[^0-9]/g, '');
       if (!digits) return toast('Este vendedor aún no tiene WhatsApp en su perfil.');
-      window.open(`https://wa.me/${digits}?text=${encodeURIComponent(`Hola! Te hago una oferta de ${offerVal.toFixed(2)} € por tu carta "${listing.title}" en PokéNodo. ¿Te encaja?`)}`, '_blank', 'noopener');
+      const msg = encodeURIComponent(`Hola! Te hago una oferta de ${offerVal.toFixed(2)} € por tu carta "${listing.title}" en PokéNodo. ¿Te encaja?`);
+      window.open(`https://wa.me/${digits}?text=${msg}`, '_blank', 'noopener');
     }
 
+    // -------- REPORTES Y MODERACIÓN --------
     async function reportListing(listingId, presetReason = '') {
       if (!currentUser) return openAuthModal('login');
+      try {
+        const { data: existing } = await sb
+          .from('listing_reports')
+          .select('id')
+          .eq('listing_id', listingId)
+          .eq('reporter_id', currentUser.id)
+          .maybeSingle();
+        if (existing) {
+          return toast('Ya has reportado este anuncio anteriormente (1 reporte por usuario).');
+        }
+      } catch (_) {}
       const reason = presetReason || prompt('Motivo del reporte (ej. Sin foto real, Precio erróneo, Duplicado, Posible estafa):');
       if (!reason || !reason.trim()) return;
-      const { error } = await sb.from('listing_reports').insert({ listing_id: listingId, reporter_id: currentUser.id, reason: reason.trim() });
-      if (error) return toast('Error al reportar: ' + error.message);
+      const { error } = await sb.from('listing_reports').insert({
+        listing_id: listingId,
+        reporter_id: currentUser.id,
+        reason: reason.trim()
+      });
+      if (error) {
+        if (/duplicate|unique/i.test(error.message || '')) {
+          return toast('Ya has reportado este anuncio anteriormente (1 reporte por usuario).');
+        }
+        return toast('Error al reportar: ' + error.message);
+      }
       toast('Reporte enviado a moderación');
     }
 
@@ -2997,76 +3536,671 @@
       if (!listingId) return;
       let item = marketListingsCache.find(x => String(x.id) === String(listingId));
       if (!item) {
-        const { data } = await sb.from('marketplace_listings').select('*, profiles(username, role, province, whatsapp_phone)').eq('id', listingId).maybeSingle();
-        if (data) { item = data; marketListingsCache = [data, ...marketListingsCache.filter(x => String(x.id) !== String(listingId))]; }
+        try {
+          const { data } = await sb
+            .from('marketplace_listings')
+            .select('*, profiles(username, role, province, whatsapp_phone)')
+            .eq('id', listingId)
+            .maybeSingle();
+          if (data) {
+            item = data;
+            marketListingsCache = [data, ...marketListingsCache.filter(x => String(x.id) !== String(listingId))];
+          }
+        } catch (_) {}
       }
-      if (!item) return toast('No se encontró el anuncio.');
+      if (!item) {
+        return toast('No se encontró el anuncio (puede haber sido eliminado).');
+      }
       openListingDetail(listingId);
     }
 
     async function loadModReports() {
       const body = document.getElementById('modReportsBody');
-      if (!body || !['owner', 'mod'].includes(currentProfile?.role)) return;
+      if (!body) return;
+      if (!['owner', 'mod'].includes(currentProfile?.role)) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin permisos de moderación.</td></tr>';
+        return;
+      }
+
       const repFilter = document.getElementById('modReportsFilter')?.value || 'active';
-      const { data, error } = await sb.from('listing_reports').select('*, marketplace_listings(title, status)').order('created_at', { ascending: false }).limit(100);
-      if (error) { body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-red-700">${error.message}</td></tr>`; return; }
-      const rows = (data || []).filter(r => repFilter === 'active' ? !r.is_archived : (repFilter === 'archived' ? Boolean(r.is_archived) : true));
-      if (!rows.length) { body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">Sin reportes.</td></tr>'; return; }
-      body.innerHTML = rows.map(r => `<tr><td class="px-4 py-2.5 font-medium"><button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="text-left text-red-700 hover:underline font-semibold">${r.marketplace_listings?.title || r.listing_id}</button></td><td class="px-4 py-2.5 text-xs text-slate-700">${r.reason}</td><td class="px-4 py-2.5 text-xs">${r.status}</td><td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap"><button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold">Ver</button>${r.status === 'open' ? `<button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', true)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Retirar</button><button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', false)" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px]">Descartar</button>` : (!r.is_archived ? `<button type="button" onclick="archiveReport('${r.id}')" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px] font-semibold">Eliminar</button>` : '<span class="text-[10px] text-slate-500">Archivado</span>')}</td></tr>`).join('');
+      let res = await sb
+        .from('listing_reports')
+        .select('*, marketplace_listings(title, status)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (res.error) {
+        res = await sb
+          .from('listing_reports')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50);
+      }
+
+      if (res.error) {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-red-700">Error al leer reportes: ${res.error.message}</td></tr>`;
+        return;
+      }
+
+      const allData = res.data || [];
+      const data = allData.filter(r => {
+        const archived = Boolean(r.is_archived);
+        if (repFilter === 'active') return !archived;
+        if (repFilter === 'archived') return archived;
+        return true;
+      });
+      if (!data.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">Sin reportes pendientes.</td></tr>';
+        return;
+      }
+
+      const missingIds = [...new Set(data.filter(r => !r.marketplace_listings?.title && r.listing_id).map(r => r.listing_id))];
+      const titleMap = new Map();
+      if (missingIds.length) {
+        try {
+          const { data: listings } = await sb
+            .from('marketplace_listings')
+            .select('id, title, status')
+            .in('id', missingIds);
+          (listings || []).forEach(l => titleMap.set(String(l.id), l));
+        } catch (_) {}
+      }
+
+      body.innerHTML = data.map(r => {
+        const linked = r.marketplace_listings || titleMap.get(String(r.listing_id));
+        const title = linked?.title || r.listing_id;
+        const stBadge = linked?.status && linked.status !== 'active'
+          ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">${linked.status}</span>`
+          : '';
+        return `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">
+            <button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="text-left text-red-700 hover:text-red-900 hover:underline font-semibold">
+              ${title}
+            </button>${stBadge}
+          </td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${r.reason}</td>
+          <td class="px-4 py-2.5 text-xs">${r.status}</td>
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="inspectReportedListing('${r.listing_id}')" class="px-2 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold">Ver</button>
+            ${r.status === 'open' ? `<button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', true)" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Retirar</button>
+            <button type="button" onclick="resolveReport('${r.id}', '${r.listing_id}', false)" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px]">Descartar</button>` : (!r.is_archived ? `<button type="button" onclick="archiveReport('${r.id}')" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-semibold">Eliminar</button>` : `<span class="text-[10px] text-slate-500">Archivado</span>`)}
+          </td>
+        </tr>
+      `;
+      }).join('');
     }
 
     async function archiveReport(reportId) {
-      const { error } = await sb.from('listing_reports').update({ is_archived: true, archived_at: new Date().toISOString(), archived_by: currentUser?.id || null }).eq('id', reportId);
-      if (error) return toast('Error: ' + error.message);
-      toast('Reporte archivado'); loadModReports();
+      const { error } = await sb
+        .from('listing_reports')
+        .update({ is_archived: true, archived_at: new Date().toISOString(), archived_by: currentUser?.id || null })
+        .eq('id', reportId);
+      if (error) {
+        if (/is_archived/i.test(error.message || '')) {
+          return toast('Ejecuta pokenodo_v3_56_migration.sql para archivar reportes en registro.');
+        }
+        return toast('Error al archivar reporte: ' + error.message);
+      }
+      toast('Reporte eliminado de la vista (guardado en el registro)');
+      loadModReports();
     }
 
     async function resolveReport(reportId, listingId, doRemove) {
-      if (doRemove) await sb.from('marketplace_listings').update({ status: 'removed', removed_by: currentUser?.id, removal_reason: 'Reporte aceptado' }).eq('id', listingId);
+      if (doRemove) {
+        await sb.from('marketplace_listings').update({ status: 'removed', removed_by: currentUser?.id, removal_reason: 'Reporte aceptado' }).eq('id', listingId);
+      }
       await sb.from('listing_reports').update({ status: doRemove ? 'resolved' : 'dismissed' }).eq('id', reportId);
-      toast(doRemove ? 'Anuncio retirado' : 'Reporte descartado'); loadModReports(); loadMarket();
+      toast(doRemove ? 'Anuncio retirado y reporte resuelto' : 'Reporte descartado');
+      loadModReports();
+      loadMarket();
     }
 
+
+    // -------- COMPARTIR ANUNCIO --------
     async function shareListing(id, title = '') {
       const url = `${window.location.origin}${window.location.pathname}?listing=${encodeURIComponent(id)}`;
       await navigator.clipboard.writeText(url).catch(() => {});
-      if (navigator.share) navigator.share({ title: `PokéNodo — ${title}`, url }).catch(() => {});
+      if (navigator.share) {
+        navigator.share({ title: `PokéNodo — ${title}`, url }).catch(() => {});
+      }
       toast('Enlace del anuncio copiado');
     }
 
+    // -------- CÓDIGO DE UN SOLO USO + HISTORIAL + VALORACIONES --------
     document.getElementById('tradeRedeemForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentUser) return openAuthModal('login');
       const code = document.getElementById('tradeCodeInput').value.trim().toUpperCase();
       const rating = Number(document.getElementById('tradeRatingInput').value || 5);
       const comment = document.getElementById('tradeCommentInput').value.trim();
+      try {
+        const { data: recentSame } = await sb
+          .from('trade_confirmations')
+          .select('id, seller_id, sale_price, confirmed_at')
+          .eq('buyer_id', currentUser.id)
+          .eq('status', 'confirmed')
+          .order('confirmed_at', { ascending: false })
+          .limit(10);
+        const { data: codeRow } = await sb
+          .from('trade_confirmations')
+          .select('seller_id, sale_price')
+          .eq('trade_code', code)
+          .maybeSingle();
+        if (codeRow && String(codeRow.seller_id) === String(currentUser.id)) {
+          await logSecurityAudit('self_trade_attempt', currentUser.id, { code });
+          return toast('No puedes confirmar tu propio código de venta.');
+        }
+        const repeatCount = (recentSame || []).filter(r => String(r.seller_id) === String(codeRow?.seller_id || '')).length;
+        if (codeRow && repeatCount >= 3) {
+          await logSecurityAudit('repeat_trade_flag', codeRow.seller_id, { code, repeat_count: repeatCount });
+          toast('Aviso: tratos repetidos entre mismas cuentas quedan bajo revisión de moderación.');
+        }
+      } catch (_) {}
       const isLotCode = code.startsWith(POKENODO_CONFIG.lotCodePrefix);
-      const { data, error } = await sb.rpc(isLotCode ? 'confirm_lot_by_code' : 'confirm_trade_by_code', { p_code: code, p_rating: rating, p_comment: comment });
+      const rpcName = isLotCode ? 'confirm_lot_by_code' : 'confirm_trade_by_code';
+      const { data, error } = await sb.rpc(rpcName, {
+        p_code: code,
+        p_rating: rating,
+        p_comment: comment
+      });
       if (error) return toast('Error: ' + error.message);
       if (!data?.ok) return toast(data?.error || 'No se pudo confirmar el código');
-      e.target.reset(); toast('Trato confirmado. Valoración enviada a moderación.');
-      loadSalesHistory(); loadMySales(); loadMarket();
+      e.target.reset();
+      toast(isLotCode
+        ? `Lote confirmado (${Number(data.total_price || 0).toFixed(2)} €). Valoración enviada a moderación.`
+        : 'Trato confirmado. Valoración enviada a moderación.');
+      loadSalesHistory();
+      loadMySales();
+      loadMarket();
     });
 
     async function loadSalesHistory() {
       const el = document.getElementById('salesHistoryList');
       if (!el || !currentUser) return;
-      const { data, error } = await sb.from('trade_confirmations').select('*, marketplace_listings(title)').or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`).order('created_at', { ascending: false }).limit(25);
-      if (error || !data?.length) { el.innerHTML = '<p class="text-slate-500">Sin ventas registradas aún.</p>'; return; }
-      el.innerHTML = data.map(t => `<div class="rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-semibold text-slate-900 truncate">${t.marketplace_listings?.title || 'Anuncio'}</p><p class="text-[11px] text-slate-500">Código: <span class="font-mono">${t.trade_code || '—'}</span> · ${Number(t.sale_price || 0).toFixed(2)} €</p></div><span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span></div>`).join('');
+      const { data: lotsData } = await sb
+        .from('lot_trades')
+        .select('*')
+        .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false })
+        .limit(15);
+      const { data, error } = await sb
+        .from('trade_confirmations')
+        .select('*, marketplace_listings(title)')
+        .or(`seller_id.eq.${currentUser.id},buyer_id.eq.${currentUser.id}`)
+        .order('created_at', { ascending: false })
+        .limit(25);
+      if (error) {
+        el.innerHTML = '<p class="text-slate-500">Ejecuta pokenodo_v3_34_migration.sql para ver el historial.</p>';
+        return;
+      }
+      if (!data?.length) {
+        el.innerHTML = '<p class="text-slate-500">Sin ventas registradas aún.</p>';
+        return;
+      }
+      const lotRows = (lotsData || []).filter(l => l.status !== 'confirmed').map(l => `
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 truncate">Lote (${(l.listing_ids || []).length} artículos)</p>
+            <p class="text-[11px] text-slate-600">Código: <span class="font-mono">${escapeHtmlSug(l.lot_code)}</span> · ${Number(l.total_price || 0).toFixed(2)} €</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="copyCode('${escapeHtmlSug(l.lot_code)}')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 text-[10px] font-semibold">Copiar</button>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">Pendiente</span>
+          </div>
+        </div>
+      `);
+      const tradeRows = data.map(t => `
+        <div class="rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-900 truncate">${t.marketplace_listings?.title || 'Anuncio'}</p>
+            <p class="text-[11px] text-slate-500">Código: <span class="font-mono">${t.trade_code || '—'}</span> · ${Number(t.sale_price || 0).toFixed(2)} €</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">${t.status !== 'confirmed' && t.trade_code ? `<button type="button" onclick="copyCode('${t.trade_code}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-semibold">Copiar</button>` : ''}<span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === 'confirmed' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">${t.status === 'confirmed' ? 'Confirmado' : 'Pendiente'}</span></div>
+        </div>
+      `);
+      el.innerHTML = [...lotRows, ...tradeRows].join('');
+    }
+
+    // -------- MODERACIÓN: VALORACIONES VERIFICADAS + USUARIOS Y ROLES --------
+    async function loadTopSellers() {
+      const grid = document.getElementById('topSellersGrid');
+      if (!grid) return;
+      grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Cargando ranking...</p>';
+      let rows = [];
+      try {
+        const { data, error } = await sb.rpc('get_top_sellers', { p_limit: 18 });
+        if (!error && Array.isArray(data)) rows = data;
+      } catch (_) {}
+      if (!rows.length) {
+        const { data } = await sb
+          .from('profiles')
+          .select('id, username, province, role, total_trades, rating_avg, rating_count')
+          .order('rating_avg', { ascending: false })
+          .order('total_trades', { ascending: false })
+          .limit(18);
+        rows = (data || []).filter(p => (p.total_trades || 0) > 0 || (p.rating_count || 0) > 0);
+      }
+      if (!rows.length) {
+        grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Todavía no hay vendedores con tratos o valoraciones verificadas.</div>';
+        return;
+      }
+      const volMap = await fetchSellerVolumeMap();
+      const enrichedRows = rows.map(s => {
+        const st = volMap.get(String(s.id)) || {};
+        const vol = Number(st.volume_eur || 0);
+        const trades = Math.max(Number(s.total_trades || 0), Number(st.confirmed_trades || 0));
+        const revs = Math.max(Number(s.rating_count || 0), Number(st.approved_reviews || 0));
+        const avg = Number(st.rating_avg || s.rating_avg || 0);
+        const tier = computeSellerTier(vol, trades, avg, revs);
+        return { ...s, _vol: vol, _trades: trades, _revs: revs, _avg: avg, _tier: tier };
+      }).sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._avg - a._avg));
+
+      grid.innerHTML = enrichedRows.map((s, idx) => `
+        <div onclick="openSellerProfile('${s.id}')" class="cursor-pointer poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-amber-300 text-slate-950">#${idx + 1}</span>
+                ${sellerTierBadgeHtml(s._tier)}
+              </div>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">${s.username || 'Vendedor'}</h3>
+              <p class="text-xs text-slate-500">${s.province || 'Provincia sin indicar'}</p>
+            </div>
+            ${roleBadge(s)}
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-center">
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Volumen</p>
+              <p class="text-sm font-extrabold text-emerald-700">${s._vol.toFixed(0)} €</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Media</p>
+              <p class="text-sm font-extrabold text-amber-700">${s._revs > 0 ? s._avg.toFixed(2) + ' ★' : '—'}</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase">Tratos</p>
+              <p class="text-sm font-bold text-slate-900">${s._trades}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadPendingReviews() {
+      const body = document.getElementById('modReviewsBody');
+      if (!body) return;
+      if (!['owner', 'mod'].includes(currentProfile?.role)) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Sin permisos de moderación.</td></tr>';
+        return;
+      }
+      const filterStatus = document.getElementById('modReviewFilter')?.value || 'pending_mod';
+      let query = sb
+        .from('trade_confirmations')
+        .select('id, seller_id, rating, comment, review_status, profiles!trade_confirmations_seller_id_fkey(username)')
+        .eq('status', 'confirmed')
+        .order('confirmed_at', { ascending: false })
+        .limit(50);
+      if (filterStatus !== 'all') {
+        query = query.eq('review_status', filterStatus);
+      }
+      const { data, error } = await query;
+      if (error) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500">Sin valoraciones o migración pendiente.</td></tr>';
+        return;
+      }
+      if (!data?.length) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-xs text-slate-500 text-center">Sin valoraciones en este filtro.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.map(r => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${r.profiles?.username || r.seller_id}</td>
+          <td class="px-4 py-2.5 text-xs font-bold text-amber-700">${r.rating || 5} ★</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${r.comment || '—'}</td>
+          <td class="px-4 py-2.5 text-xs font-semibold">${r.review_status || 'pending_mod'}</td>
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button onclick="setReviewStatus('${r.id}', 'approved')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Aprobar</button>
+            <button onclick="setReviewStatus('${r.id}', 'rejected')" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Rechazar</button>
+            <button onclick="setReviewStatus('${r.id}', 'hidden')" class="px-2 py-1 rounded bg-slate-200 text-slate-800 text-[11px] font-semibold">Ocultar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function setReviewStatus(tradeId, status) {
+      let ok = false;
+      try {
+        const { data, error } = await sb.rpc('set_trade_review_status', { p_trade_id: tradeId, p_review_status: status });
+        if (!error && data?.ok) ok = true;
+      } catch (_) {}
+      if (!ok) {
+        const { error } = await sb.from('trade_confirmations').update({ review_status: status }).eq('id', tradeId);
+        if (error) return toast('Error al actualizar valoración: ' + error.message);
+      }
+      toast(`Valoración marcada como ${status}`);
+      loadPendingReviews();
+    }
+
+    async function moderateReview(tradeId, approve) {
+      return setReviewStatus(tradeId, approve ? 'approved' : 'rejected');
+    }
+
+    async function loadOwnerUsers() {
+      const sec = document.getElementById('ownerUsersSection');
+      const body = document.getElementById('ownerUsersBody');
+      if (!sec || !body) return;
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      sec.classList.toggle('hidden', !isOwnerOnly);
+      if (!isOwnerOnly) return;
+
+      let { data, error } = await sb
+        .from('profiles')
+        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason')
+        .order('username', { ascending: true })
+        .limit(100);
+      if (error && /is_banned|ban_reason/i.test(error.message || '')) {
+        const fb = await sb.from('profiles').select('id, username, whatsapp_phone, province, total_trades, role').order('username', { ascending: true }).limit(100);
+        data = fb.data;
+        error = fb.error;
+      }
+      if (error) {
+        body.innerHTML = `<tr><td colspan="6" class="px-4 py-3 text-xs text-red-700">${error.message}</td></tr>`;
+        return;
+      }
+      const allUsers = data || [];
+      const activeUsers = allUsers.filter(u => !u.is_banned);
+      const bannedUsers = allUsers.filter(u => Boolean(u.is_banned));
+      const bannedSec = document.getElementById('ownerBannedUsersSection');
+      const bannedBody = document.getElementById('ownerBannedUsersBody');
+      if (bannedSec) bannedSec.classList.toggle('hidden', !isOwnerOnly);
+      if (bannedBody) {
+        bannedBody.innerHTML = bannedUsers.length ? bannedUsers.map(u => `
+          <tr>
+            <td class="px-4 py-2.5 font-medium text-red-700">${escapeHtmlSug(u.username || u.id)}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtmlSug(u.province || '—')}</td>
+            <td class="px-4 py-2.5 text-xs text-slate-700">${escapeHtmlSug(u.ban_reason || 'Suspendida')}</td>
+            <td class="px-4 py-2.5 text-right">
+              <button type="button" onclick="unbanUser('${u.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Desbanear</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">No hay usuarios baneados.</td></tr>';
+      }
+      const volMap = await fetchSellerVolumeMap();
+      body.innerHTML = activeUsers.map(u => {
+        const st = volMap.get(String(u.id)) || {};
+        const vol = Number(st.volume_eur || 0);
+        const trades = Math.max(Number(u.total_trades ?? 0), Number(st.confirmed_trades || 0));
+        const avg = Number(st.rating_avg || 0);
+        const revs = Number(st.approved_reviews || 0);
+        const tier = computeSellerTier(vol, trades, avg, revs);
+        const cleanWa = String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
+        const displayWa = cleanWa ? cleanWa.replace(/^34(?=[0-9]{9}$)/, '') : '';
+        const phoneCell = cleanWa
+          ? `<span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${escapeHtmlSug(displayWa)}</span>`
+          : `<span class="text-xs text-slate-400">No verificado</span>`;
+        return `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${u.username || u.id}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap">${phoneCell}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${u.province || '—'}</td>
+          <td class="px-4 py-2.5 text-xs">${trades}</td>
+          <td class="px-4 py-2.5">${sellerTierBadgeHtml(tier)}</td>
+          <td class="px-4 py-2.5 text-right">
+            <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
+              <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
+              <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
+              <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
+              <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
+              <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
+            </select>
+            ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${escapeHtmlSug(u.username || u.id)}')" class="ml-1.5 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear + revocar inv.</button>` : ''}
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    async function updateUserRole(userId, role) {
+      let updated = false;
+      try {
+        const { data, error } = await sb.rpc('set_user_role', { p_user_id: userId, p_role: role });
+        if (!error && data?.ok) {
+          updated = true;
+        } else if (error) {
+          const { error: updErr } = await sb.from('profiles').update({ role }).eq('id', userId);
+          if (updErr) {
+            toast('Error al cambiar rol: ' + updErr.message);
+            await loadOwnerUsers();
+            return;
+          }
+          updated = true;
+        } else if (data && data.ok === false) {
+          toast('Error al cambiar rol: ' + (data.error || 'operación denegada'));
+          await loadOwnerUsers();
+          return;
+        }
+      } catch (err) {
+        const { error: updErr } = await sb.from('profiles').update({ role }).eq('id', userId);
+        if (updErr) {
+          toast('Error al cambiar rol: ' + updErr.message);
+          await loadOwnerUsers();
+          return;
+        }
+        updated = true;
+      }
+
+      if (!updated) return;
+
+      if (currentUser && String(userId) === String(currentUser.id)) {
+        await hydrateUserProfile(currentUser);
+        renderAuthArea();
+        syncStaffPanelUI();
+        if (!['owner', 'mod'].includes(currentProfile?.role)) {
+          showTab('market');
+        } else {
+          await loadOwnerUsers();
+        }
+      }
+      await logSecurityAudit('role_changed', userId, { new_role: role });
+      toast('Rol actualizado a ' + role);
+      if (typeof loadOwnerAuditLogs === 'function') loadOwnerAuditLogs().catch(() => {});
+    }
+
+
+    // -------- SUGERENCIAS (USUARIOS VERIFICADOS + GESTIÓN OWNER) --------
+    function canSubmitSuggestions() {
+      if (!currentUser) return false;
+      const role = currentProfile?.role;
+      if (['owner', 'mod', 'seller', 'verified_seller', 'phone_verified'].includes(role)) return true;
+      return hasVerifiedPhone();
+    }
+
+    function escapeHtmlSug(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadSuggestions() {
+      const lockedBox = document.getElementById('suggestionLockedBox');
+      const lockedMsg = document.getElementById('suggestionLockedMsg');
+      const lockedBtn = document.getElementById('suggestionLockedBtn');
+      const formCard = document.getElementById('suggestionFormCard');
+      const listEl = document.getElementById('mySuggestionsList');
+
+      const allowed = canSubmitSuggestions();
+      if (lockedBox) lockedBox.classList.toggle('hidden', allowed);
+      if (formCard) formCard.classList.toggle('hidden', !allowed);
+
+      if (!allowed) {
+        if (!currentUser) {
+          if (lockedMsg) lockedMsg.textContent = 'Inicia sesión con una cuenta verificada para escribir sugerencias.';
+          if (lockedBtn) {
+            lockedBtn.textContent = 'Iniciar sesión';
+            lockedBtn.onclick = () => openAuthModal('login');
+          }
+        } else {
+          if (lockedMsg) lockedMsg.textContent = 'Añade y guarda tu número de WhatsApp en Ajustes para verificar tu cuenta y enviar sugerencias.';
+          if (lockedBtn) {
+            lockedBtn.textContent = 'Ir a Ajustes';
+            lockedBtn.onclick = () => showTab('settings');
+          }
+        }
+        if (listEl) listEl.innerHTML = '';
+        return;
+      }
+
+      if (!listEl) return;
+      listEl.innerHTML = '<p class="text-slate-500 text-xs">Cargando tus sugerencias...</p>';
+      const { data, error } = await sb
+        .from('suggestions')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(30);
+
+      if (error) {
+        listEl.innerHTML = '<p class="text-slate-500 text-xs">Ejecuta pokenodo_v3_41_migration.sql en Supabase para activar sugerencias.</p>';
+        return;
+      }
+      if (!data?.length) {
+        listEl.innerHTML = '<p class="text-slate-500 text-xs">Aún no has enviado ninguna sugerencia.</p>';
+        return;
+      }
+      const badgeMap = {
+        open: 'bg-amber-100 text-amber-900',
+        reviewed: 'bg-sky-100 text-sky-900',
+        planned: 'bg-emerald-100 text-emerald-900',
+        rejected: 'bg-red-100 text-red-900'
+      };
+      listEl.innerHTML = data.map(s => `
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-slate-900">${escapeHtmlSug(s.title || 'Sugerencia')}</p>
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${badgeMap[s.status] || 'bg-slate-100 text-slate-700'}">${escapeHtmlSug(s.status || 'open')}</span>
+          </div>
+          <p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtmlSug(s.comment)}</p>
+          ${s.owner_note ? `<p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">Respuesta del Owner: ${escapeHtmlSug(s.owner_note)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('suggestionForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!canSubmitSuggestions()) {
+        toast('Solo las cuentas verificadas pueden enviar sugerencias.');
+        return loadSuggestions();
+      }
+      const title = document.getElementById('sugTitle').value.trim() || null;
+      const comment = document.getElementById('sugComment').value.trim();
+      if (!comment) return;
+
+      const { error } = await sb.from('suggestions').insert({
+        user_id: currentUser.id,
+        title,
+        comment,
+        status: 'open'
+      });
+      if (error) return toast('Error al enviar sugerencia: ' + error.message);
+      e.target.reset();
+      toast('Sugerencia enviada');
+      loadSuggestions();
+    });
+
+    async function loadOwnerSuggestions() {
+      const sec = document.getElementById('ownerSuggestionsSection');
+      const body = document.getElementById('ownerSuggestionsBody');
+      if (!sec || !body) return;
+      const isOwnerOnly = currentProfile?.role === 'owner';
+      sec.classList.toggle('hidden', !isOwnerOnly);
+      if (!isOwnerOnly) return;
+
+      const filterStatus = document.getElementById('ownerSugFilter')?.value || 'all';
+      let query = sb
+        .from('suggestions')
+        .select('*, profiles!suggestions_user_id_fkey(username)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (filterStatus !== 'all') query = query.eq('status', filterStatus);
+
+      let { data, error } = await query;
+      if (error) {
+        const fb = await sb.from('suggestions').select('*').order('created_at', { ascending: false }).limit(100);
+        data = fb.data;
+        error = fb.error;
+      }
+      if (error) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Ejecuta pokenodo_v3_41_migration.sql para gestionar sugerencias.</td></tr>';
+        return;
+      }
+      if (!data?.length) {
+        body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">Sin sugerencias en este filtro.</td></tr>';
+        return;
+      }
+      body.innerHTML = data.map(s => `
+        <tr>
+          <td class="px-4 py-2.5 text-xs font-semibold text-slate-800">${escapeHtmlSug(s.profiles?.username || s.user_id)}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700 space-y-0.5">
+            ${s.title ? `<p class="font-bold text-slate-900">${escapeHtmlSug(s.title)}</p>` : ''}
+            <p class="whitespace-pre-line">${escapeHtmlSug(s.comment)}</p>
+            ${s.owner_note ? `<p class="text-[11px] text-slate-500">Nota: ${escapeHtmlSug(s.owner_note)}</p>` : ''}
+          </td>
+          <td class="px-4 py-2.5 text-xs font-semibold">${escapeHtmlSug(s.status || 'open')}</td>
+          <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+            <button onclick="updateSuggestionStatus('${s.id}', 'reviewed')" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Revisada</button>
+            <button onclick="updateSuggestionStatus('${s.id}', 'planned')" class="px-2 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Planificada</button>
+            <button onclick="updateSuggestionStatus('${s.id}', 'rejected')" class="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-semibold">Descartar</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateSuggestionStatus(id, status) {
+      if (currentProfile?.role !== 'owner') return toast('Solo owner puede gestionar sugerencias.');
+      const note = prompt('Nota interna o respuesta para el usuario (opcional):');
+      const payload = {
+        status,
+        reviewed_by: currentUser?.id || null,
+        reviewed_at: new Date().toISOString()
+      };
+      if (note !== null) payload.owner_note = note.trim() || null;
+
+      const { error } = await sb.from('suggestions').update(payload).eq('id', id);
+      if (error) return toast('Error al actualizar sugerencia: ' + error.message);
+      toast(`Sugerencia marcada como ${status}`);
+      loadOwnerSuggestions();
     }
 
     function openListingDetail(id) {
       const l = marketListingsCache.find(x => String(x.id) === String(id));
       if (!l) return;
-      const imgEl = document.getElementById('ldImg'), noImgEl = document.getElementById('ldNoImg'), thumbsEl = document.getElementById('ldThumbs');
+      const imgEl = document.getElementById('ldImg');
+      const noImgEl = document.getElementById('ldNoImg');
+      const thumbsEl = document.getElementById('ldThumbs');
       const imgs = getListingImages(l);
       if (imgs.length) {
-        imgEl.src = imgs[0]; imgEl.alt = l.title || ''; imgEl.classList.remove('hidden'); noImgEl.classList.add('hidden');
-        if (thumbsEl) thumbsEl.innerHTML = imgs.length > 1 ? imgs.map((u, i) => `<button type="button" onclick="document.getElementById('ldImg').src='${u}'" class="w-12 h-16 rounded-md overflow-hidden border border-slate-300 hover:border-red-600 bg-white"><img src="${u}" class="w-full h-full object-cover" alt="Foto ${i + 1}" /></button>`).join('') : '';
-      } else { imgEl.classList.add('hidden'); noImgEl.classList.remove('hidden'); if (thumbsEl) thumbsEl.innerHTML = ''; }
+        imgEl.src = imgs[0];
+        imgEl.alt = l.title || '';
+        imgEl.classList.remove('hidden');
+        noImgEl.classList.add('hidden');
+        if (thumbsEl) {
+          thumbsEl.innerHTML = imgs.length > 1 ? imgs.map((u, i) => `
+            <button type="button" onclick="document.getElementById('ldImg').src='${u}'" class="w-12 h-16 rounded-md overflow-hidden border border-slate-300 hover:border-red-600 bg-white">
+              <img src="${u}" class="w-full h-full object-cover" alt="Foto ${i + 1}" />
+            </button>
+          `).join('') : '';
+        }
+      } else {
+        imgEl.classList.add('hidden');
+        noImgEl.classList.remove('hidden');
+        if (thumbsEl) thumbsEl.innerHTML = '';
+      }
       document.getElementById('ldTitle').textContent = l.title || 'Sin título';
-      const cat = detectListingCategory(l), badges = [];
+      const cat = detectListingCategory(l);
+      const badges = [];
       if (l.status === 'reserved') badges.push('<span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[11px] font-bold">Reservada</span>');
       if (cat === 'graded') badges.push('<span class="px-2 py-0.5 rounded bg-amber-300 text-slate-950 text-[11px] font-bold">Gradeada</span>');
       if (cat === 'sealed') badges.push('<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 text-[11px] font-bold">Sellado</span>');
@@ -3076,37 +4210,124 @@
       document.getElementById('ldBadges').innerHTML = badges.join('');
       document.getElementById('ldPrice').textContent = formatListingPriceLabel(l);
       const verifiedViewer = canViewSellerIdentity();
-      document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${verifiedViewer ? getListingContactName(l) : 'Cuenta verificada requerida'}${verifiedViewer && getListingProvince(l) ? ' · ' + getListingProvince(l) : ''}`;
+      const sellerName = verifiedViewer ? getListingContactName(l) : 'Cuenta verificada requerida';
+      const lProv = getListingProvince(l);
+      const sellerProv = verifiedViewer && lProv ? ' · ' + lProv : '';
+      document.getElementById('ldMeta').textContent = `${l.language || ''} · ${l.condition || ''} · Vendedor: ${sellerName}${sellerProv}`;
       document.getElementById('ldDesc').textContent = l.description || 'Sin descripción adicional.';
+      const proxyBanner = document.getElementById('ldStaffProxyBanner');
+      const isProxy = Boolean(
+        (l.contact_name && String(l.contact_name).trim()) ||
+        (l.contact_whatsapp && String(l.contact_whatsapp).trim()) ||
+        (l.contact_province && String(l.contact_province).trim()) ||
+        (l.profiles?.role && ['owner', 'mod'].includes(l.profiles.role) && (l.contact_name || l.contact_whatsapp || l.contact_province))
+      );
+      if (proxyBanner) {
+        if (isProxy) {
+          const staffName = l.profiles?.username || (l.profiles?.role === 'owner' ? 'Owner' : 'Moderador');
+          const targetName = l.contact_name ? ` para <strong>${escapeHtmlSug(l.contact_name)}</strong>` : ' para otro vendedor';
+          proxyBanner.innerHTML = `Publicado por staff (<strong>${escapeHtmlSug(staffName)}</strong>)${targetName}. El contacto directo va al número configurado en el anuncio.`;
+          proxyBanner.classList.remove('hidden');
+        } else {
+          proxyBanner.innerHTML = '';
+          proxyBanner.classList.add('hidden');
+        }
+      }
       const ldSellerBtn = document.getElementById('ldSellerBtn');
-      if (ldSellerBtn) { ldSellerBtn.onclick = () => { closeModal('listingDetailModal'); openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || ''); }; }
-      const canMod = ['owner', 'mod'].includes(currentProfile?.role), isOwnerRole = currentProfile?.role === 'owner';
+      if (ldSellerBtn) {
+        ldSellerBtn.textContent = verifiedViewer
+          ? `Ver perfil de ${getListingContactName(l)} y valoraciones`
+          : 'Ver perfil del vendedor y valoraciones';
+        ldSellerBtn.onclick = () => {
+          closeModal('listingDetailModal');
+          openSellerProfile(l.seller_id, l.title || '', l.contact_whatsapp || '');
+        };
+      }
+      const canMod = ['owner', 'mod'].includes(currentProfile?.role);
+      const isOwnerRole = currentProfile?.role === 'owner';
       const editBtn = document.getElementById('ldEditBtn');
-      if (editBtn) { if (isOwnerRole || currentUser?.id === l.seller_id) { editBtn.classList.remove('hidden'); editBtn.onclick = () => { closeModal('listingDetailModal'); openEditListingModal(l.id); }; } else editBtn.classList.add('hidden'); }
+      if (editBtn) {
+        if (isOwnerRole || currentUser?.id === l.seller_id) {
+          editBtn.classList.remove('hidden');
+          editBtn.onclick = () => {
+            closeModal('listingDetailModal');
+            openEditListingModal(l.id);
+          };
+        } else {
+          editBtn.classList.add('hidden');
+        }
+      }
       const remBtn = document.getElementById('ldRemoveBtn');
-      if (canMod || currentUser?.id === l.seller_id) { remBtn.classList.remove('hidden'); remBtn.onclick = () => { closeModal('listingDetailModal'); removeListing(l.id); }; } else remBtn.classList.add('hidden');
+      if (canMod || currentUser?.id === l.seller_id) {
+        remBtn.classList.remove('hidden');
+        remBtn.onclick = () => {
+          closeModal('listingDetailModal');
+          removeListing(l.id);
+        };
+      } else {
+        remBtn.classList.add('hidden');
+      }
       activeDetailListing = l;
       const canSeeWhatsApp = Boolean(currentUser && hasVerifiedPhone());
-      document.getElementById('ldOfferWrap')?.classList.toggle('hidden', !canSeeWhatsApp);
-      document.getElementById('ldOfferLocked')?.classList.toggle('hidden', canSeeWhatsApp);
+      const offerWrap = document.getElementById('ldOfferWrap');
+      const offerLocked = document.getElementById('ldOfferLocked');
+      if (offerWrap) offerWrap.classList.toggle('hidden', !canSeeWhatsApp);
+      if (offerLocked) {
+        offerLocked.classList.toggle('hidden', canSeeWhatsApp);
+        if (!canSeeWhatsApp) {
+          const msgEl = document.getElementById('ldOfferLockedMsg');
+          const actBtn = document.getElementById('ldOfferLockedBtn');
+          if (!currentUser) {
+            if (msgEl) msgEl.textContent = 'Inicia sesión con una cuenta con teléfono verificado para ver el WhatsApp o enviar ofertas.';
+            if (actBtn) {
+              actBtn.textContent = 'Iniciar sesión';
+              actBtn.onclick = () => { closeModal('listingDetailModal'); openAuthModal('login'); };
+            }
+          } else {
+            if (msgEl) msgEl.textContent = 'Añade y guarda tu número de WhatsApp en Ajustes para desbloquear el contacto de los vendedores.';
+            if (actBtn) {
+              actBtn.textContent = 'Ir a Ajustes';
+              actBtn.onclick = () => { closeModal('listingDetailModal'); showTab('settings'); };
+            }
+          }
+        }
+      }
       const offerInput = document.getElementById('ldOfferInput');
       if (offerInput) offerInput.value = Number(l.price || 0) > 0 ? (Number(l.price) * 0.9).toFixed(2) : '';
-      const offerBtn = document.getElementById('ldOfferBtn'); if (offerBtn) offerBtn.onclick = () => sendOfferWhatsApp(l);
-      const cmBtn = document.getElementById('ldCmBtn'); if (cmBtn) cmBtn.href = buildCardmarketSearchUrl(l);
-      const shareBtn = document.getElementById('ldShareBtn'); if (shareBtn) shareBtn.onclick = () => shareListing(l.id, l.title);
-      const repBtn = document.getElementById('ldReportBtn'); if (repBtn) repBtn.onclick = () => reportListing(l.id);
+      const offerBtn = document.getElementById('ldOfferBtn');
+      if (offerBtn) offerBtn.onclick = () => sendOfferWhatsApp(l);
+      const cmBtn = document.getElementById('ldCmBtn');
+      if (cmBtn) cmBtn.href = buildCardmarketSearchUrl(l);
+      const shareBtn = document.getElementById('ldShareBtn');
+      if (shareBtn) shareBtn.onclick = () => shareListing(l.id, l.title);
+      const repBtn = document.getElementById('ldReportBtn');
+      if (repBtn) repBtn.onclick = () => reportListing(l.id);
       openModal('listingDetailModal');
     }
 
-    function togglePublishMenu() { document.getElementById('publishMenuDropdown')?.classList.toggle('hidden'); }
-    function closePublishMenu() { document.getElementById('publishMenuDropdown')?.classList.add('hidden'); }
+    function togglePublishMenu() {
+      const dd = document.getElementById('publishMenuDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+    function closePublishMenu() {
+      const dd = document.getElementById('publishMenuDropdown');
+      if (dd) dd.classList.add('hidden');
+    }
     function toggleMoreFilters() {
-      const panel = document.getElementById('moreFiltersPanel'), btn = document.getElementById('moreFiltersBtn');
+      const panel = document.getElementById('moreFiltersPanel');
+      const btn = document.getElementById('moreFiltersBtn');
       if (!panel) return;
       const isHidden = panel.classList.toggle('hidden');
       panel.classList.toggle('flex', !isHidden);
       if (btn) btn.textContent = isHidden ? 'Más filtros' : 'Ocultar filtros';
     }
+    document.addEventListener('click', (ev) => {
+      const btn = document.getElementById('publishMenuBtn');
+      const dd = document.getElementById('publishMenuDropdown');
+      if (!btn || !dd) return;
+      if (!btn.contains(ev.target) && !dd.contains(ev.target)) dd.classList.add('hidden');
+    });
+
     function selectMarketCategoryCard(catKey) {
       const sel = document.getElementById('fCategory');
       if (!sel) return;
@@ -3115,12 +4336,17 @@
     }
 
     function applyMarketFilters() {
-      const grid = document.getElementById('marketGrid'), countEl = document.getElementById('marketCount');
+      const grid = document.getElementById('marketGrid');
+      const countEl = document.getElementById('marketCount');
       const q = (document.getElementById('fSearch')?.value || '').trim().toLowerCase();
-      const minP = document.getElementById('fMinPrice')?.value, maxP = document.getElementById('fMaxPrice')?.value;
-      const cat = document.getElementById('fCategory')?.value || '', type = document.getElementById('fType')?.value || '';
-      const lang = document.getElementById('fLang')?.value || '', cond = document.getElementById('fCond')?.value || '';
-      const prov = document.getElementById('fProvince')?.value || '', sort = document.getElementById('fSort')?.value || 'recent';
+      const minP = document.getElementById('fMinPrice')?.value;
+      const maxP = document.getElementById('fMaxPrice')?.value;
+      const cat = document.getElementById('fCategory')?.value || '';
+      const type = document.getElementById('fType')?.value || '';
+      const lang = document.getElementById('fLang')?.value || '';
+      const cond = document.getElementById('fCond')?.value || '';
+      const prov = document.getElementById('fProvince')?.value || '';
+      const sort = document.getElementById('fSort')?.value || 'recent';
       const wishOnly = Boolean(document.getElementById('fWishlistOnly')?.checked);
       const cmMinOnly = Boolean(document.getElementById('fCmMinOnly')?.checked);
       const handTradeOnly = Boolean(document.getElementById('fHandTradeOnly')?.checked);
@@ -3128,9 +4354,27 @@
       const cGraded = marketListingsCache.filter(l => detectListingCategory(l) === 'graded').length;
       const cSealed = marketListingsCache.filter(l => detectListingCategory(l) === 'sealed').length;
       const cRaw = marketListingsCache.filter(l => detectListingCategory(l) === 'raw').length;
-      if (document.getElementById('catCount-graded')) document.getElementById('catCount-graded').textContent = `${cGraded} slab${cGraded === 1 ? '' : 's'}`;
-      if (document.getElementById('catCount-sealed')) document.getElementById('catCount-sealed').textContent = `${cSealed} sellado${cSealed === 1 ? '' : 's'}`;
-      if (document.getElementById('catCount-raw')) document.getElementById('catCount-raw').textContent = `${cRaw} single${cRaw === 1 ? '' : 's'}`;
+      const elG = document.getElementById('catCount-graded');
+      const elS = document.getElementById('catCount-sealed');
+      const elR = document.getElementById('catCount-raw');
+      if (elG) elG.textContent = `${cGraded} slab${cGraded === 1 ? '' : 's'}`;
+      if (elS) elS.textContent = `${cSealed} sellado${cSealed === 1 ? '' : 's'}`;
+      if (elR) elR.textContent = `${cRaw} single${cRaw === 1 ? '' : 's'}`;
+
+      const cardMap = {
+        graded: { id: 'catCard-graded', ring: 'border-amber-400 ring-2 ring-amber-300' },
+        sealed: { id: 'catCard-sealed', ring: 'border-sky-500 ring-2 ring-sky-300' },
+        raw:    { id: 'catCard-raw',    ring: 'border-red-600 ring-2 ring-red-300' }
+      };
+      Object.entries(cardMap).forEach(([k, cfg]) => {
+        const btn = document.getElementById(cfg.id);
+        const badge = document.getElementById('catBadge-' + k);
+        if (!btn) return;
+        const active = cat === k;
+        btn.classList.toggle('border-slate-200', !active);
+        cfg.ring.split(' ').forEach(cls => btn.classList.toggle(cls, active));
+        if (badge) badge.classList.toggle('hidden', !active);
+      });
 
       let list = marketListingsCache.filter(l => {
         if (cat && detectListingCategory(l) !== cat) return false;
@@ -3147,126 +4391,473 @@
         if (handTradeOnly && !isSameProvinceHandTrade(l)) return false;
         return true;
       });
+
       if (sort === 'price_asc') list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
       if (sort === 'price_desc') list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+
       if (countEl) countEl.textContent = `${list.length} resultado${list.length === 1 ? '' : 's'}`;
-      if (!list.length) { grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-700">No se cargaron cartas en el Mercadillo.</div>'; return; }
+      const afBadge = document.getElementById('activeFiltersBadge');
+      if (afBadge) {
+        const activeCnt = [q, minP, maxP, cat, type, lang, cond, prov].filter(Boolean).length + (wishOnly ? 1 : 0) + (cmMinOnly ? 1 : 0) + (handTradeOnly ? 1 : 0);
+        afBadge.textContent = `${activeCnt} filtro${activeCnt === 1 ? '' : 's'} activo${activeCnt === 1 ? '' : 's'}`;
+        afBadge.classList.toggle('hidden', activeCnt === 0);
+      }
+      if (!list.length) {
+        return grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-3">
+            <p class="text-slate-700 text-sm font-medium">No se cargaron cartas en el Mercadillo.</p>
+            <button type="button" onclick="resetMarketFilters(); loadMarket();" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Reintentar carga</button>
+          </div>
+        `;
+      }
+
       const canMod = ['owner', 'mod'].includes(currentProfile?.role);
-      grid.className = marketViewMode === '9x9' ? 'binder-grid-9x9' : (marketViewMode === 'list' ? 'flex flex-col gap-1.5' : 'binder-grid-3x3');
+      if (marketViewMode === 'list') {
+        grid.className = 'flex flex-col gap-1.5';
+        grid.innerHTML = list.map((l, idx) => {
+          const wishHit = isWishlistMatch(l.title);
+          const isReserved = l.status === 'reserved';
+          const cat = detectListingCategory(l);
+          return `
+          <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200'} bg-white px-3.5 py-2.5 flex items-center justify-between gap-3 hover:border-red-500 transition shadow-sm">
+            <div class="min-w-0 flex-1 flex items-center gap-2 flex-wrap">
+              ${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">Reservada</span>' : ''}
+              ${cat === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Gradeada</span>' : ''}
+              ${cat === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
+              ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+              ${l.lot_code ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-bold">${escapeHtmlSug(l.lot_code)}</span>` : ''}
+              ${isSameProvinceHandTrade(l) ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">En mano</span>' : ''}
+              ${l.accepts_cm_min ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">Mín. CM</span>' : ''}
+              ${getListingImages(l).length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-bold">📷 ${getListingImages(l).length}</span>` : ''}
+              <p class="text-sm font-semibold text-slate-900 truncate">${l.title}</p>
+              <span class="text-xs text-slate-500">${l.language} · ${l.condition}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="hidden sm:inline text-xs ${canViewSellerIdentity() ? 'text-emerald-700 font-medium' : 'text-slate-400 italic'}">${canViewSellerIdentity() ? (getListingContactName(l) + (getListingProvince(l) ? ' · ' + getListingProvince(l) : '')) : 'Vendedor oculto'}</span>
+              <span class="text-sm font-bold text-red-600 min-w-[68px] text-right">${formatListingPriceLabel(l)}</span>
+              ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-slate-900 text-white hover:bg-slate-800 font-semibold">Editar</button>` : ''}
+              ${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] px-2 py-1 rounded bg-red-50 text-red-600 hover:bg-red-100 font-semibold">Retirar</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+        return;
+      }
+
+      grid.className = marketViewMode === '9x9' ? 'binder-grid-9x9' : 'binder-grid-3x3';
       grid.innerHTML = list.map((l, idx) => {
-        const wishHit = isWishlistMatch(l.title), isReserved = l.status === 'reserved';
-        return `<div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-slate-200'} bg-white p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition"><div class="relative">${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-slate-100 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}<div class="absolute top-1.5 left-1.5 flex flex-col gap-1">${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">Reservada</span>' : (idx < 6 && sort === 'recent' ? '<span class="px-1.5 py-0.5 rounded bg-brand-400 text-slate-950 text-[10px] font-bold">Reciente</span>' : '')}${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}</div></div><div><p class="text-xs font-semibold truncate">${l.title}</p><p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p></div>${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}</div>`;
+        const wishHit = isWishlistMatch(l.title);
+        const isReserved = l.status === 'reserved';
+        return `
+        <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border ${wishHit ? 'border-brand-400/80' : 'border-slate-200'} bg-white p-2.5 flex flex-col justify-between gap-2 hover:border-brand-400 transition">
+          <div class="relative">
+            ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100 ${isReserved ? 'opacity-60' : ''}" />` : '<div class="w-full aspect-[2.5/3.5] rounded-lg bg-slate-100 flex items-center justify-center text-xs text-zinc-600">Sin foto</div>'}
+            <div class="absolute top-1.5 left-1.5 flex flex-col gap-1">
+              ${isReserved ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-bold">Reservada</span>' : (idx < 6 && sort === 'recent' ? '<span class="px-1.5 py-0.5 rounded bg-brand-400 text-slate-950 text-[10px] font-bold">Reciente</span>' : '')}
+              ${detectListingCategory(l) === 'graded' ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Gradeada</span>' : ''}
+              ${detectListingCategory(l) === 'sealed' ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>' : ''}
+              ${wishHit ? '<span class="px-1.5 py-0.5 rounded bg-pink-500 text-white text-[10px] font-bold">Wishlist</span>' : ''}
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold truncate">${l.title}</p>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p>
+            <p class="text-[11px] ${canViewSellerIdentity() ? 'text-emerald-700 hover:underline' : 'text-slate-400 italic'} truncate">${canViewSellerIdentity() ? (getListingContactName(l) + (getListingProvince(l) ? ' · ' + getListingProvince(l) : '')) : 'Verifica teléfono para ver vendedor'}</p>
+          </div>
+          ${l.description ? `<p class="text-[11px] text-slate-600 line-clamp-2 border-t border-slate-200 pt-1.5">${l.description}</p>` : ''}
+          ${(currentProfile?.role === 'owner' || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); openEditListingModal('${l.id}')" class="text-[11px] text-slate-800 font-semibold hover:underline text-left mr-2">Editar</button>` : ''}${(canMod || currentUser?.id === l.seller_id) ? `<button type="button" onclick="event.stopPropagation(); removeListing('${l.id}')" class="text-[11px] text-red-400 hover:underline text-left">Retirar</button>` : ''}
+        </div>
+      `;
       }).join('');
     }
 
+    // MIS CARTAS EN VENTA
     async function loadMySales() {
-      const grid = document.getElementById('mySalesGrid'), stats = document.getElementById('mySalesStats');
-      if (!currentUser) { stats.innerHTML = ''; return grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>'; }
+      const grid = document.getElementById('mySalesGrid');
+      const stats = document.getElementById('mySalesStats');
+      if (!currentUser) {
+        stats.innerHTML = '';
+        return grid.innerHTML = '<p class="text-slate-600 text-sm col-span-full">Inicia sesión para ver tus cartas en venta.</p>';
+      }
       const { data } = await sb.from('marketplace_listings').select('*').eq('seller_id', currentUser.id).in('status', ['active', 'reserved']).order('created_at', { ascending: false });
       const items = data || [];
       window._mySalesCache = items;
-      const total = items.reduce((a, x) => a + Number(x.price || 0), 0);
-      stats.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Activas</p><p class="text-2xl font-bold">${items.length}</p></div><div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>`;
+      const activeItems = items.filter(x => !getListingExpiryMeta(x).expired);
+      const expiredCnt = items.length - activeItems.length;
+      const total = activeItems.reduce((a, x) => a + Number(x.price || 0), 0);
+      const expiringSoon = items.filter(x => getListingExpiryMeta(x).canRenew);
+      const expBanner = document.getElementById('mySalesExpiryBanner');
+      const expMsg = document.getElementById('mySalesExpiryMsg');
+      if (expBanner && expMsg) {
+        if (expiringSoon.length > 0) {
+          expMsg.textContent = `Aviso: tienes ${expiringSoon.length} anuncio(s) caducados o a 30 días o menos de caducar.`;
+          expBanner.classList.remove('hidden');
+        } else {
+          expBanner.classList.add('hidden');
+        }
+      }
+      stats.innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Activas</p><p class="text-2xl font-bold">${activeItems.length}</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Total publicado</p><p class="text-2xl font-bold text-brand-400">${total.toFixed(2)} €</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Caducadas</p><p class="text-2xl font-bold ${expiredCnt ? 'text-amber-700' : 'text-slate-400'}">${expiredCnt}</p></div>
+      `;
       loadSalesHistory().catch(() => {});
+      const lotsBox = document.getElementById('myLotsBox');
+      const lotsList = document.getElementById('myLotsList');
+      const lotGroups = new Map();
+      items.forEach(it => {
+        if (it.lot_code) {
+          if (!lotGroups.has(it.lot_code)) lotGroups.set(it.lot_code, []);
+          lotGroups.get(it.lot_code).push(it);
+        }
+      });
+      if (lotsBox && lotsList) {
+        if (lotGroups.size > 0) {
+          lotsBox.classList.remove('hidden');
+          lotsList.innerHTML = [...lotGroups.entries()].map(([code, arr]) => {
+            const totalLot = arr.reduce((s, x) => s + Number(x.price || 0), 0);
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono font-bold text-red-700">${escapeHtmlSug(code)}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="copyCode('${escapeHtmlSug(code)}')" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-semibold">Copiar</button>
+                    <button type="button" onclick="deleteLot('${escapeHtmlSug(code)}')" class="px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[10px] font-semibold">Eliminar lote</button>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-700 font-semibold">${arr.length} artículo(s) · ${totalLot.toFixed(2)} €</p>
+                <p class="text-[10px] text-slate-500 truncate">${arr.map(x => escapeHtmlSug(x.title)).join(', ')}</p>
+              </div>
+            `;
+          }).join('');
+        } else {
+          lotsBox.classList.add('hidden');
+        }
+      }
       if (!items.length) return grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No tienes cartas a la venta todavía.</p>';
-      grid.innerHTML = items.map(l => `<div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition">${l.image_url ? `<img src="${l.image_url}" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}<div><p class="text-xs font-semibold truncate">${l.title}</p><p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p></div><div class="grid grid-cols-2 gap-1.5"><button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">Editar</button><button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold">Retirar</button></div></div>`).join('');
+      grid.innerHTML = items.map(l => {
+        const exp = getListingExpiryMeta(l);
+        return `
+        <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition ${exp.expired ? 'opacity-75 border-amber-400' : ''}">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${l.title}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" class="my-lot-check accent-red-600 shrink-0" value="${l.id}" />
+                <p class="text-xs font-semibold truncate">${l.title}</p>
+              </label>
+              <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${exp.label}</span>
+            </div>
+            <p class="text-[11px] text-slate-600">${l.language} · ${l.condition} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Editar</button>
+            <button onclick="duplicateListing('${l.id}')" class="py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-900 text-[11px] font-semibold transition">Duplicar</button>
+            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-900' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'} text-[11px] font-semibold transition">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
+            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[11px] font-semibold transition">Vendida</button>
+            <button ${exp.canRenew ? '' : 'disabled'} onclick="renewListing('${l.id}')" title="${exp.canRenew ? 'Renovar por 60 días más' : 'Disponible cuando falten 30 días o menos'}" class="py-1.5 rounded-lg ${exp.canRenew ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} text-[11px] font-semibold transition">Renovar</button>
+            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition">Retirar</button>
+          </div>
+        </div>
+      `;
+      }).join('');
     }
+
 
     function openEditListingModal(id) {
       const l = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
       if (!l) return;
-      document.getElementById('eId').value = l.id; document.getElementById('eTitle').value = l.title || '';
-      document.getElementById('eLang').value = l.language || 'ES'; document.getElementById('eCond').value = l.condition || 'NM';
-      document.getElementById('ePrice').value = l.price ?? ''; document.getElementById('eType').value = l.type || 'sale';
-      document.getElementById('eStatus').value = l.status || 'active'; document.getElementById('eDesc').value = l.description || '';
+      document.getElementById('eId').value = l.id;
+      document.getElementById('eTitle').value = l.title || '';
+      document.getElementById('eLang').value = l.language || 'ES';
+      document.getElementById('eCond').value = l.condition || 'NM';
+      document.getElementById('ePrice').value = l.price ?? '';
+      document.getElementById('eType').value = l.type || 'sale';
+      document.getElementById('eStatus').value = l.status || 'active';
+      document.getElementById('eDesc').value = l.description || '';
       if (document.getElementById('eAcceptCmMin')) document.getElementById('eAcceptCmMin').checked = Boolean(l.accepts_cm_min);
-      syncStaffListingWhatsappFields(); openModal('editListingModal');
+      if (document.getElementById('eContactWhatsapp')) document.getElementById('eContactWhatsapp').value = l.contact_whatsapp || '';
+      if (document.getElementById('eContactProvince')) document.getElementById('eContactProvince').value = l.contact_province || '';
+      if (document.getElementById('eContactName')) document.getElementById('eContactName').value = l.contact_name || '';
+      syncStaffListingWhatsappFields();
+      openModal('editListingModal');
     }
 
     document.getElementById('editListingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('eId').value;
-      const { error } = await sb.from('marketplace_listings').update({
-        title: document.getElementById('eTitle').value.trim(), language: document.getElementById('eLang').value,
-        condition: document.getElementById('eCond').value, price: Number(document.getElementById('ePrice').value || 0),
-        type: document.getElementById('eType').value, status: document.getElementById('eStatus').value,
-        accepts_cm_min: Boolean(document.getElementById('eAcceptCmMin')?.checked), description: document.getElementById('eDesc').value.trim()
-      }).eq('id', id);
+      const updPayload = {
+        title: document.getElementById('eTitle').value.trim(),
+        language: document.getElementById('eLang').value,
+        condition: document.getElementById('eCond').value,
+        price: Number(document.getElementById('ePrice').value || 0),
+        type: document.getElementById('eType').value,
+        status: document.getElementById('eStatus').value,
+        accepts_cm_min: Boolean(document.getElementById('eAcceptCmMin')?.checked),
+        description: document.getElementById('eDesc').value.trim()
+      };
+      if (isStaffUser()) { if (currentProfile?.role === 'owner') updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value); updPayload.contact_province = document.getElementById('eContactProvince')?.value || null; updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null; }
+      const prevL = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
+      const { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
+      if (!error && currentUser && prevL && (Number(prevL.price || 0) !== Number(updPayload.price || 0) || prevL.status !== updPayload.status)) {
+        safeBg(sb.from('listing_history_logs').insert({
+          listing_id: id,
+          actor_id: currentUser.id,
+          event_type: prevL.status !== updPayload.status ? 'status_change' : 'price_change',
+          old_price: Number(prevL.price || 0),
+          new_price: Number(updPayload.price || 0),
+          old_status: prevL.status,
+          new_status: updPayload.status
+        })).catch(() => {});
+      }
       if (error) return toast('Error al editar: ' + error.message);
-      closeModal('editListingModal'); toast('Anuncio actualizado'); loadMySales(); loadMarket();
+      closeModal('editListingModal');
+      toast('Anuncio actualizado');
+      loadMySales(); loadMarket();
     });
 
-    async function removeListing(id) {
-      const { error } = await sb.from('marketplace_listings').update({ status: 'removed' }).eq('id', id);
+    async function toggleReserve(id, currentStatus) {
+      const next = currentStatus === 'reserved' ? 'active' : 'reserved';
+      const { error } = await sb.from('marketplace_listings').update({ status: next }).eq('id', id);
       if (error) return toast('Error: ' + error.message);
-      toast('Anuncio retirado'); loadMySales(); loadMarket();
+      toast(next === 'reserved' ? 'Marcada como reservada' : 'Reserva liberada');
+      loadMySales(); loadMarket();
     }
 
+    async function markSold(id) {
+      const listing = (window._mySalesCache || []).find(x => String(x.id) === String(id));
+      const { error } = await sb.from('marketplace_listings').update({ status: 'sold' }).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      const code = 'TRATO-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      if (currentUser) {
+        try {
+          const { error: tradeErr } = await sb.from('trade_confirmations').insert({
+            listing_id: id,
+            seller_id: currentUser.id,
+            trade_code: code,
+            sale_price: Number(listing?.price || 0),
+            status: 'pending'
+          });
+          if (tradeErr) {
+            toast('Vendida, pero no se guardó el código: ' + tradeErr.message);
+          }
+        } catch (_) {}
+      }
+      await navigator.clipboard.writeText(code).catch(() => {});
+      toast(`Vendida · Código de un solo uso copiado: ${code}`);
+      loadMySales(); loadMarket(); loadSalesHistory();
+    }
+
+    async function removeListing(id) {
+      const { data, error } = await sb
+        .from('marketplace_listings')
+        .update({ status: 'removed' })
+        .eq('id', id)
+        .select('id');
+
+      if (error) return toast('Error: ' + error.message);
+      if (!data?.length) return toast('Supabase no cambió nada (revisa permisos/enum).');
+
+      const removedItem = marketListingsCache.find(l => String(l.id) === String(id));
+      if (removedItem) {
+        const marker = '/card-photos/';
+        const relPaths = getListingImages(removedItem)
+          .filter(u => String(u).includes(marker))
+          .map(u => String(u).split(marker)[1]?.split('?')[0])
+          .filter(Boolean);
+        if (relPaths.length) {
+          sb.storage.from('card-photos').remove(relPaths).catch(() => {});
+        }
+      }
+      marketListingsCache = marketListingsCache.filter(l => l.id !== id);
+      applyMarketFilters();
+      toast('Anuncio retirado y foto limpiada');
+      loadMySales();
+      loadMarket();
+    }
+
+    // WISHLIST
     function positionWishlistPreview(rowEl) {
       const prev = rowEl?.querySelector('.wishlist-hover-preview');
       if (!prev || !rowEl) return;
       const rect = rowEl.getBoundingClientRect();
-      prev.style.left = Math.min(window.innerWidth - 190, Math.max(12, rect.right - 220)) + 'px';
-      prev.style.top = Math.min(window.innerHeight - 250, Math.max(12, rect.top - 12)) + 'px';
+      const left = Math.min(window.innerWidth - 190, Math.max(12, rect.right - 220));
+      const top = Math.min(window.innerHeight - 250, Math.max(12, rect.top - 12));
+      prev.style.left = left + 'px';
+      prev.style.top = top + 'px';
     }
 
     async function removeWishlistCard(id) {
       if (!currentUser || !id) return;
       const { error } = await sb.from('wishlist_cards').delete().eq('id', id).eq('user_id', currentUser.id);
       if (error) return toast('Error al quitar de Wishlist: ' + error.message);
-      toast('Eliminada de tu Wishlist'); loadWishlist(); loadMarket();
+      toast('Eliminada de tu Wishlist');
+      loadWishlist();
+      loadMarket();
     }
 
     async function loadWishlist() {
       const grid = document.getElementById('wishlistGrid');
       if (!grid) return;
-      if (!currentUser) { grid.innerHTML = '<p class="text-slate-600 text-sm p-4">Inicia sesión para ver tu Wishlist.</p>'; return; }
-      const { data } = await sb.from('wishlist_cards').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
-      if (!data?.length) { grid.innerHTML = '<p class="text-slate-500 text-sm p-4">Tu Wishlist está vacía.</p>'; return; }
-      grid.innerHTML = data.map(w => `<div onmouseenter="positionWishlistPreview(this)" onmousemove="positionWishlistPreview(this)" class="wishlist-hover-wrap px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition"><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-900 truncate">${escapeHtmlSug(w.card_name || 'Carta')}</p><p class="text-xs text-slate-500 truncate">${escapeHtmlSug(w.set_name || '')} · ${w.preferred_lang || 'ES'}</p></div><button type="button" onclick="removeWishlistCard('${w.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Quitar</button>${w.image_url ? `<div class="wishlist-hover-preview"><img src="${w.image_url}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg" /></div>` : ''}</div>`).join('');
+      if (!currentUser) {
+        grid.innerHTML = '<p class="text-slate-600 text-sm p-4">Inicia sesión para ver tu Wishlist.</p>';
+        return;
+      }
+      const { data, error } = await sb
+        .from('wishlist_cards')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+      if (error) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm p-4">Ejecuta wishlist_migration.sql en Supabase.</p>';
+        return;
+      }
+      if (!data?.length) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm p-4">Tu Wishlist está vacía.</p>';
+        return;
+      }
+      grid.innerHTML = data.map(w => {
+        const safeName = escapeHtmlSug(w.card_name || 'Carta');
+        const safeSet = escapeHtmlSug(w.set_name || '');
+        const priceTxt = w.max_price ? 'Máx ' + Number(w.max_price).toFixed(2) + ' €' : 'Libre';
+        const imgHtml = w.image_url
+          ? `<div class="wishlist-hover-preview"><img src="${w.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${safeName}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" /></div>`
+          : '';
+        return `
+          <div onmouseenter="positionWishlistPreview(this)" onmousemove="positionWishlistPreview(this)" class="wishlist-hover-wrap px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-slate-900 truncate">${safeName}</p>
+              <p class="text-xs text-slate-500 truncate">${safeSet}${safeSet ? ' · ' : ''}${w.preferred_lang || 'ES'} · ${priceTxt}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${w.image_url ? `<button type="button" onclick="openPhotoZoom('${w.image_url}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Ver</button>` : ''}
+              <button type="button" onclick="removeWishlistCard('${w.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">Quitar</button>
+            </div>
+            ${imgHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // TIENDA, INVITACIONES, OWNER
+    async function loadStore(filter = 'all') {
+      let query = sb.from('store_products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+      if (filter !== 'all' && filter !== 'sellado') query = query.eq('origin', filter);
+      const { data, error } = await query;
+      const rows = filter === 'sellado'
+        ? (data || []).filter(p => p.origin === 'sellado' || /sellado|etb|booster|bundle|tin/i.test(p.title || ''))
+        : (data || []);
+      const grid = document.getElementById('storeGrid');
+      if (error) return grid.innerHTML = `<p class="text-red-400 text-sm">Error: ${error.message}</p>`;
+      grid.innerHTML = rows.map(p => `
+        <div class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+          <div><span class="text-xs px-2 py-0.5 rounded ${p.origin === 'trastero' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-sky-500/15 text-sky-400'}">${p.origin}</span><h3 class="font-semibold mt-2">${p.title}</h3></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200"><span class="text-xl font-bold text-brand-400">${Number(p.price).toFixed(2)} €</span><span class="text-xs text-slate-600">Stock: ${p.stock}</span></div>
+        </div>
+      `).join('') || '<p class="text-slate-500 text-sm col-span-full">Sin productos aún.</p>';
     }
 
     async function generateInvite() {
+      const btn = document.getElementById('genInviteBtn');
+      if (btn) btn.disabled = true;
       const { data: code, error } = await sb.rpc('create_invite_code');
+      if (btn) btn.disabled = false;
       if (error) return toast('Error al generar invitación: ' + error.message);
       await navigator.clipboard.writeText(code).catch(() => {});
-      toast(`Código copiado: ${code}`); await loadInvites();
+      toast(`Código copiado: ${code}`);
+      await loadInvites();
     }
     async function copyCode(code) { await navigator.clipboard.writeText(code).catch(() => {}); toast(`Copiado: ${code}`); }
     async function loadInvites() {
+      const stats = document.getElementById('invitesStats');
       const body = document.getElementById('invitesBody');
-      if (!currentUser) return;
-      const { data: codes } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
+      const btn = document.getElementById('genInviteBtn');
+      if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-600">Inicia sesión.</td></tr>'; }
+
+      const { data: prof, error: profErr } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
+      const { data: codes, error: codesErr } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
+
+      if (profErr || codesErr) {
+        const msg = (profErr || codesErr)?.message || 'Error cargando invitaciones';
+        stats.innerHTML = `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-700 col-span-full">Error: ${msg}</div>`;
+      } else {
+        const left = prof?.invites_left ?? 0;
+        stats.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>`;
+        if (btn) {
+          btn.disabled = left <= 0;
+          btn.classList.toggle('opacity-50', left <= 0);
+          btn.classList.toggle('cursor-not-allowed', left <= 0);
+        }
+      }
+
       body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-slate-600">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Sin códigos aún.</td></tr>';
     }
 
-    function escapeHtmlSug(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    document.getElementById('productForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from('store_products').insert({
+        title: document.getElementById('pTitle').value,
+        origin: document.getElementById('pOrigin').value,
+        stock: Number(document.getElementById('pStock').value || 0),
+        cost_price: Number(document.getElementById('pCost').value || 0),
+        price: Number(document.getElementById('pPrice').value || 0),
+        supplier_name: document.getElementById('pSupplier').value
+      });
+      if (error) return toast('Error: ' + error.message);
+      closeModal('productModal'); e.target.reset(); toast('Producto añadido'); loadOwnerProducts();
+    });
 
     function syncStaffPanelUI() {
       const isOwnerOnly = currentProfile?.role === 'owner';
+      const titleEl = document.getElementById('staffPanelTitle');
+      const subEl = document.getElementById('staffPanelSubtitle');
+      const prodSec = document.getElementById('ownerProductsSection');
+      const newProdBtn = document.getElementById('newProductBtn');
+      const usersSec = document.getElementById('ownerUsersSection');
+
+      if (titleEl) titleEl.textContent = isOwnerOnly ? 'Panel de Gestión (Owner)' : 'Panel de Moderación (Mod)';
+      if (subEl) {
+        subEl.textContent = isOwnerOnly
+          ? 'Stock dual, costes, reportes, valoraciones y roles.'
+          : 'Revisión de reportes y verificación de valoraciones.';
+      }
+      if (prodSec) prodSec.classList.toggle('hidden', !isOwnerOnly);
+      if (newProdBtn) newProdBtn.classList.toggle('hidden', !isOwnerOnly);
+      if (usersSec) usersSec.classList.toggle('hidden', !isOwnerOnly);
       const isStaffRole = ['owner', 'mod'].includes(currentProfile?.role);
-      document.getElementById('ownerProductsSection')?.classList.toggle('hidden', !isOwnerOnly);
-      document.getElementById('newProductBtn')?.classList.toggle('hidden', !isOwnerOnly);
-      document.getElementById('ownerUsersSection')?.classList.toggle('hidden', !isOwnerOnly);
-      document.getElementById('ownerClosedTradesSection')?.classList.toggle('hidden', !isOwnerOnly);
-      document.getElementById('staffInviteTreeSection')?.classList.toggle('hidden', !isStaffRole);
-      document.getElementById('ownerAuditLogsSection')?.classList.toggle('hidden', !isOwnerOnly);
-      document.getElementById('ownerHistoryLogsSection')?.classList.toggle('hidden', !isStaffRole);
-      document.getElementById('ownerSuggestionsSection')?.classList.toggle('hidden', !isOwnerOnly);
+      const tradesSec = document.getElementById('ownerClosedTradesSection');
+      if (tradesSec) tradesSec.classList.toggle('hidden', !isOwnerOnly);
+      const invSec = document.getElementById('staffInviteTreeSection');
+      if (invSec) invSec.classList.toggle('hidden', !isStaffRole);
+      const audSec = document.getElementById('ownerAuditLogsSection');
+      if (audSec) audSec.classList.toggle('hidden', !isOwnerOnly);
+      const histSec = document.getElementById('ownerHistoryLogsSection');
+      if (histSec) histSec.classList.toggle('hidden', !isStaffRole);
+      if (isStaffRole && typeof loadInviteTree === 'function') loadInviteTree().catch(() => {});
+      const sugSec = document.getElementById('ownerSuggestionsSection');
+      if (sugSec) sugSec.classList.toggle('hidden', !isOwnerOnly);
       syncStaffListingWhatsappFields();
+      const isStaff = isStaffRole;
+      const ownerSec = document.getElementById('tab-owner');
+      if (!isStaff && ownerSec && !ownerSec.classList.contains('hidden')) {
+        ownerSec.classList.add('hidden');
+        document.getElementById('tab-market')?.classList.remove('hidden');
+        syncNavActive('market');
+      }
     }
 
     async function loadOwnerProducts() {
       syncStaffPanelUI();
       if (currentProfile?.role !== 'owner') return;
       const { data } = await sb.from('store_products').select('*').order('created_at', { ascending: false });
-      document.getElementById('ownerProductsBody').innerHTML = (data || []).map(p => `<tr><td class="px-4 py-3">${p.title}</td><td class="px-4 py-3 text-xs">${p.origin}</td><td class="px-4 py-3">${p.stock}</td><td class="px-4 py-3">${Number(p.cost_price).toFixed(2)} €</td><td class="px-4 py-3">${Number(p.price).toFixed(2)} €</td><td class="px-4 py-3">${(Number(p.price) - Number(p.cost_price)).toFixed(2)} €</td></tr>`).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Sin productos.</td></tr>';
+      document.getElementById('ownerProductsBody').innerHTML = (data || []).map(p => {
+        const margin = Number(p.price) - Number(p.cost_price);
+        return `<tr><td class="px-4 py-3">${p.title}</td><td class="px-4 py-3 text-xs">${p.origin}</td><td class="px-4 py-3">${p.stock}</td><td class="px-4 py-3 text-slate-600">${Number(p.cost_price).toFixed(2)} €</td><td class="px-4 py-3">${Number(p.price).toFixed(2)} €</td><td class="px-4 py-3 ${margin >= 0 ? 'text-emerald-700' : 'text-red-400'}">${margin.toFixed(2)} €</td></tr>`;
+      }).join('') || '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Sin productos.</td></tr>';
     }
 
     populateProvinceSelects();
     initSession();
+
   </script>
 </body>
 </html>
