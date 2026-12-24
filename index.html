@@ -194,7 +194,7 @@
               </button>
             </div>
           </div>
-          <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-slate-950 text-amber-300 border-2 border-amber-300 hover:bg-slate-900 font-bold text-sm shadow-sm">+ Catálogo</button>
+
         </div>
       </div>
       <!-- MENÚ VISUAL POR CATEGORÍAS (SLABS / SELLADO / SINGLES) -->
@@ -320,6 +320,22 @@
             <option value="GD">GD</option>
             <option value="PL">PL</option>
             <option value="PO">PO</option>
+          </select>
+          <select id="fSealedFormat" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900">
+            <option value="">Sellado: Todos</option>
+            <option value="Sobres">Sobres</option>
+            <option value="Cajas de Sobres">Cajas de Sobres</option>
+            <option value="Booster Bundle">Booster Bundle</option>
+            <option value="Blisters">Blisters</option>
+            <option value="Mazos Temáticos">Mazos Temáticos</option>
+            <option value="Trainer Kits">Trainer Kits</option>
+            <option value="Mini Tin">Mini Tin</option>
+            <option value="Tins">Tins</option>
+            <option value="Box Sets">Box Sets</option>
+            <option value="Elite Trainer Boxes">Elite Trainer Boxes</option>
+            <option value="Coins">Coins</option>
+            <option value="Sets">Sets</option>
+            <option value="Lotes">Lotes</option>
           </select>
           <select id="fProvince" onchange="applyMarketFilters()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 max-w-[180px]">
             <option value="">Provincia: Todas</option>
@@ -1046,18 +1062,28 @@
       </div>
       <form id="sealedListingForm" class="space-y-3 text-sm">
         <input id="sTitle" required placeholder="Producto (ej. ETB Destinos de Paldea, Booster Box)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        <div class="space-y-1">
+          <label class="block text-xs text-slate-600 font-semibold">Colección / Expansión (catálogo)</label>
+          <select id="sSetSelect" onchange="syncSealedSetFromSelect()" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-sm">
+            <option value="">Selecciona colección (o escribe abajo)...</option>
+          </select>
+        </div>
         <input id="sSet" placeholder="Colección / Expansión (ej. Escarlata y Púrpura, 151)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
         <div class="grid grid-cols-3 gap-2">
           <select id="sFormat" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option value="ETB">ETB</option>
-            <option value="Booster Box">Booster Box</option>
+            <option value="Sobres">Sobres</option>
+            <option value="Cajas de Sobres">Cajas de Sobres</option>
             <option value="Booster Bundle">Booster Bundle</option>
+            <option value="Blisters">Blisters</option>
+            <option value="Mazos Temáticos">Mazos Temáticos</option>
+            <option value="Trainer Kits">Trainer Kits</option>
             <option value="Mini Tin">Mini Tin</option>
-            <option value="Tin">Tin</option>
-            <option value="Packs Promo">Packs Promo</option>
-            <option value="Blíster">Blíster</option>
-            <option value="Sobre suelto">Sobre suelto</option>
-            <option value="Colección">Colección</option>
+            <option value="Tins">Tins</option>
+            <option value="Box Sets">Box Sets</option>
+            <option value="Elite Trainer Boxes">Elite Trainer Boxes</option>
+            <option value="Coins">Coins</option>
+            <option value="Sets">Sets</option>
+            <option value="Lotes">Lotes</option>
           </select>
           <select id="sLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
             <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
@@ -2959,9 +2985,40 @@
       openModal('gradedListingModal');
     }
 
+    function syncSealedSetFromSelect() {
+      const sel = document.getElementById('sSetSelect');
+      const inp = document.getElementById('sSet');
+      if (!sel || !inp) return;
+      if (sel.value) inp.value = sel.value;
+    }
+
+    async function populateSealedSetsSelect() {
+      const sel = document.getElementById('sSetSelect');
+      const catSel = document.getElementById('setSelect');
+      if (!sel) return;
+      if (catSel && catSel.options.length > 1) {
+        const opts = Array.from(catSel.options)
+          .filter(o => o.value)
+          .map(o => `<option value="${o.textContent.replace(/"/g, '&quot;')}">${o.textContent}</option>`);
+        sel.innerHTML = '<option value="">Selecciona colección (o escribe abajo)...</option>' + opts.join('');
+        return;
+      }
+      try {
+        const res = await fetch('https://api.tcgdex.net/v2/en/sets');
+        const rawSets = await res.json();
+        const physicalSets = (Array.isArray(rawSets) ? rawSets : []).filter(isPhysicalTcgSet);
+        const opts = physicalSets.slice().reverse().map(s => {
+          const label = `${getReadableSetName(s)} [${String(s.id || '').toUpperCase()}]`;
+          return `<option value="${label.replace(/"/g, '&quot;')}">${label}</option>`;
+        });
+        sel.innerHTML = '<option value="">Selecciona colección (o escribe abajo)...</option>' + opts.join('');
+      } catch (_) {}
+    }
+
     function openSealedListingModal() {
       if (!requirePhoneForListing()) return;
       syncStaffListingWhatsappFields();
+      populateSealedSetsSelect();
       openModal('sealedListingModal');
     }
 
