@@ -3594,8 +3594,8 @@
         data = fb.data || [];
       }
       const rows = data || [];
-      const stores = rows.filter(p => Boolean(p.is_physical_store));
-      const verified = rows.filter(p => !p.is_physical_store && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
+      const stores = rows.filter(p => Boolean(p.is_physical_store) && (p.show_in_stores !== false));
+      const verified = rows.filter(p => !p.is_physical_store && (p.show_in_verified !== false) && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
 
       const renderProfileCard = (p, isStoreCard) => {
         const shipBadge = isSafeShippingBadgeEligible(p)
@@ -4220,7 +4220,7 @@
 
       let { data, error } = await sb
         .from('profiles')
-        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason')
+        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override, owner_notes')
         .order('username', { ascending: true })
         .limit(100);
       if (error && /is_banned|ban_reason/i.test(error.message || '')) {
@@ -5203,5 +5203,56 @@
     initSession();
 
   </script>
+
+<script>
+(function() {
+  function detectCat(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+  window.detectListingCategorySafe = detectCat;
+
+  window.renderSellerListingsFiltered = function() {
+    const grid = document.getElementById('sellerListingsGrid');
+    if (!grid) return;
+    const all = window._sellerListingsCache || [];
+    const flt = window._sellerActiveFilter || 'all';
+    const list = flt === 'all' ? all : all.filter(l => detectCat(l) === flt);
+    if (!list.length) {
+      grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay publicaciones en esta categoría.</p>';
+      return;
+    }
+    const esc = (s) => (typeof escapeHtmlSug === 'function' ? escapeHtmlSug(s) : String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
+    const fmtPrice = (l) => (typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l?.price || 0).toFixed(2) + ' €'));
+    grid.innerHTML = list.map(l => `
+      <div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">
+        ${l.image_url ? `<img src="${esc(l.image_url)}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${esc(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
+        <div>
+          <p class="text-xs font-semibold truncate">${esc(l.title)}</p>
+          <p class="text-[11px] text-slate-600">${esc(l.language || '')} · ${esc(l.condition || '')} · <span class="text-red-600 font-bold">${fmtPrice(l)}</span></p>
+        </div>
+        ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${esc(l.description)}</p>` : ''}
+      </div>
+    `).join('');
+  };
+
+  window.setSellerModalFilter = function(flt) {
+    window._sellerActiveFilter = flt || 'all';
+    document.querySelectorAll('.seller-flt').forEach(b => {
+      const active = b.dataset.sfilter === window._sellerActiveFilter;
+      b.className = active
+        ? 'seller-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderSellerListingsFiltered();
+  };
+})();
+</script>
+
 </body>
 </html>
