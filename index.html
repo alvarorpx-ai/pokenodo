@@ -395,7 +395,7 @@
     <section id="tab-my_sales" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold">Mis Cartas en Venta</h2>
+          <h2 class="text-2xl font-bold">Mis Productos en Venta</h2>
           <p class="text-slate-600 text-sm">Tu carpeta 3x3 pública. Añade cartas desde el catálogo con precio sugerido de Cardmarket.</p>
         </div>
         <button onclick="openCatalogModal('market')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Subir carta a la venta</button>
@@ -422,7 +422,22 @@
         </div>
         <div id="myLotsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
+      <div id="mySalesFilterBar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-msfilter="all" onclick="setMySalesFilter('all')" class="ms-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Todos</button>
+          <button type="button" data-msfilter="graded" onclick="setMySalesFilter('graded')" class="ms-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Slabs</button>
+          <button type="button" data-msfilter="sealed" onclick="setMySalesFilter('sealed')" class="ms-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Sellado</button>
+          <button type="button" data-msfilter="raw" onclick="setMySalesFilter('raw')" class="ms-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Singles</button>
+        </div>
+        <select id="mySalesStatusFilter" onchange="window._mySalesPage=1; renderMySalesPaged();" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs">
+          <option value="all">Estado: Todos</option>
+          <option value="active">Activas</option>
+          <option value="reserved">Reservadas</option>
+          <option value="expiring">Próximas a caducar</option>
+        </select>
+      </div>
       <div id="mySalesGrid" class="binder-grid-3x3"></div>
+      <div id="mySalesPager" class="flex items-center justify-between text-xs text-slate-600 pt-1"></div>
 
       <!-- WISHLIST INTEGRADA EN MIS CARTAS EN VENTA -->
       <div class="space-y-3 pt-4 border-t border-slate-200">
@@ -3369,7 +3384,7 @@
       const tier = computeSellerTier(volEur, tradesCnt, rAvg, rCnt, prof?.tier_override);
       document.getElementById('sellerMeta').innerHTML = `
         ${sellerTierBadgeHtml(tier)}
-        <span>Volumen: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span>
+        <span>Volumen de tratos cerrados en PokéNodo: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span>
         ${prof?.province ? `<span>Provincia: <strong class="text-slate-800">${prof.province}</strong></span>` : ''}
         <span>Valoración: <strong class="text-amber-700">${rCnt > 0 ? rAvg.toFixed(2) + ' ★' : 'Sin nota'}</strong> <span class="text-slate-500">(${rCnt} val.)</span></span>
         <span>Intercambios: <strong class="text-slate-800">${tradesCnt}</strong></span>
@@ -5716,6 +5731,264 @@
 
 
 
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V387_PATCHED__) return;
+  window.__POKENODO_V387_PATCHED__ = true;
+
+  function esc(s) {
+    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function detectCat(l) {
+    if (typeof window.detectListingCategorySafe === 'function') return window.detectListingCategorySafe(l);
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+
+  // --- Mis Productos en Venta: filtro por categoría + paginación de 12 ---
+  window._mySalesFilter = 'all';
+  window._mySalesPage = 1;
+  window._mySalesPageSize = 12;
+
+  window.setMySalesFilter = function(flt) {
+    window._mySalesFilter = flt || 'all';
+    window._mySalesPage = 1;
+    document.querySelectorAll('.ms-flt').forEach(b => {
+      const active = b.dataset.msfilter === window._mySalesFilter;
+      b.className = active
+        ? 'ms-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'ms-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderMySalesPaged();
+  };
+
+  window.renderMySalesPaged = function() {
+    const grid = document.getElementById('mySalesGrid');
+    const pager = document.getElementById('mySalesPager');
+    if (!grid) return;
+    const all = window._mySalesCache || [];
+    const flt = window._mySalesFilter || 'all';
+    const stFlt = document.getElementById('mySalesStatusFilter')?.value || 'all';
+
+    const filtered = all.filter(l => {
+      if (flt !== 'all' && detectCat(l) !== flt) return false;
+      if (stFlt === 'active' && l.status !== 'active') return false;
+      if (stFlt === 'reserved' && l.status !== 'reserved') return false;
+      if (stFlt === 'expiring' && !(typeof getListingExpiryMeta === 'function' && getListingExpiryMeta(l).canRenew)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay productos en este filtro.</p>';
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+
+    const pageSize = window._mySalesPageSize || 12;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    window._mySalesPage = Math.min(totalPages, Math.max(1, window._mySalesPage || 1));
+    const start = (window._mySalesPage - 1) * pageSize;
+    const slice = filtered.slice(start, start + pageSize);
+
+    const fmtPrice = (l) => (typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l?.price || 0).toFixed(2) + ' €'));
+    grid.innerHTML = slice.map(l => {
+      const exp = typeof getListingExpiryMeta === 'function' ? getListingExpiryMeta(l) : { expired: false, canRenew: false, label: '60 días' };
+      return `
+        <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition ${exp.expired ? 'opacity-75 border-amber-400' : ''}">
+          ${l.image_url ? `<img src="${esc(l.image_url)}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${esc(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" class="my-lot-check accent-red-600 shrink-0" value="${l.id}" />
+                <p class="text-xs font-semibold truncate">${esc(l.title)}</p>
+              </label>
+              <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${esc(exp.label)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600">${esc(l.language || '')} · ${esc(l.condition || '')} · <span class="text-red-600 font-bold">${fmtPrice(l)}</span></p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Editar</button>
+            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-900' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'} text-[11px] font-semibold transition">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
+            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[11px] font-semibold transition">Vendida</button>
+            <button ${exp.canRenew ? '' : 'disabled'} onclick="renewListing('${l.id}')" class="py-1.5 rounded-lg ${exp.canRenew ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} text-[11px] font-semibold transition">Renovar</button>
+            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition">Retirar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (pager) {
+      pager.innerHTML = `
+        <span>Página ${window._mySalesPage} de ${totalPages} (${filtered.length} productos)</span>
+        <div class="flex gap-1.5">
+          <button type="button" ${window._mySalesPage <= 1 ? 'disabled' : ''} onclick="window._mySalesPage--; window.renderMySalesPaged();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Anterior</button>
+          <button type="button" ${window._mySalesPage >= totalPages ? 'disabled' : ''} onclick="window._mySalesPage++; window.renderMySalesPaged();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
+        </div>
+      `;
+    }
+  };
+
+  const origLoadMySales = window.loadMySales;
+  window.loadMySales = async function() {
+    if (origLoadMySales) await origLoadMySales();
+    window.renderMySalesPaged();
+  };
+
+  // --- Vendedores: Top 5 desde 1 venta + filtros + nivel + productos publicados ---
+  window._sellersSearch = '';
+  window._sellersProvince = '';
+  window._sellersOnlyStock = false;
+
+  window.loadStoresAndVerifiedSellers = async function() {
+    const storesGrid = document.getElementById('storesGrid');
+    const topGrid = document.getElementById('topSellersCategoryGrid');
+    const allBox = document.getElementById('verifiedSellersGrid');
+    if (!storesGrid && !topGrid && !allBox) return;
+
+    const [{ data: profs }, { data: listings }] = await Promise.all([
+      sb.from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override, is_banned')
+        .limit(300),
+      sb.from('marketplace_listings')
+        .select('seller_id, status')
+        .in('status', ['active', 'reserved'])
+        .limit(1500)
+    ]);
+
+    const rows = (profs || []).filter(p => !p.is_banned);
+    const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+    const pubCounts = new Map();
+    (listings || []).forEach(l => {
+      if (!l.seller_id) return;
+      pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
+    });
+
+    const enriched = rows.map(p => {
+      const st = volMap.get(String(p.id)) || {};
+      const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+      const vol = Number(st.volume_eur || 0);
+      const rCnt = Math.max(Number(p.rating_count || 0), Number(st.approved_reviews || 0));
+      const rAvg = Number(st.rating_avg || p.rating_avg || 0);
+      const pubCnt = pubCounts.get(String(p.id)) || 0;
+      const tier = typeof window.computeSellerTier === 'function'
+        ? window.computeSellerTier(vol, trades, rAvg, rCnt, p.tier_override)
+        : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-700' };
+      return { ...p, _trades: trades, _vol: vol, _rCnt: rCnt, _rAvg: rAvg, _pubCnt: pubCnt, _tier: tier };
+    });
+
+    if (storesGrid) {
+      const stores = enriched.filter(p => p.is_physical_store === true && p.show_in_stores !== false);
+      storesGrid.innerHTML = stores.length ? stores.map(p => `
+        <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-300 text-slate-950">Tienda física</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+              ${p.safe_shipping ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">Envío seguro</span>' : ''}
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">${esc(p.username || 'Tienda')}</h3>
+            <p class="text-xs text-slate-600">${esc(p.province || 'Provincia sin indicar')} · ${p._trades} tratos · ${p._pubCnt} productos</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
+            ${p.store_maps_url ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold">Maps ↗</a>` : ''}
+          </div>
+        </div>
+      `).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Aún no hay tiendas físicas marcadas desde el panel Owner.</div>';
+    }
+
+    // Top Vendedores: máximo 5 perfiles a partir de 1 venta/trato cerrado
+    const topList = enriched
+      .filter(p => p._trades >= 1 || p._vol > 0)
+      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._rAvg - a._rAvg))
+      .slice(0, 5);
+
+    if (topGrid) {
+      topGrid.innerHTML = topList.length ? topList.map((p, i) => `
+        <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-300 text-slate-950">#${i + 1}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+              ${p.is_physical_store ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-amber-300">Tienda física</span>' : ''}
+              ${p.safe_shipping ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">Envío seguro</span>' : ''}
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">${esc(p.username || 'Vendedor')}</h4>
+            <p class="text-xs text-slate-600">${esc(p.province || 'Provincia sin indicar')} · ${p._trades} tratos · ${p._pubCnt} productos</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+            <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
+          </div>
+        </div>
+      `).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">Aún no hay vendedores con al menos 1 trato cerrado en PokéNodo.</div>';
+    }
+
+    // Todos los Vendedores: filtros + nivel + productos publicados + tratos cerrados
+    const provs = [...new Set(enriched.map(p => p.province).filter(Boolean))].sort();
+    const allSellers = enriched
+      .filter(p => p.role !== 'user' || p._trades > 0 || p._pubCnt > 0 || p.is_physical_store || p.safe_shipping)
+      .filter(p => {
+        if (window._sellersSearch && !String(p.username || '').toLowerCase().includes(window._sellersSearch.toLowerCase())) return false;
+        if (window._sellersProvince && p.province !== window._sellersProvince) return false;
+        if (window._sellersOnlyStock && p._pubCnt <= 0) return false;
+        return true;
+      })
+      .sort((a, b) => (b._pubCnt - a._pubCnt) || (b._trades - a._trades) || String(a.username || '').localeCompare(String(b.username || '')));
+
+    if (allBox) {
+      allBox.innerHTML = `
+        <div class="p-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2 text-xs">
+          <input type="text" value="${esc(window._sellersSearch)}" oninput="window._sellersSearch=this.value; loadStoresAndVerifiedSellers();" placeholder="Buscar vendedor..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white flex-1 min-w-[160px]" />
+          <select onchange="window._sellersProvince=this.value; loadStoresAndVerifiedSellers();" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <option value="">Provincia: Todas</option>
+            ${provs.map(pr => `<option value="${esc(pr)}" ${window._sellersProvince === pr ? 'selected' : ''}>${esc(pr)}</option>`).join('')}
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="checkbox" ${window._sellersOnlyStock ? 'checked' : ''} onchange="window._sellersOnlyStock=this.checked; loadStoresAndVerifiedSellers();" />
+            <span>Solo con stock</span>
+          </label>
+        </div>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+            <tr>
+              <th class="px-4 py-3">Vendedor</th>
+              <th class="px-4 py-3">Provincia</th>
+              <th class="px-4 py-3">Nivel</th>
+              <th class="px-4 py-3">Productos</th>
+              <th class="px-4 py-3">Tratos cerrados</th>
+              <th class="px-4 py-3 text-right">Perfil</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${allSellers.length ? allSellers.map(p => `
+              <tr>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">
+                  ${esc(p.username || 'Vendedor')}
+                  <span class="ml-1.5">${typeof roleBadge === 'function' ? roleBadge(p) : ''}</span>
+                </td>
+                <td class="px-4 py-2.5 text-xs text-slate-600">${esc(p.province || '—')}</td>
+                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span></td>
+                <td class="px-4 py-2.5 text-xs font-bold text-slate-900">${p._pubCnt}</td>
+                <td class="px-4 py-2.5 text-xs font-bold text-emerald-700">${p._trades}</td>
+                <td class="px-4 py-2.5 text-right"><button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button></td>
+              </tr>
+            `).join('') : '<tr><td colspan="6" class="px-4 py-4 text-center text-xs text-slate-500">No hay vendedores con esos filtros.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
