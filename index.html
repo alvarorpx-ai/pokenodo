@@ -766,7 +766,12 @@
       <span class="text-xs font-bold text-slate-900">Baneados</span>
     </button>
 
-    <button type="button" data-owner-tile="ownerProductsSection" onclick="ownerOpenModule('ownerProductsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+        <button type="button" data-owner-tile="ownerUserListingsSection" onclick="ownerOpenModule('ownerUserListingsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg>
+      <span class="text-xs font-bold text-slate-900">Productos Usuario</span>
+    </button>
+
+<button type="button" data-owner-tile="ownerProductsSection" onclick="ownerOpenModule('ownerProductsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
       <svg class="w-8 h-8 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
       <span class="text-xs font-bold text-slate-900">Productos Tienda</span>
     </button>
@@ -1102,6 +1107,37 @@
           </table>
         </div>
       </div>
+
+      <div id="ownerUserListingsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Gestión de Anuncios por Usuario (Owner)</h3>
+            <p class="text-xs text-slate-500">Consulta todos los productos subidos por usuario, añade nuevos o transfierelos actualizando su WhatsApp, provincia y autoría.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ownerListingsUserFilter" onchange="loadOwnerUserListings()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white min-w-[200px]">
+              <option value="">Todos los usuarios...</option>
+            </select>
+            <button type="button" onclick="openOwnerAddListingForUser()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">+ Añadir a usuario</button>
+            <button type="button" onclick="loadOwnerUserListings()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th class="px-4 py-3">Producto</th>
+                <th class="px-4 py-3">Propietario / Contacto</th>
+                <th class="px-4 py-3">Precio</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Transferir / Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ownerUserListingsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
     </section>
   </main>
 
@@ -7398,6 +7434,260 @@
         </table>
       `;
     }
+  };
+})();
+</script>
+
+  <!-- MODAL CONFIRMACIÓN (PUBLICAR / RETIRAR) -->
+  <div id="confirmActionModal" class="hidden fixed inset-0 z-[80] bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeConfirmModal(false)">
+    <div class="bg-white border-2 border-slate-900 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+      <div class="space-y-1">
+        <h3 id="confirmActionTitle" class="text-lg font-extrabold text-slate-900">Confirmar acción</h3>
+        <p id="confirmActionDesc" class="text-xs text-slate-600">¿Deseas continuar?</p>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold">Cancelar</button>
+        <button id="confirmActionBtn" type="button" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V400_PATCH__) return;
+  window.__POKENODO_V400_PATCH__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  let _confirmResolver = null;
+  window.requestUserConfirm = function(title, desc, btnLabel = 'Confirmar', danger = true) {
+    return new Promise((resolve) => {
+      _confirmResolver = resolve;
+      const tEl = document.getElementById('confirmActionTitle');
+      const dEl = document.getElementById('confirmActionDesc');
+      const bEl = document.getElementById('confirmActionBtn');
+      if (tEl) tEl.textContent = title || 'Confirmar acción';
+      if (dEl) dEl.textContent = desc || '¿Deseas continuar?';
+      if (bEl) {
+        bEl.textContent = btnLabel;
+        bEl.className = danger
+          ? 'px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold'
+          : 'px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold';
+      }
+      openModal('confirmActionModal');
+    });
+  };
+
+  window.closeConfirmModal = function(ok) {
+    closeModal('confirmActionModal');
+    if (_confirmResolver) {
+      const fn = _confirmResolver;
+      _confirmResolver = null;
+      fn(Boolean(ok));
+    }
+  };
+
+  // Confirmation before removing a listing
+  const origRemoveListing = window.removeListing;
+  if (typeof origRemoveListing === 'function' && !origRemoveListing._v400) {
+    const wrappedRemove = async function(id) {
+      const ok = await window.requestUserConfirm(
+        'Retirar anuncio',
+        '¿Seguro que quieres retirar este anuncio del mercadillo y limpiar sus fotos?',
+        'Sí, retirar',
+        true
+      );
+      if (!ok) return;
+      return await origRemoveListing(id);
+    };
+    wrappedRemove._v400 = true;
+    window.removeListing = wrappedRemove;
+  }
+
+  // Confirmation before publishing listings (manual, graded, sealed, catalog)
+  const publishForms = [
+    ['manualListingForm', 'Publicar single', '¿Confirmas publicar este single en el mercadillo?'],
+    ['gradedListingForm', 'Publicar gradeada', '¿Confirmas publicar esta carta gradeada en el mercadillo?'],
+    ['sealedListingForm', 'Publicar sellado', '¿Confirmas publicar este producto sellado en el mercadillo?']
+  ];
+  publishForms.forEach(([formId, title, desc]) => {
+    const form = document.getElementById(formId);
+    if (!form || form.dataset.v400Confirm) return;
+    form.dataset.v400Confirm = '1';
+    form.addEventListener('submit', async (e) => {
+      if (form.dataset.v400ConfirmedOnce === '1') {
+        form.dataset.v400ConfirmedOnce = '';
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const ok = await window.requestUserConfirm(title, desc, 'Publicar ahora', false);
+      if (!ok) return;
+      form.dataset.v400ConfirmedOnce = '1';
+      form.requestSubmit();
+    }, true);
+  });
+
+  // Register ownerUserListingsSection in launcher
+  const origOwnerOpen = window.ownerOpenModule;
+  if (typeof origOwnerOpen === 'function') {
+    window.ownerOpenModule = function(targetId) {
+      const allIds = [
+        'ownerUsersSection',
+        'ownerUserListingsSection',
+        'staffSalesControlSection',
+        'ownerClosedTradesSection',
+        'staffInviteTreeSection',
+        'modReportsSection',
+        'modReviewsSection',
+        'ownerBannedUsersSection',
+        'ownerProductsSection',
+        'ownerAuditLogsSection',
+        'ownerHistoryLogsSection',
+        'ownerSuggestionsSection'
+      ];
+      window._ownerActiveModule = targetId;
+      allIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.toggle('hidden', id !== targetId);
+        if (id === targetId && el.tagName === 'DETAILS') el.open = true;
+      });
+      document.querySelectorAll('.owner-tile').forEach(t => {
+        const active = t.dataset.ownerTile === targetId;
+        t.classList.toggle('border-amber-400', active);
+        t.classList.toggle('ring-2', active);
+        t.classList.toggle('ring-amber-300', active);
+        t.classList.toggle('bg-amber-50/50', active);
+      });
+      if (targetId === 'ownerUserListingsSection') window.loadOwnerUserListings();
+      else origOwnerOpen(targetId);
+    };
+  }
+
+  window.openOwnerAddListingForUser = function() {
+    const selUser = document.getElementById('ownerListingsUserFilter')?.value || '';
+    if (typeof openManualListingModal === 'function') {
+      openManualListingModal();
+      if (selUser && window._ownerUsersCache) {
+        const prof = (window._ownerUsersCache || []).find(u => String(u.id) === String(selUser));
+        if (prof) {
+          const waEl = document.getElementById('mContactWhatsapp');
+          const prEl = document.getElementById('mContactProvince');
+          const nmEl = document.getElementById('mContactName');
+          if (waEl && prof.whatsapp_phone) waEl.value = prof.whatsapp_phone;
+          if (prEl && prof.province) prEl.value = prof.province;
+          if (nmEl && prof.username) nmEl.value = prof.username;
+        }
+      }
+    }
+  };
+
+  window.loadOwnerUserListings = async function() {
+    if (currentProfile?.role !== 'owner') return;
+    const sel = document.getElementById('ownerListingsUserFilter');
+    const body = document.getElementById('ownerUserListingsBody');
+    if (!body) return;
+
+    const [{ data: profs }, { data: listings }] = await Promise.all([
+      sb.from('profiles').select('id, username, province, whatsapp_phone, role, is_banned').order('username', { ascending: true }).limit(300),
+      sb.from('marketplace_listings').select('*').in('status', ['active', 'reserved']).order('created_at', { ascending: false }).limit(1000)
+    ]);
+
+    const activeProfs = (profs || []).filter(p => p.is_banned !== true);
+    window._ownerListingsProfs = activeProfs;
+    const profMap = new Map(activeProfs.map(p => [String(p.id), p]));
+
+    if (sel) {
+      const prev = sel.value || '';
+      sel.innerHTML = '<option value="">Todos los usuarios...</option>' +
+        activeProfs.map(p => `<option value="${esc(p.id)}" ${prev === String(p.id) ? 'selected' : ''}>${esc(p.username || p.id)} (${esc(p.province || '—')})</option>`).join('');
+    }
+
+    const selectedUserId = sel?.value || '';
+    const rows = (listings || []).filter(l => !selectedUserId || String(l.seller_id) === String(selectedUserId));
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-slate-500">No hay anuncios en este filtro.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(l => {
+      const ownerProf = profMap.get(String(l.seller_id || '')) || {};
+      const currentContactName = l.contact_name || ownerProf.username || 'Usuario';
+      const currentWa = l.contact_whatsapp || ownerProf.whatsapp_phone || '';
+      return `
+        <tr>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-2.5">
+              ${l.image_url ? `<img src="${esc(l.image_url)}" class="w-9 h-12 object-cover rounded border border-slate-200 shrink-0" alt="" />` : ''}
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate max-w-[220px]">${esc(l.title)}</p>
+                <p class="text-[10px] text-slate-500">${esc(l.language || '')} · ${esc(l.condition || '')}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-xs">
+            <p class="font-semibold text-slate-900">${esc(currentContactName)}</p>
+            <p class="font-mono text-[11px] text-emerald-700">${esc(currentWa || 'Sin WA')}</p>
+          </td>
+          <td class="px-4 py-2.5 text-xs font-bold text-red-600 whitespace-nowrap">${Number(l.price || 0).toFixed(2)} €</td>
+          <td class="px-4 py-2.5 text-xs">${esc(l.status || 'active')}</td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap space-y-1">
+            <div class="flex items-center justify-end gap-1">
+              <select id="trUser_${l.id}" class="px-2 py-1 rounded border border-slate-300 text-xs max-w-[160px]">
+                ${activeProfs.map(p => `<option value="${esc(p.id)}" ${String(p.id) === String(l.seller_id) ? 'selected' : ''}>${esc(p.username || p.id)}</option>`).join('')}
+              </select>
+              <button type="button" onclick="transferListingToUser('${l.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Transferir</button>
+            </div>
+            <div>
+              <button type="button" onclick="openEditListingModal('${l.id}')" class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-semibold">Editar</button>
+              <button type="button" onclick="removeListing('${l.id}')" class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-semibold">Retirar</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  };
+
+  window.transferListingToUser = async function(listingId) {
+    if (currentProfile?.role !== 'owner') return;
+    const targetId = document.getElementById(`trUser_${listingId}`)?.value;
+    if (!targetId) return;
+    const targetProf = (window._ownerListingsProfs || []).find(p => String(p.id) === String(targetId));
+    if (!targetProf) return;
+
+    const ok = await window.requestUserConfirm(
+      'Transferir anuncio',
+      `¿Transferir este anuncio a ${targetProf.username} y actualizar su WhatsApp de contacto (${targetProf.whatsapp_phone || 'sin teléfono'})?`,
+      'Transferir',
+      false
+    );
+    if (!ok) return;
+
+    const cleanWa = String(targetProf.whatsapp_phone || '').replace(/[^0-9]/g, '') || null;
+    const payload = {
+      seller_id: targetProf.id,
+      contact_whatsapp: cleanWa,
+      contact_province: targetProf.province || null,
+      contact_name: targetProf.username || null
+    };
+    let { error } = await sb.from('marketplace_listings').update(payload).eq('id', listingId);
+    if (error && /contact_/i.test(error.message || '')) {
+      const r2 = await sb.from('marketplace_listings').update({ seller_id: targetProf.id }).eq('id', listingId);
+      error = r2.error;
+    }
+    if (error) return toast('Error al transferir: ' + error.message);
+    toast(`Anuncio transferido a ${targetProf.username}`);
+    window.loadOwnerUserListings();
+    if (typeof loadMarket === 'function') loadMarket();
   };
 })();
 </script>
