@@ -135,6 +135,7 @@
         <button onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
         <button onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button onclick="showTab('contact')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="contact">Contacto</button>
+        <button onclick="showTab('map')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="map">Mapa</button>
         <button id="ownerNavBtn" onclick="showTab('owner')" class="nav-btn hidden px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 border border-amber-300/70 font-semibold" data-tab="owner">Owner</button>
       </nav>
 
@@ -967,6 +968,38 @@
         </div>
       </div>
     </section>
+  
+    <!-- MAPA DE ESPAÑA POR PROVINCIA -->
+    <section id="tab-map" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold">Mapa de Stock por Provincia</h2>
+          <p class="text-slate-600 text-sm">Burbujas con el total de productos publicados. Toca una provincia para ver su Top vendedores.</p>
+        </div>
+        <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">Volver al Mercadillo</button>
+      </div>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="mapProvinceSelect" onchange="selectMapProvince(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+              <option value="">Selecciona una provincia...</option>
+            </select>
+            <span id="mapTotalHint" class="text-xs text-slate-500"></span>
+          </div>
+          <div id="spainBubbleMap" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="mapSelectedTitle" class="text-base font-bold text-slate-900">Top vendedores</h3>
+            <button id="mapFilterMarketBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Ver en Mercadillo</button>
+          </div>
+          <div id="mapTopSellersList" class="space-y-2.5 text-sm">
+            <p class="text-xs text-slate-500">Elige una provincia con burbuja para ver su ranking local.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL AUTH -->
@@ -6367,6 +6400,165 @@
       if (tab === 'owner') {
         setTimeout(() => window.ownerOpenModule(window._ownerActiveModule || 'ownerUsersSection'), 50);
       }
+    };
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V391_MAP_PATCH__) return;
+  window.__POKENODO_V391_MAP_PATCH__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function getProvinceCounts() {
+    const counts = new Map();
+    const listings = Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [];
+    listings.forEach(l => {
+      if (!['active', 'reserved'].includes(l?.status)) return;
+      const prov = String(l?.contact_province || l?.profiles?.province || '').trim();
+      if (!prov) return;
+      counts.set(prov, (counts.get(prov) || 0) + 1);
+    });
+    return counts;
+  }
+
+  window.renderSpainBubbleMap = async function() {
+    const grid = document.getElementById('spainBubbleMap');
+    const sel = document.getElementById('mapProvinceSelect');
+    const hint = document.getElementById('mapTotalHint');
+    if (!grid) return;
+
+    if ((!Array.isArray(window.marketListingsCache) || !window.marketListingsCache.length) && typeof window.loadMarket === 'function') {
+      await window.loadMarket().catch(() => {});
+    }
+
+    const provinces = Array.isArray(window.SPAIN_PROVINCES) ? window.SPAIN_PROVINCES : [];
+    const counts = getProvinceCounts();
+    const totalItems = [...counts.values()].reduce((a, b) => a + b, 0);
+    if (hint) hint.textContent = `${totalItems} producto(s) geolocalizados en ${counts.size} provincia(s)`;
+
+    if (sel && sel.options.length <= 1 && provinces.length) {
+      sel.innerHTML = '<option value="">Selecciona una provincia...</option>' +
+        provinces.map(p => `<option value="${esc(p)}">${esc(p)} (${counts.get(p) || 0})</option>`).join('');
+    }
+
+    const ordered = [...provinces].sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b));
+    grid.innerHTML = ordered.map(prov => {
+      const cnt = counts.get(prov) || 0;
+      const activeCls = cnt > 0
+        ? 'border-red-500 bg-red-50/50 text-slate-900 hover:bg-red-50'
+        : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100';
+      return `
+        <button type="button" onclick="selectMapProvince('${esc(prov)}')" class="rounded-xl border ${activeCls} p-3 flex items-center justify-between gap-2 text-left transition">
+          <span class="text-xs font-bold truncate">${esc(prov)}</span>
+          <span class="shrink-0 min-w-[28px] h-7 px-2 rounded-full ${cnt > 0 ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-600'} text-xs font-extrabold flex items-center justify-center">${cnt}</span>
+        </button>
+      `;
+    }).join('');
+
+    const currentProv = window._mapSelectedProvince || ordered.find(p => (counts.get(p) || 0) > 0) || provinces[0];
+    if (currentProv) window.selectMapProvince(currentProv);
+  };
+
+  window.selectMapProvince = async function(prov) {
+    if (!prov) return;
+    window._mapSelectedProvince = prov;
+    const sel = document.getElementById('mapProvinceSelect');
+    if (sel) sel.value = prov;
+
+    const title = document.getElementById('mapSelectedTitle');
+    const listEl = document.getElementById('mapTopSellersList');
+    const filterBtn = document.getElementById('mapFilterMarketBtn');
+    if (title) title.textContent = `Top en ${prov}`;
+    if (filterBtn) {
+      filterBtn.classList.remove('hidden');
+      filterBtn.onclick = () => {
+        if (typeof window.showTab === 'function') window.showTab('market');
+        const fProv = document.getElementById('fProvince');
+        if (fProv) {
+          fProv.value = prov;
+          if (typeof window.applyMarketFilters === 'function') window.applyMarketFilters();
+        }
+      };
+    }
+    if (!listEl) return;
+    listEl.innerHTML = '<p class="text-xs text-slate-500">Cargando vendedores...</p>';
+
+    const [{ data: profs }, { data: listings }] = await Promise.all([
+      sb.from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, show_in_top, tier_override, is_banned')
+        .eq('province', prov)
+        .limit(100),
+      sb.from('marketplace_listings')
+        .select('seller_id, status')
+        .in('status', ['active', 'reserved'])
+        .limit(1500)
+    ]);
+
+    const pubMap = new Map();
+    (listings || []).forEach(l => {
+      if (l.seller_id) pubMap.set(String(l.seller_id), (pubMap.get(String(l.seller_id)) || 0) + 1);
+    });
+    const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+
+    const ranked = (profs || [])
+      .filter(p => p.is_banned !== true && p.show_in_top !== false)
+      .map(p => {
+        const st = volMap.get(String(p.id)) || {};
+        const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+        const vol = Number(st.volume_eur || 0);
+        const pubCnt = pubMap.get(String(p.id)) || 0;
+        const tier = typeof window.computeSellerTier === 'function'
+          ? window.computeSellerTier(vol, trades, st.rating_avg || 0, st.approved_reviews || 0, p.tier_override)
+          : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+        return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
+      })
+      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._pubCnt - a._pubCnt))
+      .slice(0, 5);
+
+    listEl.innerHTML = ranked.length ? ranked.map((p, i) => `
+      <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-900">#${i + 1} ${esc(p.username || 'Vendedor')}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+        </div>
+        <p class="text-xs text-slate-600">${p._pubCnt} productos · ${p._trades} tratos · ${p._vol.toFixed(2)} €</p>
+        <button type="button" onclick="openSellerProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-500">Sin vendedores activos en esta provincia.</p>';
+  };
+
+  const origLoadStores = window.loadStoresAndVerifiedSellers;
+  if (typeof origLoadStores === 'function') {
+    window.loadStoresAndVerifiedSellers = async function() {
+      await origLoadStores();
+      const storesGrid = document.getElementById('storesGrid');
+      if (storesGrid && !storesGrid.querySelector('[data-store-invite="1"]')) {
+        const inviteHtml = `
+          <div data-store-invite="1" class="rounded-2xl border border-dashed border-amber-400 bg-amber-50/70 p-4 flex flex-col justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-300 text-slate-950">Invitación a tiendas</span>
+              <h3 class="text-base font-bold text-slate-900 mt-1.5">¿Tienes tienda física?</h3>
+              <p class="text-xs text-slate-600">Únete al escaparate de PokéNodo con ubicación en Maps, envío seguro y enlace directo a tu perfil.</p>
+            </div>
+            <button type="button" onclick="showTab('contact')" class="self-start px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Solicitar alta</button>
+          </div>
+        `;
+        storesGrid.insertAdjacentHTML('afterbegin', inviteHtml);
+      }
+    };
+  }
+
+  const origShowTab = window.showTab;
+  if (typeof origShowTab === 'function') {
+    window.showTab = function(tab) {
+      origShowTab(tab);
+      if (tab === 'map') window.renderSpainBubbleMap();
     };
   }
 })();
