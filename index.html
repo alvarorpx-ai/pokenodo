@@ -688,6 +688,24 @@
         </form>
       </div>
 
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+        <div>
+          <h3 class="font-bold text-base">Cambiar contraseña</h3>
+          <p class="text-xs text-slate-500">Actualiza la contraseña de tu cuenta actual.</p>
+        </div>
+        <form id="changePasswordForm" class="flex flex-wrap items-end gap-3 text-sm">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs text-slate-600 mb-1">Nueva contraseña (mín. 6 caracteres)</label>
+            <input id="newPasswordInput" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          </div>
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs text-slate-600 mb-1">Confirmar contraseña</label>
+            <input id="confirmPasswordInput" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Actualizar contraseña</button>
+        </form>
+      </div>
+
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -7959,6 +7977,212 @@
   }
 
   setTimeout(() => window.refreshPendingListingsBadge(), 1200);
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V402_PATCH__) return;
+  window.__POKENODO_V402_PATCH__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  // 1) Fix moderation queue query (no ambiguous profiles(...) embed)
+  window.loadPendingListingsModeration = async function() {
+    const body = document.getElementById('modPendingListingsBody');
+    if (!body) return;
+    const isStaff = Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
+    if (!isStaff) {
+      body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin permisos.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Cargando cola de moderación...</td></tr>';
+
+    let rows = [];
+    let res = await sb
+      .from('marketplace_listings')
+      .select('id, title, price, language, condition, image_url, contact_province, contact_name, seller_id, status, moderation_status')
+      .eq('moderation_status', 'pending_approval')
+      .in('status', ['active', 'reserved'])
+      .order('created_at', { ascending: false })
+      .limit(100);
+
+    if (res.error) {
+      const msg = String(res.error.message || '');
+      if (/moderation_status|schema cache|column/i.test(msg)) {
+        res = await sb
+          .from('marketplace_listings')
+          .select('id, title, price, language, condition, image_url, contact_province, contact_name, seller_id, status')
+          .in('status', ['active', 'reserved'])
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (res.error) {
+          body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error Supabase: ${esc(res.error.message)}</td></tr>`;
+          return;
+        }
+        rows = (res.data || []).filter(l => l.moderation_status === 'pending_approval');
+      } else {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error Supabase: ${esc(msg)}</td></tr>`;
+        return;
+      }
+    } else {
+      rows = res.data || [];
+    }
+
+    const sellerIds = [...new Set(rows.map(r => r.seller_id).filter(Boolean))];
+    const profMap = new Map();
+    if (sellerIds.length) {
+      const { data: profs } = await sb.from('profiles').select('id, username, province').in('id', sellerIds);
+      (profs || []).forEach(p => profMap.set(String(p.id), p));
+    }
+
+    rows = rows.map(l => ({ ...l, profiles: profMap.get(String(l.seller_id)) || null }));
+    window._pendingModCache = rows;
+    if (typeof window.refreshPendingListingsBadge === 'function') window.refreshPendingListingsBadge();
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">No hay anuncios pendientes de aprobación.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(l => {
+      const seller = l.contact_name || l.profiles?.username || 'Usuario';
+      const prov = l.contact_province || l.profiles?.province || '—';
+      return `
+        <tr>
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-2.5">
+              ${l.image_url ? `<img src="${esc(l.image_url)}" class="w-9 h-12 object-cover rounded border border-slate-200 shrink-0" alt="" />` : ''}
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate max-w-[240px]">${esc(l.title)}</p>
+                <p class="text-[10px] text-slate-500">${esc(l.language || '')} · ${esc(l.condition || '')}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${esc(seller)} · <span class="text-slate-500">${esc(prov)}</span></td>
+          <td class="px-4 py-2.5 text-xs font-bold text-red-600 whitespace-nowrap">${Number(l.price || 0).toFixed(2)} €</td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="inspectPendingListing('${l.id}')" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold">Ver</button>
+            <button type="button" onclick="approveListingModeration('${l.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Aprobar</button>
+            <button type="button" onclick="rejectListingModeration('${l.id}')" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Rechazar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  };
+
+  // 2) Strict public filter for pending_approval in market & map
+  const origApply = window.applyMarketFilters;
+  if (typeof origApply === 'function' && !origApply._v402) {
+    const wrapped = function() {
+      const isStaff = Boolean(currentUser && ['owner', 'mod'].includes(currentProfile?.role));
+      const uid = currentUser?.id || '';
+      const prevCache = window.marketListingsCache;
+      if (Array.isArray(prevCache)) {
+        window.marketListingsCache = prevCache.filter(l => {
+          const st = l?.moderation_status;
+          if (!st || st === 'approved') return true;
+          if (isStaff) return true;
+          return uid && String(l?.seller_id) === String(uid);
+        });
+      }
+      try {
+        origApply();
+      } finally {
+        window.marketListingsCache = prevCache;
+      }
+    };
+    wrapped._v402 = true;
+    window.applyMarketFilters = wrapped;
+  }
+
+  // 3) Self password change in Settings
+  const pwdForm = document.getElementById('changePasswordForm');
+  if (pwdForm && !pwdForm.dataset.v402Bound) {
+    pwdForm.dataset.v402Bound = '1';
+    pwdForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return openAuthModal('login');
+      const p1 = String(document.getElementById('newPasswordInput')?.value || '');
+      const p2 = String(document.getElementById('confirmPasswordInput')?.value || '');
+      if (p1.length < 6) return toast('La contraseña debe tener al menos 6 caracteres.');
+      if (p1 !== p2) return toast('Las contraseñas no coinciden.');
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) return toast('Error al cambiar contraseña: ' + error.message);
+      pwdForm.reset();
+      toast('Contraseña actualizada correctamente');
+    });
+  }
+
+  // 4) Owner password reset helper (Edge Function 'owner-reset-password' with recovery fallback)
+  window.ownerResetUserPassword = async function(userId, username) {
+    if (currentProfile?.role !== 'owner') return toast('Solo owner puede resetear contraseñas.');
+    const ok = await (typeof window.requestUserConfirm === 'function'
+      ? window.requestUserConfirm(
+          'Resetear contraseña',
+          `Se intentará asignar la contraseña temporal "default" a ${username} mediante Edge Function (o enviar enlace de recuperación si no está desplegada).`,
+          'Continuar',
+          false
+        )
+      : Promise.resolve(confirm(`¿Resetear contraseña de ${username}?`)));
+    if (!ok) return;
+
+    try {
+      const { data, error } = await sb.functions.invoke('owner-reset-password', {
+        body: { user_id: userId, new_password: 'default' }
+      });
+      if (!error && data?.ok) {
+        return toast(`Contraseña de ${username} cambiada a "default".`);
+      }
+    } catch (_) {}
+
+    const email = prompt(`No hay Edge Function activa. Introduce el email de ${username} para enviar recuperación (o deja vacío para marcarlo):`);
+    if (email && email.trim()) {
+      const { error: rErr } = await sb.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (rErr) return toast('Error al enviar recuperación: ' + rErr.message);
+      return toast('Correo de recuperación enviado.');
+    }
+
+    await sb.from('profiles').update({
+      password_reset_requested_at: new Date().toISOString(),
+      password_reset_target: 'default'
+    }).eq('id', userId).catch(() => {});
+    toast('Marcado para reseteo manual en Authentication -> Users.');
+  };
+
+  // Inject "Reset clave" button in Owner users table rows
+  const origRenderUsers = window.renderOwnerUsersPage;
+  if (typeof origRenderUsers === 'function' && !origRenderUsers._v402) {
+    const wrappedUsers = function() {
+      origRenderUsers();
+      const body = document.getElementById('ownerUsersBody');
+      if (!body) return;
+      const rows = window._ownerUsersCache || [];
+      body.querySelectorAll('tr').forEach((tr) => {
+        if (tr.dataset.v402Pwd) return;
+        const banBtn = tr.querySelector('button[onclick^="cascadeBanUser"]');
+        if (!banBtn) return;
+        const m = banBtn.getAttribute('onclick')?.match(/cascadeBanUser\('([^']+)','([^']*)'\)/);
+        if (!m) return;
+        const [, uid, uname] = m;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ml-1 px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-semibold';
+        btn.textContent = 'Reset clave';
+        btn.onclick = () => window.ownerResetUserPassword(uid, uname);
+        banBtn.insertAdjacentElement('afterend', btn);
+        tr.dataset.v402Pwd = '1';
+      });
+    };
+    wrappedUsers._v402 = true;
+    window.renderOwnerUsersPage = wrappedUsers;
+  }
 })();
 </script>
 
