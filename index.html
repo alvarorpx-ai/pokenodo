@@ -8156,31 +8156,39 @@
     toast('Marcado para reseteo manual en Authentication -> Users.');
   };
 
-  // Inject "Reset clave" button in Owner users table rows
+  // Inject "Reset clave" button in Owner users table rows (robust matching + data-* attributes)
   const origRenderUsers = window.renderOwnerUsersPage;
-  if (typeof origRenderUsers === 'function' && !origRenderUsers._v402) {
+  if (typeof origRenderUsers === 'function' && !origRenderUsers._v402Fixed) {
     const wrappedUsers = function() {
       origRenderUsers();
       const body = document.getElementById('ownerUsersBody');
       if (!body) return;
-      const rows = window._ownerUsersCache || [];
+      const cache = Array.isArray(window._ownerUsersCache) ? window._ownerUsersCache : [];
+      const byId = new Map(cache.map(u => [String(u.id), u]));
+
       body.querySelectorAll('tr').forEach((tr) => {
         if (tr.dataset.v402Pwd) return;
-        const banBtn = tr.querySelector('button[onclick^="cascadeBanUser"]');
+        const banBtn = tr.querySelector('button[onclick*="cascadeBanUser"]');
         if (!banBtn) return;
-        const m = banBtn.getAttribute('onclick')?.match(/cascadeBanUser\('([^']+)','([^']*)'\)/);
-        if (!m) return;
-        const [, uid, uname] = m;
+        const rawOnclick = banBtn.getAttribute('onclick') || '';
+        const m = rawOnclick.match(/cascadeBanUser\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]*)['"]\s*\)/);
+        const uid = m ? m[1] : '';
+        const uname = m ? m[2] : (byId.get(String(uid))?.username || tr.querySelector('td p')?.textContent?.trim() || 'usuario');
+        if (!uid) return;
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ml-1 px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-semibold';
         btn.textContent = 'Reset clave';
-        btn.onclick = () => window.ownerResetUserPassword(uid, uname);
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          window.ownerResetUserPassword(uid, uname);
+        };
         banBtn.insertAdjacentElement('afterend', btn);
         tr.dataset.v402Pwd = '1';
       });
     };
-    wrappedUsers._v402 = true;
+    wrappedUsers._v402Fixed = true;
     window.renderOwnerUsersPage = wrappedUsers;
   }
 })();
