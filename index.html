@@ -7782,24 +7782,53 @@
       body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Sin permisos.</td></tr>';
       return;
     }
-    const { data, error } = await sb
+
+    body.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500">Cargando cola de moderación...</td></tr>';
+
+    let rows = [];
+    let usedModCol = true;
+    let res = await sb
       .from('marketplace_listings')
-      .select('id, title, price, language, condition, image_url, contact_province, contact_name, seller_id, profiles(username, province)')
+      .select('id, title, price, language, condition, image_url, contact_province, contact_name, seller_id, status, moderation_status, profiles(username, province)')
       .eq('moderation_status', 'pending_approval')
       .in('status', ['active', 'reserved'])
       .order('created_at', { ascending: false })
       .limit(100);
-    if (error) {
-      body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-amber-800">Ejecuta pokenodo_v4_01_moderation.sql para activar la cola previa.</td></tr>`;
-      return;
+
+    if (res.error) {
+      const msg = String(res.error.message || '');
+      if (/moderation_status|schema cache|column/i.test(msg)) {
+        usedModCol = false;
+        res = await sb
+          .from('marketplace_listings')
+          .select('id, title, price, language, condition, image_url, contact_province, contact_name, seller_id, status, profiles(username, province)')
+          .in('status', ['active', 'reserved'])
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (res.error) {
+          body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error al consultar anuncios: ${esc(res.error.message)}</td></tr>`;
+          return;
+        }
+        rows = (res.data || []).filter(l => l.moderation_status === 'pending_approval');
+      } else {
+        body.innerHTML = `<tr><td colspan="4" class="px-4 py-3 text-xs text-red-700">Error Supabase: ${esc(msg)}</td></tr>`;
+        return;
+      }
+    } else {
+      rows = res.data || [];
     }
-    const rows = data || [];
+
     window._pendingModCache = rows;
     window.refreshPendingListingsBadge();
+
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">No hay anuncios pendientes de aprobación.</td></tr>';
+      const note = !usedModCol
+        ? ' (Nota: PostgREST aún no refleja la columna en caché; recarga el esquema en Supabase API o espera unos segundos)'
+        : '';
+      body.innerHTML = `<tr><td colspan="4" class="px-4 py-4 text-xs text-slate-500 text-center">No hay anuncios pendientes de aprobación.${note}</td></tr>`;
       return;
     }
+
     body.innerHTML = rows.map(l => {
       const seller = l.contact_name || l.profiles?.username || 'Usuario';
       const prov = l.contact_province || l.profiles?.province || '—';
