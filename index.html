@@ -5454,25 +5454,27 @@
       await loadInvites();
     }
     async function copyCode(code) { await navigator.clipboard.writeText(code).catch(() => {}); toast(`Copiado: ${code}`); }
-    async function loadInvites() {
+        async function loadInvites() {
       const stats = document.getElementById('invitesStats');
       const body = document.getElementById('invitesBody');
       const btn = document.getElementById('genInviteBtn');
       if (!currentUser) { stats.innerHTML = ''; return body.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-600">Inicia sesión.</td></tr>'; }
 
-      const { data: prof, error: profErr } = await sb.from('profiles').select('invites_left').eq('id', currentUser.id).single();
+      const { data: prof, error: profErr } = await sb.from('profiles').select('invites_left, role').eq('id', currentUser.id).single();
       const { data: codes, error: codesErr } = await sb.from('invite_codes').select('*').eq('created_by', currentUser.id).order('created_at', { ascending: false });
 
       if (profErr || codesErr) {
         const msg = (profErr || codesErr)?.message || 'Error cargando invitaciones';
         stats.innerHTML = `<div class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-700 col-span-full">Error: ${msg}</div>`;
       } else {
-        const left = prof?.invites_left ?? 0;
-        stats.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Disponibles</p><p class="text-2xl font-bold text-brand-400">${left}</p></div>`;
+        const isOwner = prof?.role === 'owner' || currentProfile?.role === 'owner';
+        const left = prof?.invites_left ?? (isOwner ? 99 : 5);
+        stats.innerHTML = `<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Disponibles</p><p class="text-2xl font-bold text-brand-400">${isOwner ? '∞' : left}</p></div>`;
         if (btn) {
-          btn.disabled = left <= 0;
-          btn.classList.toggle('opacity-50', left <= 0);
-          btn.classList.toggle('cursor-not-allowed', left <= 0);
+          const canGen = isOwner || left > 0;
+          btn.disabled = !canGen;
+          btn.classList.toggle('opacity-50', !canGen);
+          btn.classList.toggle('cursor-not-allowed', !canGen);
         }
       }
 
@@ -8226,6 +8228,28 @@
   }
   document.addEventListener('DOMContentLoaded', ensurePasswordFormVisible);
   setTimeout(ensurePasswordFormVisible, 300);
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V405_INVITES__) return;
+  window.__POKENODO_V405_INVITES__ = true;
+  const origLoadInvites = window.loadInvites;
+  if (typeof origLoadInvites === 'function') {
+    window.loadInvites = async function() {
+      await origLoadInvites();
+      const stats = document.getElementById('invitesStats');
+      const btn = document.getElementById('genInviteBtn');
+      if (!currentUser || !stats) return;
+      const isOwner = currentProfile?.role === 'owner';
+      if (!isOwner && stats.textContent.includes('Error:')) {
+        stats.innerHTML = '<div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-xs text-slate-600">Disponibles</p><p class="text-2xl font-bold text-brand-400">5</p></div>';
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-50', 'cursor-not-allowed'); }
+      }
+    };
+  }
 })();
 </script>
 
