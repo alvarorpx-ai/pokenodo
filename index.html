@@ -1310,6 +1310,12 @@
         <p class="font-bold text-slate-800">Valoraciones verificadas</p>
         <div id="sellerReviewsList" class="space-y-1.5 text-slate-600">Cargando valoraciones...</div>
       </div>
+      <div id="sellerFilterBar" class="px-4 pt-3 flex flex-wrap items-center gap-1.5 text-xs">
+        <button type="button" data-sfilter="all" onclick="setSellerModalFilter('all')" class="seller-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Todos</button>
+        <button type="button" data-sfilter="graded" onclick="setSellerModalFilter('graded')" class="seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Slabs</button>
+        <button type="button" data-sfilter="sealed" onclick="setSellerModalFilter('sealed')" class="seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Sellado</button>
+        <button type="button" data-sfilter="raw" onclick="setSellerModalFilter('raw')" class="seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Singles</button>
+      </div>
       <div id="sellerListingsGrid" class="p-4 overflow-y-auto binder-grid-3x3"></div>
     </div>
   </div>
@@ -3376,7 +3382,51 @@
         }
       }
       window._sellerListingsCache = listings || [];
+      setSellerModalFilter('all');
+      
+    window._sellerActiveFilter = 'all';
+    function getRankFromVolume(volEur = 0, confirmedTrades = 0) {
+      const v = Number(volEur || 0);
+      const t = Number(confirmedTrades || 0);
+      if (v >= 2500 && t >= 15) return { key: 'platinum', label: 'Platino', cls: 'bg-slate-900 text-cyan-200 border border-cyan-400/50' };
+      if (v >= 750 || t >= 15) return { key: 'gold', label: 'Oro', cls: 'bg-amber-300 text-slate-950 border border-amber-500/40' };
+      if (v >= 200 || t >= 5) return { key: 'silver', label: 'Plata', cls: 'bg-slate-200 text-slate-900 border border-slate-400/60' };
+      if (t >= 1 || v > 0) return { key: 'bronze', label: 'Bronce', cls: 'bg-orange-100 text-orange-900 border border-orange-300' };
+      return { key: 'none', label: 'Sin rango', cls: 'bg-slate-100 text-slate-600 border border-slate-200' };
+    }
+    function setSellerModalFilter(flt) {
+      window._sellerActiveFilter = flt || 'all';
+      document.querySelectorAll('.seller-flt').forEach(b => {
+        const active = b.dataset.sfilter === window._sellerActiveFilter;
+        b.className = active
+          ? 'seller-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+          : 'seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+      });
+      renderSellerListingsFiltered();
+    }
+    function renderSellerListingsFiltered() {
       const grid = document.getElementById('sellerListingsGrid');
+      if (!grid) return;
+      const all = window._sellerListingsCache || [];
+      const flt = window._sellerActiveFilter || 'all';
+      const list = flt === 'all' ? all : all.filter(l => detectListingCategorySafe(l) === flt);
+      if (!list.length) {
+        grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay publicaciones en esta categoría.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(l => `
+        <div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">
+          ${l.image_url ? `<img src="${l.image_url}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${escapeHtmlSug(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
+          <div>
+            <p class="text-xs font-semibold truncate">${escapeHtmlSug(l.title)}</p>
+            <p class="text-[11px] text-slate-600">${escapeHtmlSug(l.language || '')} · ${escapeHtmlSug(l.condition || '')} · <span class="text-red-600 font-bold">${formatListingPriceLabel(l)}</span></p>
+          </div>
+          ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtmlSug(l.description)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    const grid = document.getElementById('sellerListingsGrid');
       if (!listings?.length) {
         grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">Este vendedor no tiene cartas activas ahora mismo.</p>';
         return;
@@ -3470,6 +3520,23 @@
       if (!prof) return false;
       if (prof.safe_shipping === true) return true;
       return Boolean(prof.is_physical_store && prof.safe_shipping !== false);
+    }
+
+    
+    async function saveOwnerUserExtras(userId) {
+      if (currentProfile?.role !== 'owner') return toast('Solo owner puede editar esto.');
+      const showStore = Boolean(document.getElementById(`uShowStore_${userId}`)?.checked);
+      const showVer = Boolean(document.getElementById(`uShowVer_${userId}`)?.checked);
+      const tierOvr = document.getElementById(`uTierOvr_${userId}`)?.value || null;
+      const notes = document.getElementById(`uNotes_${userId}`)?.value.trim() || null;
+      const { error } = await sb.from('profiles').update({
+        show_in_stores: showStore,
+        show_in_verified: showVer,
+        tier_override: tierOvr || null,
+        owner_notes: notes
+      }).eq('id', userId);
+      if (error) return toast('Ejecuta el SQL de actualización de profiles: ' + error.message);
+      toast('Ficha de usuario guardada');
     }
 
     async function updateUserStoreFlags(userId, isStore, safeShip) {
