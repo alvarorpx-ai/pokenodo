@@ -5904,5 +5904,246 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__POKENODO_V393_FIX__) return;
+  window.__POKENODO_V393_FIX__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function detectCat(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+
+  window.loadStaffSalesControl = async function() {
+    const box = document.getElementById('staffSalesControlList');
+    if (!box) return;
+    if (!['owner', 'mod'].includes(currentProfile?.role)) {
+      box.innerHTML = '<p class="text-xs text-slate-500 py-2">Solo disponible para Owner y Mod.</p>';
+      return;
+    }
+    const [{ data: listings }, { data: profs }] = await Promise.all([
+      sb.from('marketplace_listings').select('seller_id, status').in('status', ['active', 'reserved']).limit(1000),
+      sb.from('profiles').select('id, username, province, role, tier_override').limit(300)
+    ]);
+    const counts = new Map();
+    (listings || []).forEach(l => {
+      if (!l.seller_id) return;
+      counts.set(String(l.seller_id), (counts.get(String(l.seller_id)) || 0) + 1);
+    });
+    const profMap = new Map((profs || []).map(p => [String(p.id), p]));
+    const ranked = [...counts.entries()]
+      .map(([sid, cnt]) => ({ sid, cnt, prof: profMap.get(sid) || {} }))
+      .sort((a, b) => b.cnt - a.cnt);
+
+    box.innerHTML = ranked.length ? ranked.slice(0, 25).map((r, i) => `
+      <div class="py-2.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="font-bold text-slate-900">#${i + 1} ${esc(r.prof.username || r.sid)}</span>
+          <span class="text-xs text-slate-500 ml-2">${esc(r.prof.province || '—')} · ${esc(r.prof.role || 'user')}</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">${r.cnt} productos</span>
+          <button type="button" onclick="openSellerProfile('${r.sid}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
+        </div>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-500 py-2">Sin publicaciones activas o reservadas.</p>';
+  };
+
+  window._mySalesFilter = window._mySalesFilter || 'all';
+  window._mySalesPage = window._mySalesPage || 1;
+  window._mySalesPageSize = window._mySalesPageSize || 12;
+
+  window.setMySalesFilter = function(flt) {
+    window._mySalesFilter = flt || 'all';
+    window._mySalesPage = 1;
+    document.querySelectorAll('.ms-flt').forEach(b => {
+      const active = b.dataset.msfilter === window._mySalesFilter;
+      b.className = active
+        ? 'ms-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'ms-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderMySalesPaged();
+  };
+
+  window.renderMySalesPaged = function() {
+    const grid = document.getElementById('mySalesGrid');
+    const pager = document.getElementById('mySalesPager');
+    if (!grid) return;
+    const all = window._mySalesCache || [];
+    const flt = window._mySalesFilter || 'all';
+    const stFlt = document.getElementById('mySalesStatusFilter')?.value || 'all';
+
+    const filtered = all.filter(l => {
+      if (flt !== 'all' && detectCat(l) !== flt) return false;
+      if (stFlt === 'active' && l.status !== 'active') return false;
+      if (stFlt === 'reserved' && l.status !== 'reserved') return false;
+      if (stFlt === 'expiring' && !(typeof getListingExpiryMeta === 'function' && getListingExpiryMeta(l).canRenew)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay productos en este filtro.</p>';
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+
+    const pageSize = window._mySalesPageSize || 12;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    window._mySalesPage = Math.min(totalPages, Math.max(1, window._mySalesPage || 1));
+    const start = (window._mySalesPage - 1) * pageSize;
+    const slice = filtered.slice(start, start + pageSize);
+    const fmtPrice = (l) => (typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l?.price || 0).toFixed(2) + ' €'));
+
+    grid.innerHTML = slice.map(l => {
+      const exp = typeof getListingExpiryMeta === 'function' ? getListingExpiryMeta(l) : { expired: false, canRenew: false, label: '60 días' };
+      return `
+        <div class="poke-card rounded-xl p-2.5 flex flex-col justify-between gap-2 transition ${exp.expired ? 'opacity-75 border-amber-400' : ''}">
+          ${l.image_url ? `<img src="${esc(l.image_url)}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${esc(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />` : ''}
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" class="my-lot-check accent-red-600 shrink-0" value="${l.id}" />
+                <p class="text-xs font-semibold truncate">${esc(l.title)}</p>
+              </label>
+              <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold ${exp.expired ? 'bg-red-100 text-red-800' : (exp.canRenew ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-600')}">${esc(exp.label)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600">${esc(l.language || '')} · ${esc(l.condition || '')} · <span class="text-red-600 font-bold">${fmtPrice(l)}</span></p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openEditListingModal('${l.id}')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">Editar</button>
+            <button onclick="toggleReserve('${l.id}', '${l.status}')" class="py-1.5 rounded-lg ${l.status === 'reserved' ? 'bg-amber-400 text-slate-950 ring-1 ring-slate-900' : 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300'} text-[11px] font-semibold transition">${l.status === 'reserved' ? 'Liberar' : 'Reservar'}</button>
+            <button onclick="markSold('${l.id}')" class="py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-[11px] font-semibold transition">Vendida</button>
+            <button ${exp.canRenew ? '' : 'disabled'} onclick="renewListing('${l.id}')" class="py-1.5 rounded-lg ${exp.canRenew ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'} text-[11px] font-semibold transition">Renovar</button>
+            <button onclick="removeListing('${l.id}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold transition">Retirar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (pager) {
+      pager.innerHTML = `
+        <span>Página ${window._mySalesPage} de ${totalPages} (${filtered.length} productos)</span>
+        <div class="flex gap-1.5">
+          <button type="button" ${window._mySalesPage <= 1 ? 'disabled' : ''} onclick="window._mySalesPage--; window.renderMySalesPaged();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Anterior</button>
+          <button type="button" ${window._mySalesPage >= totalPages ? 'disabled' : ''} onclick="window._mySalesPage++; window.renderMySalesPaged();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
+        </div>
+      `;
+    }
+  };
+
+  // Fix sellers list visibility: respect show_in_verified === false explicitly
+  const origLoadStores = window.loadStoresAndVerifiedSellers;
+  if (typeof origLoadStores === 'function') {
+    window.loadStoresAndVerifiedSellers = async function() {
+      await origLoadStores();
+      const allBox = document.getElementById('verifiedSellersGrid');
+      if (!allBox) return;
+      const [{ data: profs }, { data: listings }] = await Promise.all([
+        sb.from('profiles')
+          .select('id, username, province, role, total_trades, rating_avg, rating_count, store_maps_url, show_in_stores, show_in_verified, show_in_top, tier_override, is_banned')
+          .limit(300),
+        sb.from('marketplace_listings')
+          .select('seller_id, status')
+          .in('status', ['active', 'reserved'])
+          .limit(1500)
+      ]);
+      const activeRows = (profs || []).filter(p => p.is_banned !== true && p.show_in_verified !== false);
+      const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+      const pubCounts = new Map();
+      (listings || []).forEach(l => {
+        if (l.seller_id) pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
+      });
+      const st = window._sellersFilterState || { q: '', province: '', onlyStock: false, onlyStores: false };
+      const enriched = activeRows.map(p => {
+        const stVol = volMap.get(String(p.id)) || {};
+        const trades = Math.max(Number(p.total_trades || 0), Number(stVol.confirmed_trades || 0));
+        const vol = Number(stVol.volume_eur || 0);
+        const pubCnt = pubCounts.get(String(p.id)) || 0;
+        const tier = typeof window.computeSellerTier === 'function'
+          ? window.computeSellerTier(vol, trades, stVol.rating_avg || 0, stVol.approved_reviews || 0, p.tier_override)
+          : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+        return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
+      }).filter(p => {
+        if (st.q && !String(p.username || '').toLowerCase().includes(st.q.toLowerCase())) return false;
+        if (st.province && p.province !== st.province) return false;
+        if (st.onlyStock && p._pubCnt <= 0) return false;
+        if (st.onlyStores && p.show_in_stores !== true) return false;
+        return true;
+      }).sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || String(a.username || '').localeCompare(String(b.username || '')));
+
+      const provs = [...new Set((profs || []).filter(p => p.is_banned !== true && p.show_in_verified !== false).map(p => p.province).filter(Boolean))].sort();
+      allBox.innerHTML = `
+        <div class="p-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2 text-xs">
+          <input type="text" value="${esc(st.q)}" oninput="window._sellersFilterState.q=this.value; loadStoresAndVerifiedSellers();" placeholder="Buscar vendedor..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white flex-1 min-w-[160px]" />
+          <select onchange="window._sellersFilterState.province=this.value; loadStoresAndVerifiedSellers();" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <option value="">Provincia: Todas</option>
+            ${provs.map(pr => `<option value="${esc(pr)}" ${st.province === pr ? 'selected' : ''}>${esc(pr)}</option>`).join('')}
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="checkbox" ${st.onlyStock ? 'checked' : ''} onchange="window._sellersFilterState.onlyStock=this.checked; loadStoresAndVerifiedSellers();" />
+            <span>Solo con stock</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="checkbox" ${st.onlyStores ? 'checked' : ''} onchange="window._sellersFilterState.onlyStores=this.checked; loadStoresAndVerifiedSellers();" />
+            <span>Solo tiendas</span>
+          </label>
+        </div>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+            <tr>
+              <th class="px-4 py-3">Vendedor</th>
+              <th class="px-4 py-3">Nivel</th>
+              <th class="px-4 py-3">Volumen cerrados</th>
+              <th class="px-4 py-3">Productos</th>
+              <th class="px-4 py-3">Tratos</th>
+              <th class="px-4 py-3 text-right">Perfil</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${enriched.length ? enriched.map(p => `
+              <tr>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">
+                  ${esc(p.username || 'Vendedor')}
+                  ${p.show_in_stores === true ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Tienda</span>' : ''}
+                </td>
+                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span></td>
+                <td class="px-4 py-2.5 text-xs font-bold text-emerald-700">${p._vol.toFixed(2)} €</td>
+                <td class="px-4 py-2.5 text-xs font-semibold text-slate-900">${p._pubCnt}</td>
+                <td class="px-4 py-2.5 text-xs text-slate-700">${p._trades}</td>
+                <td class="px-4 py-2.5 text-right"><button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button></td>
+              </tr>
+            `).join('') : '<tr><td colspan="6" class="px-4 py-4 text-center text-xs text-slate-500">No hay vendedores con esos filtros.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    };
+  }
+
+  // Ensure map province select is always populated even before opening map tab
+  const origRenderMap = window.renderSpainBubbleMap;
+  if (typeof origRenderMap === 'function') {
+    window.renderSpainBubbleMap = async function() {
+      const sel = document.getElementById('mapProvinceSelect');
+      const provinces = Array.isArray(window.SPAIN_PROVINCES) ? window.SPAIN_PROVINCES : [];
+      if (sel && sel.options.length <= 1 && provinces.length) {
+        sel.innerHTML = '<option value="">Selecciona una provincia...</option>' +
+          provinces.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+      }
+      await origRenderMap();
+    };
+  }
+})();
+</script>
+
 </body>
 </html>
