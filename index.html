@@ -384,31 +384,75 @@
       </div>
     </section>
 
-    <section id="tab-map" class="tab-section hidden space-y-5">
+        <section id="tab-map" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold">Mapa de Stock por Provincia</h2>
-          <p class="text-slate-600 text-sm">Burbujas con el total de productos publicados. Toca una provincia para ver su Top vendedores.</p>
+          <p class="text-slate-600 text-sm">Clasificación del stock publicado y burbujas únicamente en provincias con producto activo.</p>
         </div>
         <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">Volver al Mercadillo</button>
       </div>
+
       <div class="grid lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="mapProvinceSelect" onchange="selectMapProvince(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
-              <option value="">Selecciona una provincia...</option>
-            </select>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs" id="mapCategoryChips">
+              <button type="button" data-mcat="all" onclick="setMapCategory('all')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Todos</button>
+              <button type="button" data-mcat="graded" onclick="setMapCategory('graded')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-semibold hover:bg-amber-200">Slabs</button>
+              <button type="button" data-mcat="sealed" onclick="setMapCategory('sealed')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-sky-100 text-sky-950 font-semibold hover:bg-sky-200">Sellado</button>
+              <button type="button" data-mcat="raw" onclick="setMapCategory('raw')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-red-100 text-red-950 font-semibold hover:bg-red-200">Singles</button>
+            </div>
             <span id="mapTotalHint" class="text-xs text-slate-500"></span>
           </div>
-          <div id="spainBubbleMap" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="mapProvinceSelect" onchange="selectMapProvince(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white min-w-[220px]">
+              <option value="">Provincias con stock...</option>
+            </select>
+            <div id="mapSummaryCounts" class="flex flex-wrap items-center gap-2 text-xs"></div>
+          </div>
+
+          <div id="mapStaffUnassignedNote" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"></div>
+
+          <!-- Listado y burbujas únicamente de provincias con stock -->
+          <div id="spainActiveProvinceList" class="flex flex-wrap gap-2"></div>
+
+          <!-- Mapa visual de España debajo con burbujas en provincias activas -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 overflow-x-auto">
+            <svg id="spainVisualSvg" viewBox="0 0 820 520" class="w-full h-auto max-h-[480px] select-none" role="img" aria-label="Mapa de España por provincias">
+              <defs>
+                <filter id="bubbleShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.22"/>
+                </filter>
+              </defs>
+              <!-- Contorno estilizado península + baleares -->
+              <path d="M168 62 L245 48 L335 55 L425 46 L520 62 L580 92 L620 135 L635 205 L615 280 L575 340 L520 390 L445 422 L370 432 L285 418 L210 388 L155 345 L125 285 L118 215 L138 135 Z"
+                    fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Islas Baleares -->
+              <rect x="665" y="235" width="115" height="75" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="722" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Baleares</text>
+              <!-- Islas Canarias -->
+              <rect x="65" y="425" width="210" height="78" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="170" y="444" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Canarias</text>
+              <!-- Ceuta y Melilla -->
+              <rect x="330" y="452" width="150" height="52" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="405" y="470" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">Ceuta / Melilla</text>
+
+              <g id="spainMapNodesLayer"></g>
+              <g id="spainMapBubblesLayer" filter="url(#bubbleShadow)"></g>
+            </svg>
+          </div>
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="mapSelectedTitle" class="text-base font-bold text-slate-900">Top vendedores</h3>
-            <button id="mapFilterMarketBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Ver en Mercadillo</button>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 h-fit">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div>
+              <h3 id="mapSelectedTitle" class="text-base font-bold text-slate-900">Top vendedores</h3>
+              <p id="mapSelectedBreakdown" class="text-xs text-slate-500">Elige una provincia con stock.</p>
+            </div>
           </div>
           <div id="mapTopSellersList" class="space-y-2.5 text-sm">
-            <p class="text-xs text-slate-500">Elige una provincia con burbuja para ver su ranking local.</p>
+            <p class="text-xs text-slate-500">Sin provincia seleccionada.</p>
           </div>
         </div>
       </div>
@@ -6142,6 +6186,265 @@
       await origRenderMap();
     };
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V394_MAP__) return;
+  window.__POKENODO_V394_MAP__ = true;
+
+  const PROVINCE_COORDS = {
+    'La Coruña': [175, 88], 'Lugo': [228, 92], 'Asturias': [298, 76], 'Cantabria': [378, 76],
+    'Vizcaya': [435, 78], 'Guipúzcoa': [476, 78], 'Álava': [448, 108], 'Navarra': [505, 106],
+    'La Rioja': [456, 134], 'Huesca': [565, 118], 'Lérida': [622, 128], 'Girona': [702, 114],
+    'Barcelona': [668, 162], 'Tarragona': [618, 186], 'Zaragoza': [532, 162], 'Teruel': [538, 224],
+    'Castellón': [586, 242], 'Valencia': [556, 290], 'Alicante': [554, 344], 'Murcia': [502, 368],
+    'Albacete': [474, 312], 'Cuenca': [468, 246], 'Guadalajara': [436, 198], 'Soria': [484, 166],
+    'Burgos': [402, 138], 'Palencia': [346, 136], 'León': [286, 126], 'Zamora': [274, 178],
+    'Salamanca': [268, 232], 'Valladolid': [338, 178], 'Ávila': [348, 232], 'Segovia': [392, 206],
+    'Madrid': [406, 238], 'Toledo': [388, 286], 'Cáceres': [272, 296], 'Badajoz': [276, 352],
+    'Ciudad Real': [396, 332], 'Córdoba': [348, 362], 'Jaén': [416, 368], 'Huelva': [214, 388],
+    'Sevilla': [276, 396], 'Cádiz': [256, 434], 'Málaga': [334, 424], 'Granada': [392, 412],
+    'Almería': [456, 414], 'Illes Balears': [722, 282], 'Las Palmas': [228, 480],
+    'Santa Cruz de Tenerife': [116, 480], 'Ceuta': [368, 488], 'Melilla': [442, 488]
+  };
+
+  window._mapCategory = window._mapCategory || 'all';
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function detectCat(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+
+  window.setMapCategory = function(cat) {
+    window._mapCategory = cat || 'all';
+    document.querySelectorAll('.map-cat-btn').forEach(btn => {
+      const active = btn.dataset.mcat === window._mapCategory;
+      btn.classList.toggle('ring-2', active);
+      btn.classList.toggle('ring-slate-900', active);
+    });
+    window.renderSpainBubbleMap();
+  };
+
+  async function ensureMarketListingsLoaded() {
+    if (Array.isArray(window.marketListingsCache) && window.marketListingsCache.length) return;
+    if (typeof window.loadMarket === 'function') {
+      await window.loadMarket().catch(() => {});
+    }
+    if (Array.isArray(window.marketListingsCache) && window.marketListingsCache.length) return;
+    const { data: rows } = await sb
+      .from('marketplace_listings')
+      .select('id, seller_id, title, condition, set_name, status, contact_province, profiles(province)')
+      .in('status', ['active', 'reserved'])
+      .limit(1500);
+    window.marketListingsCache = rows || [];
+  }
+
+  window.renderSpainBubbleMap = async function() {
+    const nodesLayer = document.getElementById('spainMapNodesLayer');
+    const bubblesLayer = document.getElementById('spainMapBubblesLayer');
+    const activeListEl = document.getElementById('spainActiveProvinceList');
+    const sel = document.getElementById('mapProvinceSelect');
+    const hint = document.getElementById('mapTotalHint');
+    const summaryEl = document.getElementById('mapSummaryCounts');
+    const staffNote = document.getElementById('mapStaffUnassignedNote');
+    if (!nodesLayer || !bubblesLayer) return;
+
+    await ensureMarketListingsLoaded();
+    const allListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
+      .filter(l => ['active', 'reserved'].includes(l?.status));
+
+    const catFilter = window._mapCategory || 'all';
+    const catTotals = { graded: 0, sealed: 0, raw: 0 };
+    let unassignedCount = 0;
+    const byProv = new Map();
+
+    allListings.forEach(l => {
+      const c = detectCat(l);
+      catTotals[c] = (catTotals[c] || 0) + 1;
+      const prov = String(l?.contact_province || l?.profiles?.province || '').trim();
+      if (!prov) {
+        unassignedCount += 1;
+        return;
+      }
+      if (!byProv.has(prov)) byProv.set(prov, { total: 0, graded: 0, sealed: 0, raw: 0 });
+      const entry = byProv.get(prov);
+      entry.total += 1;
+      entry[c] = (entry[c] || 0) + 1;
+    });
+
+    const filteredProvEntries = [...byProv.entries()]
+      .map(([prov, stats]) => ({
+        prov,
+        stats,
+        count: catFilter === 'all' ? stats.total : (stats[catFilter] || 0)
+      }))
+      .filter(x => x.count > 0)
+      .sort((a, b) => b.count - a.count || a.prov.localeCompare(b.prov));
+
+    const totalFiltered = filteredProvEntries.reduce((s, x) => s + x.count, 0);
+    if (hint) hint.textContent = `${totalFiltered} producto(s) en ${filteredProvEntries.length} provincia(s)`;
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Slabs: ${catTotals.graded}</span>
+        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">Sellado: ${catTotals.sealed}</span>
+        <span class="px-2 py-0.5 rounded bg-red-100 text-red-900 font-bold">Singles: ${catTotals.raw}</span>
+      `;
+    }
+
+    if (staffNote) {
+      const isStaff = typeof currentProfile !== 'undefined' && ['owner', 'mod'].includes(currentProfile?.role);
+      if (isStaff && unassignedCount > 0) {
+        staffNote.textContent = `Aviso staff: hay ${unassignedCount} anuncio(s) activo(s) sin provincia asignada que no aparecen en el mapa.`;
+        staffNote.classList.remove('hidden');
+      } else {
+        staffNote.classList.add('hidden');
+      }
+    }
+
+    // Populate select strictly with active provinces
+    if (sel) {
+      const prev = window._mapSelectedProvince || '';
+      sel.innerHTML = '<option value="">Provincias con stock...</option>' +
+        filteredProvEntries.map(x => `<option value="${esc(x.prov)}" ${prev === x.prov ? 'selected' : ''}>${esc(x.prov)} (${x.count})</option>`).join('');
+    }
+
+    // Active province pills list
+    if (activeListEl) {
+      activeListEl.innerHTML = filteredProvEntries.length
+        ? filteredProvEntries.map(x => {
+            const isSel = window._mapSelectedProvince === x.prov;
+            return `
+              <button type="button" onclick="selectMapProvince('${esc(x.prov)}')" class="px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-900 border-red-300 hover:bg-red-50'}">
+                <span>${esc(x.prov)}</span>
+                <span class="px-1.5 py-0.2 rounded-full ${isSel ? 'bg-amber-300 text-slate-950' : 'bg-red-600 text-white'} text-[10px]">${x.count}</span>
+              </button>
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-500">No hay provincias con stock publicado en esta categoría.</p>';
+    }
+
+    // SVG nodes (subtle dots for all provinces, bubbles ONLY for provinces with stock > 0)
+    const activeSet = new Set(filteredProvEntries.map(x => x.prov));
+    nodesLayer.innerHTML = Object.entries(PROVINCE_COORDS).map(([prov, [x, y]]) => {
+      if (activeSet.has(prov)) return '';
+      return `<circle cx="${x}" cy="${y}" r="3.5" fill="#cbd5e1" opacity="0.65"><title>${esc(prov)} (0)</title></circle>`;
+    }).join('');
+
+    bubblesLayer.innerHTML = filteredProvEntries.map(({ prov, count, stats }) => {
+      const coords = PROVINCE_COORDS[prov];
+      if (!coords) return '';
+      const [x, y] = coords;
+      const r = Math.min(24, Math.max(13, 12 + Math.sqrt(count) * 3.2));
+      const isSel = window._mapSelectedProvince === prov;
+      return `
+        <g class="cursor-pointer" onclick="selectMapProvince('${esc(prov)}')">
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${isSel ? '#0f172a' : '#dc2626'}" stroke="${isSel ? '#facc15' : '#ffffff'}" stroke-width="2.5"/>
+          <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${count >= 100 ? '10' : '12'}" font-weight="800" fill="${isSel ? '#facc15' : '#ffffff'}">${count}</text>
+          <text x="${x}" y="${y + r + 12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${esc(prov)}</text>
+          <title>${esc(prov)}: ${count} (Slabs ${stats.graded}, Sellado ${stats.sealed}, Singles ${stats.raw})</title>
+        </g>
+      `;
+    }).join('');
+
+    const targetProv = activeSet.has(window._mapSelectedProvince)
+      ? window._mapSelectedProvince
+      : (filteredProvEntries[0]?.prov || '');
+    if (targetProv) {
+      window.selectMapProvince(targetProv);
+    } else {
+      const title = document.getElementById('mapSelectedTitle');
+      const bd = document.getElementById('mapSelectedBreakdown');
+      const listEl = document.getElementById('mapTopSellersList');
+      if (title) title.textContent = 'Top vendedores';
+      if (bd) bd.textContent = 'Sin stock en esta categoría.';
+      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500">No hay vendedores con stock en esta selección.</p>';
+    }
+  };
+
+  window.selectMapProvince = async function(prov) {
+    if (!prov) return;
+    window._mapSelectedProvince = prov;
+    const sel = document.getElementById('mapProvinceSelect');
+    if (sel) sel.value = prov;
+
+    const allListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
+      .filter(l => ['active', 'reserved'].includes(l?.status) && String(l?.contact_province || l?.profiles?.province || '').trim() === prov);
+    const bCounts = { graded: 0, sealed: 0, raw: 0 };
+    allListings.forEach(l => { bCounts[detectCat(l)] += 1; });
+
+    const title = document.getElementById('mapSelectedTitle');
+    const bd = document.getElementById('mapSelectedBreakdown');
+    const listEl = document.getElementById('mapTopSellersList');
+    if (title) title.textContent = `Top en ${prov}`;
+    if (bd) bd.textContent = `Total: ${allListings.length} · Slabs ${bCounts.graded} · Sellado ${bCounts.sealed} · Singles ${bCounts.raw}`;
+    if (!listEl) return;
+    listEl.innerHTML = '<p class="text-xs text-slate-500">Cargando vendedores...</p>';
+
+    const [{ data: profs }, { data: listings }] = await Promise.all([
+      sb.from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, show_in_top, tier_override, is_banned')
+        .eq('province', prov)
+        .limit(100),
+      sb.from('marketplace_listings')
+        .select('seller_id, status')
+        .in('status', ['active', 'reserved'])
+        .limit(1500)
+    ]);
+
+    const pubMap = new Map();
+    (listings || []).forEach(l => {
+      if (l.seller_id) pubMap.set(String(l.seller_id), (pubMap.get(String(l.seller_id)) || 0) + 1);
+    });
+    const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+
+    const ranked = (profs || [])
+      .filter(p => p.is_banned !== true && p.show_in_top !== false)
+      .map(p => {
+        const st = volMap.get(String(p.id)) || {};
+        const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+        const vol = Number(st.volume_eur || 0);
+        const pubCnt = pubMap.get(String(p.id)) || 0;
+        const tier = typeof window.computeSellerTier === 'function'
+          ? window.computeSellerTier(vol, trades, st.rating_avg || 0, st.approved_reviews || 0, p.tier_override)
+          : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+        return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
+      })
+      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._pubCnt - a._pubCnt))
+      .slice(0, 5);
+
+    listEl.innerHTML = ranked.length ? ranked.map((p, i) => `
+      <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-900">#${i + 1} ${esc(p.username || 'Vendedor')}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+        </div>
+        <p class="text-xs text-slate-600">${p._pubCnt} productos · ${p._trades} tratos · ${p._vol.toFixed(2)} €</p>
+        <button type="button" onclick="openSellerProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
+      </div>
+    `).join('') : '<p class="text-xs text-slate-500">Sin vendedores activos en esta provincia.</p>';
+
+    // Refresh active pill highlight without rebuilding SVG
+    const activeListEl = document.getElementById('spainActiveProvinceList');
+    if (activeListEl) {
+      activeListEl.querySelectorAll('button').forEach(btn => {
+        const name = btn.querySelector('span')?.textContent || '';
+        const isSel = name === prov;
+        btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-900 border-red-300 hover:bg-red-50'}`;
+      });
+    }
+  };
 })();
 </script>
 
