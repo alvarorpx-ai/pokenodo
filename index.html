@@ -559,6 +559,15 @@
         </div>
         <button id="newProductBtn" onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
       </div>
+      <details id="staffSalesControlSection" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" open>
+        <summary class="cursor-pointer font-bold text-base text-slate-900 flex items-center justify-between">
+          <span>Control de Ventas y Publicaciones (Owner / Mod)</span>
+          <button type="button" onclick="event.preventDefault(); event.stopPropagation(); loadStaffSalesControl();" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+        </summary>
+        <p class="text-xs text-slate-500">Vendedores ordenados por número de productos publicados (activos y reservados).</p>
+        <div id="staffSalesControlList" class="divide-y divide-slate-200 text-sm"></div>
+      </details>
+
       <div id="ownerProductsSection" class="space-y-2">
         <h3 class="text-lg font-bold text-slate-900">Gestión de Productos (Owner)</h3>
         <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -3594,8 +3603,8 @@
         data = fb.data || [];
       }
       const rows = data || [];
-      const stores = rows.filter(p => Boolean(p.is_physical_store) && (p.show_in_stores !== false));
-      const verified = rows.filter(p => !p.is_physical_store && (p.show_in_verified !== false) && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
+      const stores = rows.filter(p => Boolean(p.is_physical_store) && p.show_in_stores === true);
+      const verified = rows.filter(p => !p.is_physical_store && p.show_in_verified === true && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
 
       const renderProfileCard = (p, isStoreCard) => {
         const shipBadge = isSafeShippingBadgeEligible(p)
@@ -4283,8 +4292,8 @@
               <span>Envío seguro</span>
             </label>
             <div class="flex flex-wrap gap-2 text-[11px]">
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores !== false ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified !== false ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores === true ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified === true ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
             </div>
             <div>
               <input id="uMaps_${u.id}" type="text" value="${escapeHtmlSug(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" class="w-44 px-2 py-0.5 rounded border border-slate-300 text-[11px]" />
@@ -5385,6 +5394,233 @@
   const mo = new MutationObserver(hideStockBtns);
   mo.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', hideStockBtns);
+})();
+</script>
+
+
+<script>
+(function() {
+  const TIER_MAP = {
+    platinum: { label: 'Nivel 4 · Platino', cls: 'bg-slate-900 text-cyan-200 border border-cyan-400/50' },
+    gold:     { label: 'Nivel 3 · Oro',     cls: 'bg-amber-300 text-slate-950 border border-amber-500/40' },
+    silver:   { label: 'Nivel 2 · Plata',   cls: 'bg-slate-200 text-slate-900 border border-slate-400/60' },
+    bronze:   { label: 'Nivel 1 · Bronce',  cls: 'bg-orange-100 text-orange-900 border border-orange-300' }
+  };
+
+  window._ownerUsersPage = 1;
+  window._ownerUsersPageSize = 12;
+
+  function esc(s) {
+    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  window.computeSellerTier = function(volumeEur = 0, confirmedTrades = 0, ratingAvg = 0, approvedReviews = 0, tierOverride = null) {
+    const ovr = String(tierOverride || '').toLowerCase().trim();
+    if (ovr && TIER_MAP[ovr]) {
+      return { key: ovr, label: TIER_MAP[ovr].label, badgeClass: TIER_MAP[ovr].cls, desc: 'Nivel asignado por Owner' };
+    }
+    const v = Number(volumeEur || 0);
+    const t = Number(confirmedTrades || 0);
+    if (v >= 2500 && t >= 15) return { key: 'platinum', ...TIER_MAP.platinum, badgeClass: TIER_MAP.platinum.cls, desc: 'Volumen alto (+2.500 €)' };
+    if (v >= 750 || t >= 15) return { key: 'gold', ...TIER_MAP.gold, badgeClass: TIER_MAP.gold.cls, desc: 'Volumen consolidado (+750 €)' };
+    if (v >= 200 || t >= 5) return { key: 'silver', ...TIER_MAP.silver, badgeClass: TIER_MAP.silver.cls, desc: 'Actividad media (+200 €)' };
+    if (t >= 1 || v > 0) return { key: 'bronze', ...TIER_MAP.bronze, badgeClass: TIER_MAP.bronze.cls, desc: 'Primeros tratos verificados' };
+    return { key: 'level_0', label: 'Nivel 0 · Sin ventas', badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200', desc: 'Sin ventas registradas' };
+  };
+
+  window.saveOwnerUserRow = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo owner puede guardar estos cambios.');
+      return;
+    }
+    const payload = {
+      is_physical_store: Boolean(document.getElementById(`uStore_${userId}`)?.checked),
+      safe_shipping: Boolean(document.getElementById(`uSafe_${userId}`)?.checked),
+      show_in_stores: Boolean(document.getElementById(`uShowStore_${userId}`)?.checked),
+      show_in_verified: Boolean(document.getElementById(`uShowVer_${userId}`)?.checked),
+      store_maps_url: (document.getElementById(`uMaps_${userId}`)?.value || '').trim() || null,
+      tier_override: (document.getElementById(`uTierOvr_${userId}`)?.value || '').trim() || null
+    };
+    const { data, error } = await sb.from('profiles').update(payload).eq('id', userId).select('*').maybeSingle();
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar (revisa SQL/RLS): ' + error.message);
+      return;
+    }
+    if (window._ownerUsersCache && data) {
+      window._ownerUsersCache = window._ownerUsersCache.map(u => String(u.id) === String(userId) ? { ...u, ...data } : u);
+      window.renderOwnerUsersPage();
+    }
+    if (typeof toast === 'function') toast('Cambios guardados');
+    if (typeof loadStoresAndVerifiedSellers === 'function') loadStoresAndVerifiedSellers().catch(() => {});
+  };
+
+  window.renderOwnerUsersPage = function() {
+    const body = document.getElementById('ownerUsersBody');
+    if (!body) return;
+    const all = window._ownerUsersCache || [];
+    const pageSize = window._ownerUsersPageSize || 12;
+    const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+    window._ownerUsersPage = Math.min(totalPages, Math.max(1, window._ownerUsersPage || 1));
+    const start = (window._ownerUsersPage - 1) * pageSize;
+    const rows = all.slice(start, start + pageSize);
+    const volMap = window._ownerVolMap || new Map();
+
+    body.innerHTML = rows.map(u => {
+      const st = volMap.get(String(u.id)) || {};
+      const trades = Math.max(Number(u.total_trades ?? 0), Number(st.confirmed_trades || 0));
+      const tier = window.computeSellerTier(st.volume_eur || 0, trades, st.rating_avg || 0, st.approved_reviews || 0, u.tier_override);
+      const cleanWa = String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
+      const displayWa = cleanWa ? cleanWa.replace(/^34(?=[0-9]{9}$)/, '') : '';
+      const phoneCell = cleanWa
+        ? `<span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${esc(displayWa)}</span>`
+        : `<span class="text-xs text-slate-400">No verificado</span>`;
+      return `
+        <tr>
+          <td class="px-4 py-2.5 font-medium">${esc(u.username || u.id)}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap">${phoneCell}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${esc(u.province || '—')}</td>
+          <td class="px-4 py-2.5 text-xs">${trades}</td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span></td>
+          <td class="px-4 py-2.5 whitespace-nowrap text-xs space-y-1">
+            <label class="inline-flex items-center gap-1.5 mr-2 cursor-pointer"><input id="uStore_${u.id}" type="checkbox" ${u.is_physical_store === true ? 'checked' : ''} /><span>Tienda física</span></label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="uSafe_${u.id}" type="checkbox" ${u.safe_shipping === true ? 'checked' : ''} /><span>Envío seguro</span></label>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores === true ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified === true ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
+            </div>
+            <div><input id="uMaps_${u.id}" type="text" value="${esc(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" class="w-44 px-2 py-0.5 rounded border border-slate-300 text-[11px]" /></div>
+          </td>
+          <td class="px-4 py-2.5 text-right space-y-1">
+            <div class="flex items-center justify-end gap-1">
+              <select id="uTierOvr_${u.id}" class="px-2 py-1 rounded border border-slate-300 text-xs">
+                <option value="" ${!u.tier_override ? 'selected' : ''}>Nivel: Auto</option>
+                <option value="bronze" ${u.tier_override === 'bronze' ? 'selected' : ''}>Bronce</option>
+                <option value="silver" ${u.tier_override === 'silver' ? 'selected' : ''}>Plata</option>
+                <option value="gold" ${u.tier_override === 'gold' ? 'selected' : ''}>Oro</option>
+                <option value="platinum" ${u.tier_override === 'platinum' ? 'selected' : ''}>Platino</option>
+              </select>
+              <button type="button" onclick="saveOwnerUserRow('${u.id}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Guardar</button>
+            </div>
+            <div>
+              <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
+                <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
+                <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
+                <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
+                <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
+                <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
+              </select>
+              ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${esc(u.username || u.id)}')" class="ml-1 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    let pager = document.getElementById('ownerUsersPager');
+    if (!pager && body.closest('table')) {
+      pager = document.createElement('div');
+      pager.id = 'ownerUsersPager';
+      pager.className = 'flex items-center justify-between text-xs text-slate-600 pt-2';
+      body.closest('table').parentElement.appendChild(pager);
+    }
+    if (pager) {
+      pager.innerHTML = `
+        <span>Página ${window._ownerUsersPage} de ${totalPages} (${all.length} usuarios)</span>
+        <div class="flex gap-1.5">
+          <button type="button" ${window._ownerUsersPage <= 1 ? 'disabled' : ''} onclick="window._ownerUsersPage--; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Anterior</button>
+          <button type="button" ${window._ownerUsersPage >= totalPages ? 'disabled' : ''} onclick="window._ownerUsersPage++; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
+        </div>
+      `;
+    }
+  };
+
+  const origLoadOwnerUsers = window.loadOwnerUsers;
+  window.loadOwnerUsers = async function() {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
+    const { data, error } = await sb
+      .from('profiles')
+      .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override, owner_notes')
+      .order('username', { ascending: true })
+      .limit(200);
+    if (error) {
+      if (origLoadOwnerUsers) return origLoadOwnerUsers();
+      return;
+    }
+    const all = data || [];
+    window._ownerUsersCache = all.filter(u => !u.is_banned);
+    if (typeof fetchSellerVolumeMap === 'function') window._ownerVolMap = await fetchSellerVolumeMap();
+    window.renderOwnerUsersPage();
+  };
+
+  window.loadStaffSalesControl = async function() {
+    const box = document.getElementById('staffSalesControlList');
+    if (!box) return;
+    if (!['owner', 'mod'].includes(currentProfile?.role)) {
+      box.innerHTML = '<p class="text-xs text-slate-500 py-2">Solo disponible para Owner y Mod.</p>';
+      return;
+    }
+    const [{ data: listings }, { data: profs }] = await Promise.all([
+      sb.from('marketplace_listings').select('seller_id, status').in('status', ['active', 'reserved']).limit(1000),
+      sb.from('profiles').select('id, username, province, role, tier_override').limit(300)
+    ]);
+    const counts = new Map();
+    (listings || []).forEach(l => {
+      if (!l.seller_id) return;
+      counts.set(String(l.seller_id), (counts.get(String(l.seller_id)) || 0) + 1);
+    });
+    const profMap = new Map((profs || []).map(p => [String(p.id), p]));
+    const ranked = [...counts.entries()]
+      .map(([sid, cnt]) => ({ sid, cnt, prof: profMap.get(sid) || {} }))
+      .sort((a, b) => b.cnt - a.cnt);
+
+    if (!ranked.length) {
+      box.innerHTML = '<p class="text-xs text-slate-500 py-2">Sin publicaciones activas o reservadas.</p>';
+      return;
+    }
+    box.innerHTML = ranked.slice(0, 25).map((r, i) => `
+      <div class="py-2.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span class="font-bold text-slate-900">#${i + 1} ${esc(r.prof.username || r.sid)}</span>
+          <span class="text-xs text-slate-500 ml-2">${esc(r.prof.province || '—')} · ${esc(r.prof.role || 'user')}</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-xs font-bold">${r.cnt} productos</span>
+          <button type="button" onclick="openSellerProfile('${r.sid}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  // Make secondary sections in Owner collapsible by default to keep screen compact
+  document.addEventListener('DOMContentLoaded', () => {
+    ['ownerClosedTradesSection', 'staffInviteTreeSection', 'ownerAuditLogsSection', 'ownerHistoryLogsSection', 'ownerSuggestionsSection', 'ownerBannedUsersSection'].forEach(id => {
+      const sec = document.getElementById(id);
+      if (sec && !sec.querySelector('summary')) {
+        const h3 = sec.querySelector('h3');
+        if (h3) {
+          const det = document.createElement('details');
+          det.className = 'rounded-2xl border border-slate-200 bg-white p-4 space-y-3';
+          const sum = document.createElement('summary');
+          sum.className = 'cursor-pointer font-bold text-sm text-slate-900';
+          sum.textContent = h3.textContent;
+          h3.remove();
+          det.appendChild(sum);
+          while (sec.firstChild) det.appendChild(sec.firstChild);
+          sec.appendChild(det);
+        }
+      }
+    });
+    if (['owner', 'mod'].includes(currentProfile?.role)) loadStaffSalesControl().catch(() => {});
+  });
+
+  // Hide any residual "Ver todo el stock" buttons
+  const mo = new MutationObserver(() => {
+    document.querySelectorAll('button, a').forEach(el => {
+      if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
+    });
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 
