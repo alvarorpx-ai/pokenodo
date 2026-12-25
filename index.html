@@ -680,6 +680,10 @@
           <div id="profProvinceLockedBadge" style="display:none" class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-slate-100/80 border border-zinc-700 text-slate-700 text-xs items-center justify-between gap-2">
             <span>Provincia: <strong id="profProvinceDisplay" class="text-slate-900"></strong></span>
           </div>
+                    <div id="profInstagramWrap" class="hidden flex-1 min-w-[200px]">
+            <label class="block text-xs text-slate-600 mb-1">Instagram (solo vendedores verificados o tiendas)</label>
+            <input id="profInstagram" placeholder="@tu_tienda_tcg" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          </div>
           <button id="profSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold hover:bg-brand-500">Guardar ajustes</button>
         </form>
       </div>
@@ -7039,6 +7043,362 @@
       }).join('');
     };
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V399_PATCH__) return;
+  window.__POKENODO_V399_PATCH__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function detectCatSafe(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+
+  function canUseInstagramSocial(prof) {
+    if (!prof) return false;
+    const role = String(prof.role || '').toLowerCase();
+    return ['owner', 'mod', 'seller', 'verified_seller'].includes(role) || prof.show_in_stores === true;
+  }
+
+  function getInstagramUrl(handle) {
+    const clean = String(handle || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '');
+    if (!clean) return null;
+    return `https://www.instagram.com/${encodeURIComponent(clean)}/`;
+  }
+
+  window.getInstagramIconHtml = function(profile) {
+    if (!canUseInstagramSocial(profile)) return '';
+    const url = getInstagramUrl(profile?.instagram_handle);
+    if (!url) return '';
+    return `
+      <a href="${esc(url)}" target="_blank" rel="noopener" title="Instagram de ${esc(profile.username || 'vendedor')}" aria-label="Instagram"
+         class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-700 text-white shadow-sm hover:opacity-90 transition shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>
+        </svg>
+      </a>
+    `;
+  };
+
+  // Sync Instagram input visibility & value in Ajustes
+  const origLoadSettings399 = window.loadSettings;
+  if (typeof origLoadSettings399 === 'function') {
+    window.loadSettings = async function() {
+      await origLoadSettings399();
+      const igWrap = document.getElementById('profInstagramWrap');
+      const igInp = document.getElementById('profInstagram');
+      const allowed = canUseInstagramSocial(currentProfile);
+      if (igWrap) igWrap.classList.toggle('hidden', !allowed);
+      if (igInp) igInp.value = currentProfile?.instagram_handle || '';
+    };
+  }
+
+  const profForm = document.getElementById('profileForm');
+  if (profForm) {
+    profForm.addEventListener('submit', async () => {
+      if (!currentUser || !canUseInstagramSocial(currentProfile)) return;
+      const igVal = (document.getElementById('profInstagram')?.value || '').trim().replace(/^@/, '') || null;
+      const { error } = await sb.from('profiles').update({ instagram_handle: igVal }).eq('id', currentUser.id);
+      if (!error) {
+        currentProfile = { ...currentProfile, instagram_handle: igVal };
+      }
+    });
+  }
+
+  // Fix sellerModal category filter buttons (Todos / Slabs / Sellado / Singles)
+  window.setSellerModalFilter = function(flt) {
+    window._sellerActiveFilter = flt || 'all';
+    document.querySelectorAll('#sellerFilterBar .seller-flt, .seller-flt').forEach(b => {
+      const active = b.dataset.sfilter === window._sellerActiveFilter;
+      b.className = active
+        ? 'seller-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderSellerListingsFiltered();
+  };
+
+  window.renderSellerListingsFiltered = function() {
+    const grid = document.getElementById('sellerListingsGrid');
+    if (!grid) return;
+    const all = Array.isArray(window._sellerListingsCache) ? window._sellerListingsCache : [];
+    const flt = window._sellerActiveFilter || 'all';
+    const list = flt === 'all' ? all : all.filter(l => detectCatSafe(l) === flt);
+    if (!list.length) {
+      grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay publicaciones en esta categoría.</p>';
+      return;
+    }
+    const fmtPrice = (l) => (typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l?.price || 0).toFixed(2) + ' €'));
+    grid.innerHTML = list.map(l => `
+      <div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">
+        ${l.image_url ? `<img src="${esc(l.image_url)}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${esc(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
+        <div>
+          <p class="text-xs font-semibold truncate">${esc(l.title)}</p>
+          <p class="text-[11px] text-slate-600">${esc(l.language || '')} · ${esc(l.condition || '')} · <span class="text-red-600 font-bold">${fmtPrice(l)}</span></p>
+        </div>
+        ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${esc(l.description)}</p>` : ''}
+      </div>
+    `).join('');
+  };
+
+  // Fix editListingForm photo persistence (intercept submit cleanly so edited images/cover are saved)
+  const editForm = document.getElementById('editListingForm');
+  if (editForm && !editForm.dataset.v399Bound) {
+    editForm.dataset.v399Bound = '1';
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const id = document.getElementById('eId')?.value;
+      if (!id) return;
+      const imgs = Array.isArray(window._editListingPhotos) ? [...window._editListingPhotos] : [];
+      const updPayload = {
+        title: document.getElementById('eTitle').value.trim(),
+        language: document.getElementById('eLang').value,
+        condition: document.getElementById('eCond').value,
+        price: Number(document.getElementById('ePrice').value || 0),
+        type: document.getElementById('eType').value,
+        status: document.getElementById('eStatus').value,
+        accepts_cm_min: Boolean(document.getElementById('eAcceptCmMin')?.checked),
+        description: document.getElementById('eDesc').value.trim(),
+        image_url: imgs[0] || null,
+        images: imgs
+      };
+      if (typeof isStaffUser === 'function' && isStaffUser()) {
+        if (currentProfile?.role === 'owner' && typeof cleanPhoneDigits === 'function') {
+          updPayload.contact_whatsapp = cleanPhoneDigits(document.getElementById('eContactWhatsapp')?.value);
+        }
+        updPayload.contact_province = document.getElementById('eContactProvince')?.value || null;
+        updPayload.contact_name = document.getElementById('eContactName')?.value.trim() || null;
+      }
+      let { error } = await sb.from('marketplace_listings').update(updPayload).eq('id', id);
+      if (error && /images/i.test(error.message || '')) {
+        const fb = { ...updPayload };
+        delete fb.images;
+        const r2 = await sb.from('marketplace_listings').update(fb).eq('id', id);
+        error = r2.error;
+      }
+      if (error) return toast('Error al editar: ' + error.message);
+      closeModal('editListingModal');
+      toast('Anuncio y fotos actualizados');
+      if (typeof loadMySales === 'function') loadMySales();
+      if (typeof loadMarket === 'function') loadMarket();
+    }, true);
+  }
+
+  // Show avatar in Top 5 & All Sellers + separate Verified Sellers vs Stores cleanly
+  window.loadStoresAndVerifiedSellers = async function() {
+    const storesGrid = document.getElementById('storesGrid');
+    const topGrid = document.getElementById('topSellersCategoryGrid');
+    const allBox = document.getElementById('verifiedSellersGrid');
+
+    const [{ data: profs }, { data: listings }] = await Promise.all([
+      sb.from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, store_maps_url, show_in_stores, show_in_verified, show_in_top, tier_override, is_banned, avatar_url, instagram_handle')
+        .limit(300),
+      sb.from('marketplace_listings')
+        .select('seller_id, status')
+        .in('status', ['active', 'reserved'])
+        .limit(1500)
+    ]);
+
+    const activeRows = (profs || []).filter(p => p.is_banned !== true);
+    const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+    const pubCounts = new Map();
+    (listings || []).forEach(l => {
+      if (l.seller_id) pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
+    });
+
+    const enriched = activeRows.map(p => {
+      const st = volMap.get(String(p.id)) || {};
+      const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+      const vol = Number(st.volume_eur || 0);
+      const rCnt = Math.max(Number(p.rating_count || 0), Number(st.approved_reviews || 0));
+      const rAvg = Number(st.rating_avg || p.rating_avg || 0);
+      const pubCnt = pubCounts.get(String(p.id)) || 0;
+      const tier = typeof window.computeSellerTier === 'function'
+        ? window.computeSellerTier(vol, trades, rAvg, rCnt, p.tier_override)
+        : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+      return { ...p, _trades: trades, _vol: vol, _rCnt: rCnt, _rAvg: rAvg, _pubCnt: pubCnt, _tier: tier };
+    });
+
+    const avatarFn = typeof window.getAvatarHtml === 'function'
+      ? window.getAvatarHtml
+      : (p, cls) => `<div class="${cls} rounded-full bg-slate-900 text-amber-300 font-bold flex items-center justify-center">${esc((p?.username || 'U')[0])}</div>`;
+
+    // 1) Stores showcase (clean non-overlapping layout + Instagram icon)
+    if (storesGrid) {
+      const stores = enriched.filter(p => p.show_in_stores === true);
+      const inviteCard = `
+        <div class="rounded-2xl border-2 border-dashed border-amber-400 bg-gradient-to-br from-amber-50 via-white to-red-50 overflow-hidden flex flex-col justify-between shadow-sm">
+          <div class="h-14 bg-gradient-to-r from-red-600 via-red-500 to-slate-900 px-4 flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950">Espacio para tiendas</span>
+            <span class="text-white/90 text-xs font-bold">PokéNodo</span>
+          </div>
+          <div class="p-4 space-y-2">
+            <h3 class="text-lg font-extrabold text-slate-900">¿Tienes tienda física de TCG?</h3>
+            <p class="text-xs text-slate-600">Escaparate con ubicación en Google Maps, foto de perfil, Instagram y stock visible.</p>
+          </div>
+          <div class="px-4 pb-4">
+            <button type="button" onclick="showTab('contact')" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">Solicitar alta de tienda</button>
+          </div>
+        </div>
+      `;
+      storesGrid.innerHTML = inviteCard + stores.map(p => {
+        const pubCnt = pubCounts.get(String(p.id)) || 0;
+        const avgTxt = (p.rating_count || 0) > 0 ? `${Number(p.rating_avg || 0).toFixed(1)} ★` : 'Nueva';
+        return `
+          <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden shadow-sm flex flex-col justify-between">
+            <div class="h-14 bg-gradient-to-r from-slate-950 via-slate-800 to-red-700 px-4 flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold">Tienda</span>
+              ${window.getInstagramIconHtml(p)}
+            </div>
+            <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-center gap-3">
+                  ${avatarFn(p, 'w-12 h-12 text-base')}
+                  <div class="min-w-0">
+                    <h3 class="text-base font-extrabold text-slate-900 truncate">${esc(p.username || 'Tienda')}</h3>
+                    <p class="text-xs text-slate-500 truncate">${esc(p.province || 'Provincia sin indicar')}</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
+                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Stock</p>
+                    <p class="text-sm font-extrabold text-red-600">${pubCnt}</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
+                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Tratos</p>
+                    <p class="text-sm font-extrabold text-slate-900">${p._trades}</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
+                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Nota</p>
+                    <p class="text-sm font-extrabold text-amber-600">${avgTxt}</p>
+                  </div>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-slate-200">
+                <button type="button" onclick="openSellerProfile('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Ver escaparate</button>
+                ${p.store_maps_url ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">Maps ↗</a>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2) Top 5 vendedores (con avatar)
+    const topList = enriched
+      .filter(p => p.show_in_top !== false && (p._vol > 0 || p._trades > 0))
+      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades))
+      .slice(0, 5);
+
+    if (topGrid) {
+      topGrid.innerHTML = topList.length ? topList.map((p, i) => `
+        <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarFn(p, 'w-10 h-10 text-sm')}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-300 text-slate-950">#${i + 1}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+                  </div>
+                  <h4 class="text-base font-bold text-slate-900 truncate mt-0.5">${esc(p.username || 'Vendedor')}</h4>
+                </div>
+              </div>
+              ${window.getInstagramIconHtml(p)}
+            </div>
+            <p class="text-xs text-slate-600">${esc(p.province || '—')} · ${p._vol.toFixed(2)} € · ${p._trades} tratos · ${p._pubCnt} prod.</p>
+          </div>
+          <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
+        </div>
+      `).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">Aún no hay vendedores con al menos 1 trato cerrado en PokéNodo.</div>';
+    }
+
+    // 3) Todos los vendedores (separando roles vendedor verificado vs tienda, con avatar e Instagram)
+    const st = window._sellersFilterState || { q: '', province: '', onlyStock: false, onlyStores: false };
+    const provs = [...new Set(enriched.filter(p => p.show_in_verified !== false).map(p => p.province).filter(Boolean))].sort();
+    const listAll = enriched
+      .filter(p => p.show_in_verified !== false && (p.show_in_verified === true || ['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || p._trades > 0 || p._pubCnt > 0))
+      .filter(p => {
+        if (st.q && !String(p.username || '').toLowerCase().includes(st.q.toLowerCase())) return false;
+        if (st.province && p.province !== st.province) return false;
+        if (st.onlyStock && p._pubCnt <= 0) return false;
+        if (st.onlyStores && p.show_in_stores !== true) return false;
+        return true;
+      })
+      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || String(a.username || '').localeCompare(String(b.username || '')));
+
+    if (allBox) {
+      allBox.innerHTML = `
+        <div class="p-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2 text-xs">
+          <input type="text" value="${esc(st.q)}" oninput="window._sellersFilterState.q=this.value; loadStoresAndVerifiedSellers();" placeholder="Buscar vendedor..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white flex-1 min-w-[160px]" />
+          <select onchange="window._sellersFilterState.province=this.value; loadStoresAndVerifiedSellers();" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+            <option value="">Provincia: Todas</option>
+            ${provs.map(pr => `<option value="${esc(pr)}" ${st.province === pr ? 'selected' : ''}>${esc(pr)}</option>`).join('')}
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="checkbox" ${st.onlyStock ? 'checked' : ''} onchange="window._sellersFilterState.onlyStock=this.checked; loadStoresAndVerifiedSellers();" />
+            <span>Solo con stock</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+            <input type="checkbox" ${st.onlyStores ? 'checked' : ''} onchange="window._sellersFilterState.onlyStores=this.checked; loadStoresAndVerifiedSellers();" />
+            <span>Solo tiendas</span>
+          </label>
+        </div>
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+            <tr>
+              <th class="px-4 py-3">Vendedor</th>
+              <th class="px-4 py-3">Nivel</th>
+              <th class="px-4 py-3">Volumen cerrados</th>
+              <th class="px-4 py-3">Productos</th>
+              <th class="px-4 py-3">Tratos</th>
+              <th class="px-4 py-3 text-right">Perfil</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${listAll.length ? listAll.map(p => {
+              const roleTag = p.show_in_stores === true
+                ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Tienda</span>'
+                : (['seller', 'verified_seller', 'owner', 'mod'].includes(p.role)
+                  ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">Verificado</span>'
+                  : '');
+              return `
+                <tr>
+                  <td class="px-4 py-2.5">
+                    <div class="flex items-center gap-2.5">
+                      ${avatarFn(p, 'w-8 h-8 text-xs')}
+                      <span class="font-semibold text-slate-900">${esc(p.username || 'Vendedor')}</span>
+                      ${roleTag}
+                      ${window.getInstagramIconHtml(p)}
+                    </div>
+                  </td>
+                  <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span></td>
+                  <td class="px-4 py-2.5 text-xs font-bold text-emerald-700">${p._vol.toFixed(2)} €</td>
+                  <td class="px-4 py-2.5 text-xs font-semibold text-slate-900">${p._pubCnt}</td>
+                  <td class="px-4 py-2.5 text-xs text-slate-700">${p._trades}</td>
+                  <td class="px-4 py-2.5 text-right"><button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button></td>
+                </tr>
+              `;
+            }).join('') : '<tr><td colspan="6" class="px-4 py-4 text-center text-xs text-slate-500">No hay vendedores con esos filtros.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+  };
 })();
 </script>
 
