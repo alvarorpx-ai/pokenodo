@@ -472,8 +472,8 @@
               <p id="mapSelectedBreakdown" class="text-[11px] text-slate-300">Elige una provincia con stock.</p>
             </div>
             <div class="grid grid-cols-2 gap-1.5 text-xs">
-              <button type="button" id="mapPanelTabProducts" onclick="setMapRightTab('products')" class="py-1.5 px-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold transition">Productos (10)</button>
-              <button type="button" id="mapPanelTabSellers" onclick="setMapRightTab('sellers')" class="py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition">Top (5)</button>
+              <button type="button" id="mapPanelTabProducts" onclick="setMapRightTab('products')" class="py-1.5 px-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold transition">Productos</button>
+              <button type="button" id="mapPanelTabSellers" onclick="setMapRightTab('sellers')" class="py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition">Top vendedores</button>
             </div>
           </div>
           <div id="mapZoneProductsList" class="p-3.5 space-y-2 text-sm max-h-[540px] overflow-y-auto">
@@ -6223,8 +6223,8 @@
 
 <script>
 (function() {
-  if (window.__POKENODO_V396_MAP__) return;
-  window.__POKENODO_V396_MAP__ = true;
+  if (window.__POKENODO_V397_MAP__) return;
+  window.__POKENODO_V397_MAP__ = true;
 
   const PROVINCE_COORDS = {
     'La Coruña': [205, 145], 'Lugo': [265, 150], 'Asturias': [355, 128], 'Cantabria': [450, 125],
@@ -6259,6 +6259,13 @@
     return 'raw';
   }
 
+  function getDisplaySellerName(l, profMap) {
+    const proxyName = String(l?.contact_name || '').trim();
+    if (proxyName) return proxyName;
+    const p = profMap?.get(String(l?.seller_id || '')) || l?.profiles || {};
+    return String(p?.username || 'Vendedor').trim();
+  }
+
   window.setMapRightTab = function(tab) {
     window._mapRightTab = tab === 'sellers' ? 'sellers' : 'products';
     const pBtn = document.getElementById('mapPanelTabProducts');
@@ -6291,7 +6298,7 @@
     try {
       const res = await sb
         .from('marketplace_listings')
-        .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province, profiles(username, province, role, total_trades, rating_avg, rating_count)')
+        .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province, contact_name, profiles(username, province, role, total_trades, rating_avg, rating_count)')
         .in('status', ['active', 'reserved'])
         .limit(1500);
       if (!res.error && Array.isArray(res.data) && res.data.length) rows = res.data;
@@ -6301,7 +6308,7 @@
       try {
         const res2 = await sb
           .from('marketplace_listings')
-          .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province')
+          .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province, contact_name')
           .in('status', ['active', 'reserved'])
           .limit(1500);
         if (!res2.error && Array.isArray(res2.data)) rows = res2.data;
@@ -6473,7 +6480,7 @@
       sb.from('profiles')
         .select('id, username, province, role, total_trades, rating_avg, rating_count, show_in_top, tier_override, is_banned')
         .eq('province', prov)
-        .limit(100),
+        .limit(200),
       sb.from('marketplace_listings')
         .select('seller_id, status')
         .in('status', ['active', 'reserved'])
@@ -6485,10 +6492,9 @@
       if (l.seller_id) pubMap.set(String(l.seller_id), (pubMap.get(String(l.seller_id)) || 0) + 1);
     });
     const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
-
     const profMap = new Map((profs || []).filter(p => p.is_banned !== true).map(p => [String(p.id), p]));
 
-    // 1) Productos de la zona (máx 10), priorizando vendedores con mejor reputación / volumen
+    // 1) Productos de la zona (máx 10), priorizando vendedores con mejor reputación / volumen; sin balance 0€
     if (pList) {
       const zoneFiltered = allZoneListings.filter(l => catFilter === 'all' || detectCat(l) === catFilter);
       const scoredProducts = zoneFiltered.map(l => {
@@ -6502,15 +6508,15 @@
         return { l, p, vol, trades, rating, score };
       }).sort((a, b) => b.score - a.score).slice(0, 10);
 
-      pList.innerHTML = scoredProducts.length ? scoredProducts.map(({ l, p, vol, rating }) => {
+      pList.innerHTML = scoredProducts.length ? scoredProducts.map(({ l, p }) => {
         const priceTxt = typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l.price || 0).toFixed(2) + ' €');
-        const repTxt = rating > 0 ? `${rating.toFixed(1)}★` : `${vol.toFixed(0)}€`;
+        const displayName = getDisplaySellerName(l, profMap);
         return `
           <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 hover:border-red-500 bg-slate-50/70 hover:bg-white p-2.5 flex items-center gap-2.5 transition">
             ${l.image_url ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-10 h-14 object-cover rounded-md bg-white border border-slate-200 shrink-0" />` : '<div class="w-10 h-14 rounded-md bg-slate-200 shrink-0"></div>'}
             <div class="min-w-0 flex-1">
               <p class="text-xs font-bold text-slate-900 truncate">${esc(l.title || 'Producto')}</p>
-              <p class="text-[11px] text-slate-600 truncate">${esc(p.username || 'Vendedor')} · <span class="text-amber-700 font-semibold">${repTxt}</span></p>
+              <p class="text-[11px] text-slate-600 truncate">${esc(displayName)}</p>
               <p class="text-xs font-extrabold text-red-600">${esc(priceTxt)}</p>
             </div>
             <span class="text-xs font-bold text-slate-900 shrink-0">Ver ↗</span>
@@ -6519,7 +6525,7 @@
       }).join('') : '<p class="text-xs text-slate-500">No hay productos en esta zona para el filtro actual.</p>';
     }
 
-    // 2) Top 5 vendedores estrictamente por volumen de ventas
+    // 2) Top vendedores registrados en esa provincia ordenados por volumen de ventas
     if (sList) {
       const ranked = [...profMap.values()]
         .filter(p => p.show_in_top !== false)
@@ -6533,8 +6539,7 @@
             : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
           return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
         })
-        .filter(p => p._vol > 0 || p._trades > 0)
-        .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades))
+        .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._pubCnt - a._pubCnt))
         .slice(0, 5);
 
       sList.innerHTML = ranked.length ? ranked.map((p, i) => `
@@ -6546,14 +6551,14 @@
           <p class="text-xs text-slate-600">${p._vol.toFixed(2)} € · ${p._trades} tratos · ${p._pubCnt} prod.</p>
           <button type="button" onclick="openSellerProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
         </div>
-      `).join('') : '<p class="text-xs text-slate-500">Sin vendedores con volumen de ventas en esta provincia.</p>';
+      `).join('') : '<p class="text-xs text-slate-500">Sin usuarios registrados en esta provincia.</p>';
     }
 
     window.setMapRightTab(window._mapRightTab || 'products');
 
-    if (activeListEl) {
-      const activeListEl = document.getElementById('spainActiveProvinceList');
-      activeListEl?.querySelectorAll('button').forEach(btn => {
+    const activePills = document.getElementById('spainActiveProvinceList');
+    if (activePills) {
+      activePills.querySelectorAll('button').forEach(btn => {
         const name = btn.querySelector('span')?.textContent || '';
         const isSel = name === prov;
         btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-950 text-amber-300 border-slate-950' : 'bg-white text-slate-900 border-red-400 hover:bg-red-50'}`;
