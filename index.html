@@ -8194,5 +8194,40 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__POKENODO_PWD_ALL_ACCOUNTS__) return;
+  window.__POKENODO_PWD_ALL_ACCOUNTS__ = true;
+  function ensurePasswordFormVisible() {
+    const form = document.getElementById('changePasswordForm');
+    if (!form) return;
+    const card = form.closest('div.rounded-2xl') || form.parentElement;
+    if (card) {
+      card.classList.remove('hidden');
+      card.style.display = '';
+    }
+    form.classList.remove('hidden');
+    form.style.display = '';
+  }
+  const origLoadSettings = window.loadSettings;
+  if (typeof origLoadSettings === 'function') {
+    window.loadSettings = async function() {
+      await origLoadSettings();
+      ensurePasswordFormVisible();
+    };
+  }
+  const origSyncWa = window.syncWhatsappSettingsUI;
+  if (typeof origSyncWa === 'function') {
+    window.syncWhatsappSettingsUI = function() {
+      origSyncWa();
+      ensurePasswordFormVisible();
+    };
+  }
+  document.addEventListener('DOMContentLoaded', ensurePasswordFormVisible);
+  setTimeout(ensurePasswordFormVisible, 300);
+})();
+</script>
+
 </body>
 </html>
