@@ -3646,7 +3646,7 @@
       }
       const rows = data || [];
       const stores = rows.filter(p => Boolean(p.is_physical_store) && p.show_in_stores === true);
-      const verified = rows.filter(p => !p.is_physical_store && p.show_in_verified === true && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
+      const verified = rows.filter(p => p.show_in_verified !== false && (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || Boolean(p.safe_shipping)));
 
       const renderProfileCard = (p, isStoreCard) => {
         const shipBadge = isSafeShippingBadgeEligible(p)
@@ -5580,7 +5580,23 @@
       .limit(200);
     if (error) return;
     const all = data || [];
-    window._ownerUsersCache = all.filter(u => !u.is_banned);
+    window._ownerUsersCache = all.filter(u => u.is_banned !== true);
+    const bannedUsers = all.filter(u => u.is_banned === true);
+    const bannedSec = document.getElementById('ownerBannedUsersSection');
+    const bannedBody = document.getElementById('ownerBannedUsersBody');
+    if (bannedSec) bannedSec.classList.remove('hidden');
+    if (bannedBody) {
+      bannedBody.innerHTML = bannedUsers.length ? bannedUsers.map(u => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium text-red-700">${esc(u.username || u.id)}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${esc(u.province || '—')}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${esc(u.ban_reason || 'Suspendida')}</td>
+          <td class="px-4 py-2.5 text-right">
+            <button type="button" onclick="unbanUser('${u.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Desbanear</button>
+          </td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">No hay usuarios baneados.</td></tr>';
+    }
     if (typeof fetchSellerVolumeMap === 'function') window._ownerVolMap = await fetchSellerVolumeMap();
     window.renderOwnerUsersPage();
   };
@@ -5901,8 +5917,8 @@
         const tier = window.computeSellerTier(volEur, trades, st.rating_avg || 0, st.approved_reviews || 0, prof?.tier_override);
         const meta = document.getElementById('sellerMeta');
         if (!meta) return;
-        const badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span>${tier.isOverride ? '<span class="text-[10px] text-slate-400 italic">(ajuste manual)</span>' : ''}`;
-        const statsHtml = `<span>Volumen cerrados: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span><span>Tratos: <strong class="text-slate-900">${trades}</strong></span>`;
+        const badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span>`;
+        const statsHtml = `<span>Volumen cerrados: <strong class="text-emerald-700">${volEur.toFixed(2)} €</strong></span> <span>Tratos: <strong class="text-slate-900">${trades}</strong></span>`;
         if (meta.firstElementChild) meta.firstElementChild.outerHTML = badge;
         meta.innerHTML = meta.innerHTML.replace(/Volumen[^<]*<strong[^>]*>[^<]*<\/strong><\/span>/i, statsHtml);
       } catch (_) {}
@@ -6058,6 +6074,30 @@
       `;
     }
   };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V389_HOOK__) return;
+  window.__POKENODO_V389_HOOK__ = true;
+  const _origShow = window.showTab;
+  if (typeof _origShow === 'function') {
+    window.showTab = function(tab) {
+      _origShow(tab);
+      if (tab === 'stores' || tab === 'verified_sellers') {
+        if (typeof window.loadStoresAndVerifiedSellers === 'function') {
+          window.loadStoresAndVerifiedSellers();
+        }
+      }
+      if (tab === 'owner') {
+        if (typeof window.loadOwnerUsers === 'function') {
+          window.loadOwnerUsers();
+        }
+      }
+    };
+  }
 })();
 </script>
 
