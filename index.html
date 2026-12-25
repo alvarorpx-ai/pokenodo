@@ -601,6 +601,98 @@
         </div>
         <button id="newProductBtn" onclick="openModal('productModal')" class="px-4 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold text-sm hover:bg-brand-500">+ Nuevo producto</button>
       </div>
+      
+<div id="ownerLauncher4x4" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">Accesos Rápidos del Panel</h3>
+      <p class="text-xs text-slate-500">Toca un icono para abrir solo ese módulo y reducir el scroll.</p>
+    </div>
+    <button type="button" onclick="ownerToggleAllSections(true)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Ver todo</button>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <button type="button" data-owner-tile="ownerUsersSection" onclick="ownerOpenModule('ownerUsersSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V7l7-4z"/><circle cx="12" cy="10" r="2"/><path d="M8.5 15.5c1-1.5 2.5-2 3.5-2s2.5.5 3.5 2"/></svg>
+      <span class="text-xs font-bold text-slate-900">Gestión de Usuarios</span>
+    </button>
+
+    <button type="button" data-owner-tile="staffSalesControlSection" onclick="ownerOpenModule('staffSalesControlSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><circle cx="19" cy="8" r="2"/></svg>
+      <span class="text-xs font-bold text-slate-900">Control de Ventas</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerClosedTradesSection" onclick="ownerOpenModule('ownerClosedTradesSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16l2 2 4-4"/></svg>
+      <span class="text-xs font-bold text-slate-900">Tratos Cerrados</span>
+    </button>
+
+    <button type="button" data-owner-tile="staffInviteTreeSection" onclick="ownerOpenModule('staffInviteTreeSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="6" r="3.5"/><path d="M12 9.5V21"/><path d="M12 14l-5-3M12 17l5-3"/><circle cx="6" cy="10.5" r="2"/><circle cx="18" cy="13.5" r="2"/></svg>
+      <span class="text-xs font-bold text-slate-900">Árbol de Invitaciones</span>
+    </button>
+
+    <button type="button" data-owner-tile="modReportsSection" onclick="ownerOpenModule('modReportsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l14-5v12L3 13v-2z"/><path d="M17 9a3 3 0 0 1 0 6"/><path d="M8 14l1 6h3l-1-6"/></svg>
+      <span class="text-xs font-bold text-slate-900">Reportes</span>
+    </button>
+
+    <button type="button" data-owner-tile="modReviewsSection" onclick="ownerOpenModule('modReviewsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.9 6.1L22 9l-5 4.8L18.2 21 12 17.7 5.8 21 7 13.8 2 9l7.1-.9L12 2z"/></svg>
+      <span class="text-xs font-bold text-slate-900">Valoraciones</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerBannedUsersSection" onclick="ownerOpenModule('ownerBannedUsersSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+      <span class="text-xs font-bold text-slate-900">Baneados</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerProductsSection" onclick="ownerOpenModule('ownerProductsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+      <span class="text-xs font-bold text-slate-900">Productos Tienda</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerAuditLogsSection" onclick="ownerOpenModule('ownerAuditLogsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-indigo-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v3l2 1.5"/></svg>
+      <span class="text-xs font-bold text-slate-900">Auditoría</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerHistoryLogsSection" onclick="ownerOpenModule('ownerHistoryLogsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span class="text-xs font-bold text-slate-900">Historial Cambios</span>
+    </button>
+
+    <button type="button" data-owner-tile="ownerSuggestionsSection" onclick="ownerOpenModule('ownerSuggestionsSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.4 1 1.1 1 1.8V17h6v-.5c0-.7.4-1.4 1-1.8A7 7 0 0 0 12 2z"/></svg>
+      <span class="text-xs font-bold text-slate-900">Sugerencias</span>
+    </button>
+
+    <button type="button" onclick="exportClosedTradesCsv()" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+      <span class="text-xs font-bold text-slate-900">Exportar CSV</span>
+    </button>
+
+    <button type="button" onclick="showTab('stores')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/></svg>
+      <span class="text-xs font-bold text-slate-900">Tiendas Físicas</span>
+    </button>
+
+    <button type="button" onclick="ownerRefreshActive()" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-slate-900 hover:bg-slate-100 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+      <span class="text-xs font-bold text-slate-900">Sincronizar</span>
+    </button>
+
+    <button type="button" onclick="ownerOpenModule('ownerUsersSection')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50/40 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M8 14l-2 7 6-3 6 3-2-7"/></svg>
+      <span class="text-xs font-bold text-slate-900">Niveles y Top</span>
+    </button>
+
+    <button type="button" onclick="showTab('market')" class="owner-tile group rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-slate-900 hover:bg-slate-100 p-3.5 flex flex-col items-center text-center gap-2 transition">
+      <svg class="w-8 h-8 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/><path d="M9 12h12"/></svg>
+      <span class="text-xs font-bold text-slate-900">Volver Mercado</span>
+    </button>
+  </div>
+</div>
+
       <details id="staffSalesControlSection" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" open>
         <summary class="cursor-pointer font-bold text-base text-slate-900 flex items-center justify-between">
           <span>Control de Ventas y Publicaciones (Owner / Mod)</span>
@@ -629,7 +721,7 @@
         </div>
       </div>
 
-      <div class="space-y-3 pt-4 border-t border-slate-200">
+      <div id="modReportsSection" class="space-y-3 pt-4 border-t border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg font-bold text-slate-900">Reportes de Moderación</h3>
           <div class="flex items-center gap-2">
@@ -656,7 +748,7 @@
         </div>
       </div>
 
-      <div class="space-y-3 pt-4 border-t border-slate-200">
+      <div id="modReviewsSection" class="space-y-3 pt-4 border-t border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg font-bold text-slate-900">Gestión de Valoraciones de Usuarios</h3>
           <div class="flex items-center gap-2">
@@ -6095,6 +6187,185 @@
         if (typeof window.loadOwnerUsers === 'function') {
           window.loadOwnerUsers();
         }
+      }
+    };
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__POKENODO_V390_PATCHED__) return;
+  window.__POKENODO_V390_PATCHED__ = true;
+
+  const OWNER_MODULE_IDS = [
+    'ownerUsersSection',
+    'staffSalesControlSection',
+    'ownerClosedTradesSection',
+    'staffInviteTreeSection',
+    'modReportsSection',
+    'modReviewsSection',
+    'ownerBannedUsersSection',
+    'ownerProductsSection',
+    'ownerAuditLogsSection',
+    'ownerHistoryLogsSection',
+    'ownerSuggestionsSection'
+  ];
+
+  window.ownerToggleAllSections = function(showAll) {
+    OWNER_MODULE_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') return;
+      el.classList.toggle('hidden', !showAll);
+      if (el.tagName === 'DETAILS' && showAll) el.open = true;
+    });
+    document.querySelectorAll('.owner-tile').forEach(t => t.classList.remove('border-amber-400', 'ring-2', 'ring-amber-300', 'bg-amber-50/50'));
+  };
+
+  window.ownerOpenModule = function(targetId) {
+    window._ownerActiveModule = targetId;
+    OWNER_MODULE_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const match = id === targetId;
+      if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.toggle('hidden', !match);
+      if (match && el.tagName === 'DETAILS') el.open = true;
+    });
+    document.querySelectorAll('.owner-tile').forEach(t => {
+      const active = t.dataset.ownerTile === targetId;
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+    if (targetId === 'ownerUsersSection' && typeof window.loadOwnerUsers === 'function') window.loadOwnerUsers();
+    if (targetId === 'staffSalesControlSection' && typeof window.loadStaffSalesControl === 'function') window.loadStaffSalesControl();
+    if (targetId === 'ownerClosedTradesSection' && typeof window.loadOwnerClosedTrades === 'function') window.loadOwnerClosedTrades();
+    if (targetId === 'staffInviteTreeSection' && typeof window.loadInviteTree === 'function') window.loadInviteTree();
+    if (targetId === 'modReportsSection' && typeof window.loadModReports === 'function') window.loadModReports();
+    if (targetId === 'modReviewsSection' && typeof window.loadPendingReviews === 'function') window.loadPendingReviews();
+    if (targetId === 'ownerAuditLogsSection' && typeof window.loadOwnerAuditLogs === 'function') window.loadOwnerAuditLogs();
+    if (targetId === 'ownerHistoryLogsSection' && typeof window.loadStaffHistoryLogs === 'function') window.loadStaffHistoryLogs();
+    if (targetId === 'ownerSuggestionsSection' && typeof window.loadOwnerSuggestions === 'function') window.loadOwnerSuggestions();
+  };
+
+  window.ownerRefreshActive = function() {
+    window.ownerOpenModule(window._ownerActiveModule || 'ownerUsersSection');
+    if (typeof toast === 'function') toast('Panel sincronizado');
+  };
+
+  const origSaveOwnerUserRow = window.saveOwnerUserRow;
+  window.saveOwnerUserRow = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo owner puede guardar estos cambios.');
+      return;
+    }
+    const payload = {
+      is_physical_store: Boolean(document.getElementById(`uStore_${userId}`)?.checked),
+      safe_shipping: Boolean(document.getElementById(`uSafe_${userId}`)?.checked),
+      show_in_stores: Boolean(document.getElementById(`uShowStore_${userId}`)?.checked),
+      show_in_verified: Boolean(document.getElementById(`uShowVer_${userId}`)?.checked),
+      show_in_top: Boolean(document.getElementById(`uShowTop_${userId}`)?.checked),
+      store_maps_url: (document.getElementById(`uMaps_${userId}`)?.value || '').trim() || null,
+      tier_override: (document.getElementById(`uTierOvr_${userId}`)?.value || '').trim() || null
+    };
+    let { data, error } = await sb.from('profiles').update(payload).eq('id', userId).select('*').maybeSingle();
+    if (error && /show_in_top/i.test(error.message || '')) {
+      const fallbackPayload = { ...payload };
+      delete fallbackPayload.show_in_top;
+      const fb = await sb.from('profiles').update(fallbackPayload).eq('id', userId).select('*').maybeSingle();
+      data = fb.data;
+      error = fb.error;
+      if (!error && typeof toast === 'function') toast('Guardado (ejecuta pokenodo_v3_90_owner_grid.sql para persistir Mostrar en Top)');
+    }
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar: ' + error.message);
+      return;
+    }
+    if (window._ownerUsersCache && data) {
+      window._ownerUsersCache = window._ownerUsersCache.map(u => String(u.id) === String(userId) ? { ...u, ...data } : u);
+      if (typeof window.renderOwnerUsersPage === 'function') window.renderOwnerUsersPage();
+    }
+    if (typeof toast === 'function') toast('Cambios guardados');
+  };
+
+  const origRenderOwnerUsersPage = window.renderOwnerUsersPage;
+  if (typeof origRenderOwnerUsersPage === 'function') {
+    window.renderOwnerUsersPage = function() {
+      origRenderOwnerUsersPage();
+      const all = window._ownerUsersCache || [];
+      all.forEach(u => {
+        const showVerEl = document.getElementById(`uShowVer_${u.id}`);
+        if (showVerEl && !document.getElementById(`uShowTop_${u.id}`)) {
+          const isNewUser = (!u.role || u.role === 'user' || u.role === 'new_user') && !String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
+          const checked = (!isNewUser && u.show_in_top !== false) ? 'checked' : '';
+          const dis = isNewUser ? 'disabled' : '';
+          const lbl = document.createElement('label');
+          lbl.className = `inline-flex items-center gap-1 ${isNewUser ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`;
+          lbl.innerHTML = `<input id="uShowTop_${u.id}" type="checkbox" ${dis} ${checked} /><span>Mostrar en Top</span>`;
+          showVerEl.parentElement?.parentElement?.appendChild(lbl);
+        }
+      });
+    };
+  }
+
+  const origLoadStores = window.loadStoresAndVerifiedSellers;
+  if (typeof origLoadStores === 'function') {
+    window.loadStoresAndVerifiedSellers = async function() {
+      await origLoadStores();
+      const topGrid = document.getElementById('topSellersCategoryGrid');
+      if (!topGrid) return;
+      const { data: profs } = await sb
+        .from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, show_in_top, tier_override, is_banned')
+        .limit(300);
+      const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+      const topList = (profs || [])
+        .filter(p => p.is_banned !== true && p.show_in_top !== false)
+        .map(p => {
+          const st = volMap.get(String(p.id)) || {};
+          const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+          const vol = Number(st.volume_eur || 0);
+          const rCnt = Math.max(Number(p.rating_count || 0), Number(st.approved_reviews || 0));
+          const rAvg = Number(st.rating_avg || p.rating_avg || 0);
+          const tier = typeof window.computeSellerTier === 'function'
+            ? window.computeSellerTier(vol, trades, rAvg, rCnt, p.tier_override)
+            : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+          return { ...p, _trades: trades, _vol: vol, _rCnt: rCnt, _rAvg: rAvg, _tier: tier };
+        })
+        .filter(p => p._trades >= 1 || p._vol > 0)
+        .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._rAvg - a._rAvg))
+        .slice(0, 5);
+      const esc = (s) => (typeof escapeHtmlSug === 'function' ? escapeHtmlSug(s) : String(s || ''));
+      topGrid.innerHTML = topList.length ? topList.map((p, i) => `
+        <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-amber-300 text-slate-950">#${i + 1}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+              ${p.is_physical_store ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-amber-300">Tienda física</span>' : ''}
+            </div>
+            <h4 class="text-lg font-bold text-slate-900">${esc(p.username || 'Vendedor')}</h4>
+            <p class="text-xs text-slate-600">${esc(p.province || '—')} · ${p._vol.toFixed(2)} € · ${p._trades} tratos</p>
+          </div>
+          <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
+        </div>
+      `).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-600">Aún no hay vendedores con al menos 1 trato cerrado en PokéNodo.</div>';
+    };
+  }
+
+  const origShowTab = window.showTab;
+  if (typeof origShowTab === 'function') {
+    window.showTab = function(tab) {
+      origShowTab(tab);
+      if (tab === 'owner') {
+        setTimeout(() => window.ownerOpenModule(window._ownerActiveModule || 'ownerUsersSection'), 50);
       }
     };
   }
