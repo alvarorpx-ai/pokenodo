@@ -384,11 +384,11 @@
       </div>
     </section>
 
-            <section id="tab-map" class="tab-section hidden space-y-5">
+                <section id="tab-map" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-2xl font-bold text-slate-900">Mapa Pokémon de Stock por Provincia</h2>
-          <p class="text-slate-600 text-sm">Burbujas y listado únicamente en provincias con producto publicado. Toca una provincia para ver su Top vendedores.</p>
+          <p class="text-slate-600 text-sm">Radar vectorial interactivo: burbujas únicamente en provincias con stock publicado.</p>
         </div>
         <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-900 bg-slate-950 text-amber-300 text-sm font-semibold hover:bg-slate-800">Volver al Mercadillo</button>
       </div>
@@ -397,7 +397,7 @@
         <div class="lg:col-span-2 rounded-2xl border-2 border-slate-900 bg-white p-4 space-y-3 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 text-xs" id="mapCategoryChips">
-              <button type="button" data-mcat="all" onclick="setMapCategory('all')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold ring-2 ring-slate-900">Todos</button>
+              <button type="button" data-mcat="all" onclick="setMapCategory('all')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold ring-2 ring-slate-950">Todos</button>
               <button type="button" data-mcat="graded" onclick="setMapCategory('graded')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-amber-300 text-slate-950 font-bold hover:bg-amber-400">Slabs</button>
               <button type="button" data-mcat="sealed" onclick="setMapCategory('sealed')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-sky-500 text-white font-bold hover:bg-sky-600">Sellado</button>
               <button type="button" data-mcat="raw" onclick="setMapCategory('raw')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700">Singles</button>
@@ -417,23 +417,46 @@
           <!-- Listado y burbujas únicamente de provincias con stock -->
           <div id="spainActiveProvinceList" class="flex flex-wrap gap-2"></div>
 
-          <!-- Mapa visual de España (PROVINCIAS.jpg) con estética PokéNodo y burbujas interactivas -->
+          <!-- Radar vectorial de España (sin dependencia de imagen externa) -->
           <div class="relative rounded-2xl border-2 border-slate-900 bg-slate-950 overflow-hidden shadow-inner">
             <div class="flex items-center justify-between px-3.5 py-2 bg-gradient-to-r from-red-700 via-red-600 to-slate-900 text-white text-xs font-bold border-b-2 border-slate-900">
               <span class="flex items-center gap-2">
                 <span class="inline-block w-3 h-3 rounded-full bg-amber-300 border border-slate-900"></span>
-                <span>Región de España · Radar de Mercadillo</span>
+                <span>Región de España · Radar PokéNodo</span>
               </span>
               <span class="text-amber-300">Solo zonas con stock activo</span>
             </div>
-            <div class="relative w-full bg-white">
-              <img src="PROVINCIAS.jpg" alt="Mapa de provincias de España" class="w-full h-auto block select-none opacity-95" />
-              <svg id="spainVisualSvg" viewBox="0 0 1000 720" class="absolute inset-0 w-full h-full select-none" role="img" aria-label="Burbujas de stock por provincia">
+            <div class="w-full bg-gradient-to-b from-sky-50 via-slate-50 to-sky-100/70 p-2">
+              <svg id="spainVisualSvg" viewBox="0 0 1000 720" class="w-full h-auto max-h-[520px] block select-none" role="img" aria-label="Mapa vectorial de España por provincias">
                 <defs>
                   <filter id="pokeBubbleShadow" x="-25%" y="-25%" width="150%" height="150%">
-                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.35"/>
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.32"/>
                   </filter>
+                  <pattern id="pokeRadarGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="0.6" opacity="0.22"/>
+                  </pattern>
                 </defs>
+                <rect width="1000" height="720" fill="url(#pokeRadarGrid)"/>
+
+                <!-- Silueta peninsular estilizada -->
+                <path d="M210 112 L278 92 L365 98 L452 84 L558 95 L650 118 L735 138 L825 148 L875 182 L855 245 L815 282 L755 318 L725 385 L702 465 L655 535 L585 595 L495 628 L395 632 L295 608 L225 568 L182 515 L155 432 L145 335 L158 228 Z"
+                      fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+                <!-- Divisiones regionales suaves para lectura visual -->
+                <path d="M285 95 L278 215 L220 265 L182 355 M278 215 L445 235 L575 210 L755 318 M445 235 L430 390 L335 470 L225 568 M430 390 L585 415 L702 465 M575 210 L650 118 M585 415 L585 595"
+                      fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+
+                <!-- Recuadro Baleares -->
+                <rect x="785" y="345" width="175" height="115" rx="16" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="872" y="370" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">Baleares</text>
+
+                <!-- Recuadro Canarias -->
+                <rect x="55" y="545" width="275" height="135" rx="16" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="192" y="570" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">Canarias</text>
+
+                <!-- Recuadro Ceuta / Melilla -->
+                <rect x="370" y="648" width="235" height="58" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="5 4"/>
+                <text x="487" y="669" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">Ceuta / Melilla</text>
+
                 <g id="spainMapNodesLayer"></g>
                 <g id="spainMapBubblesLayer" filter="url(#pokeBubbleShadow)"></g>
               </svg>
@@ -441,14 +464,22 @@
           </div>
         </div>
 
+        <!-- Panel derecho con submenú: Productos de la zona (máx 10) y Top vendedores (máx 5) -->
         <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden h-fit shadow-sm">
-          <div class="px-4 py-3 bg-slate-950 text-white flex items-center justify-between border-b-2 border-amber-300">
+          <div class="px-4 py-3 bg-slate-950 text-white space-y-2.5 border-b-2 border-amber-300">
             <div>
-              <h3 id="mapSelectedTitle" class="text-base font-extrabold text-amber-300">Top vendedores</h3>
+              <h3 id="mapSelectedTitle" class="text-base font-extrabold text-amber-300">Radar de zona</h3>
               <p id="mapSelectedBreakdown" class="text-[11px] text-slate-300">Elige una provincia con stock.</p>
             </div>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button type="button" id="mapPanelTabProducts" onclick="setMapRightTab('products')" class="py-1.5 px-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold transition">Productos (10)</button>
+              <button type="button" id="mapPanelTabSellers" onclick="setMapRightTab('sellers')" class="py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition">Top (5)</button>
+            </div>
           </div>
-          <div id="mapTopSellersList" class="p-4 space-y-2.5 text-sm">
+          <div id="mapZoneProductsList" class="p-3.5 space-y-2 text-sm max-h-[540px] overflow-y-auto">
+            <p class="text-xs text-slate-500">Sin provincia seleccionada.</p>
+          </div>
+          <div id="mapTopSellersList" class="hidden p-3.5 space-y-2.5 text-sm max-h-[540px] overflow-y-auto">
             <p class="text-xs text-slate-500">Sin provincia seleccionada.</p>
           </div>
         </div>
@@ -5777,10 +5808,7 @@
       `).join('');
     }
 
-    const topList = enriched
-      .filter(p => p.show_in_top !== false && (p._trades >= 1 || p._vol > 0))
-      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._rAvg - a._rAvg))
-      .slice(0, 5);
+    const topList = enriched.filter(p => p.show_in_top !== false && (p._vol > 0 || p._trades > 0)).sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades)).slice(0, 5);
 
     if (topGrid) {
       topGrid.innerHTML = topList.length ? topList.map((p, i) => `
@@ -6190,29 +6218,32 @@
 
 
 
+
+
+
 <script>
 (function() {
-  if (window.__POKENODO_V395_MAP__) return;
-  window.__POKENODO_V395_MAP__ = true;
+  if (window.__POKENODO_V396_MAP__) return;
+  window.__POKENODO_V396_MAP__ = true;
 
-  // Coordenadas calibradas sobre PROVINCIAS.jpg (viewBox 1000x720)
   const PROVINCE_COORDS = {
-    'La Coruña': [185, 130], 'Lugo': [245, 135], 'Asturias': [335, 115], 'Cantabria': [435, 112],
-    'Vizcaya': [505, 115], 'Guipúzcoa': [550, 118], 'Álava': [522, 150], 'Navarra': [588, 152],
-    'La Rioja': [532, 185], 'Huesca': [655, 175], 'Lérida': [725, 195], 'Girona': [835, 182],
-    'Barcelona': [795, 238], 'Tarragona': [735, 268], 'Zaragoza': [622, 232], 'Teruel': [638, 315],
-    'Castellón': [702, 342], 'Valencia': [668, 405], 'Alicante': [668, 475], 'Murcia': [605, 515],
-    'Albacete': [568, 442], 'Cuenca': [562, 355], 'Guadalajara': [522, 295], 'Soria': [572, 248],
-    'Burgos': [472, 202], 'Palencia': [402, 202], 'León': [322, 188], 'Zamora': [308, 255],
-    'Salamanca': [298, 325], 'Valladolid': [392, 258], 'Ávila': [412, 325], 'Segovia': [468, 295],
-    'Madrid': [485, 340], 'Toledo': [455, 405], 'Cáceres': [312, 415], 'Badajoz': [318, 492],
-    'Ciudad Real': [468, 468], 'Córdoba': [412, 505], 'Jaén': [498, 512], 'Huelva': [232, 535],
-    'Sevilla': [315, 545], 'Cádiz': [292, 595], 'Málaga': [395, 588], 'Granada': [472, 572],
-    'Almería': [552, 575], 'Illes Balears': [865, 395], 'Las Palmas': [262, 622],
-    'Santa Cruz de Tenerife': [125, 622], 'Ceuta': [435, 668], 'Melilla': [538, 668]
+    'La Coruña': [205, 145], 'Lugo': [265, 150], 'Asturias': [355, 128], 'Cantabria': [450, 125],
+    'Vizcaya': [515, 128], 'Guipúzcoa': [562, 130], 'Álava': [532, 160], 'Navarra': [595, 162],
+    'La Rioja': [542, 195], 'Huesca': [665, 182], 'Lérida': [735, 200], 'Girona': [830, 185],
+    'Barcelona': [795, 242], 'Tarragona': [735, 275], 'Zaragoza': [630, 238], 'Teruel': [635, 325],
+    'Castellón': [702, 348], 'Valencia': [665, 412], 'Alicante': [665, 482], 'Murcia': [605, 525],
+    'Albacete': [568, 452], 'Cuenca': [562, 362], 'Guadalajara': [525, 302], 'Soria': [575, 255],
+    'Burgos': [475, 210], 'Palencia': [405, 210], 'León': [332, 195], 'Zamora': [318, 265],
+    'Salamanca': [308, 338], 'Valladolid': [398, 268], 'Ávila': [418, 338], 'Segovia': [472, 305],
+    'Madrid': [492, 348], 'Toledo': [458, 415], 'Cáceres': [318, 425], 'Badajoz': [322, 502],
+    'Ciudad Real': [472, 478], 'Córdoba': [412, 515], 'Jaén': [498, 522], 'Huelva': [238, 545],
+    'Sevilla': [318, 555], 'Cádiz': [292, 600], 'Málaga': [398, 595], 'Granada': [475, 582],
+    'Almería': [552, 585], 'Illes Balears': [872, 412], 'Las Palmas': [265, 628],
+    'Santa Cruz de Tenerife': [128, 628], 'Ceuta': [435, 678], 'Melilla': [542, 678]
   };
 
   window._mapCategory = window._mapCategory || 'all';
+  window._mapRightTab = window._mapRightTab || 'products';
 
   const esc = (s) => (typeof escapeHtmlSug === 'function'
     ? escapeHtmlSug(s)
@@ -6227,6 +6258,23 @@
     if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
     return 'raw';
   }
+
+  window.setMapRightTab = function(tab) {
+    window._mapRightTab = tab === 'sellers' ? 'sellers' : 'products';
+    const pBtn = document.getElementById('mapPanelTabProducts');
+    const sBtn = document.getElementById('mapPanelTabSellers');
+    const pList = document.getElementById('mapZoneProductsList');
+    const sList = document.getElementById('mapTopSellersList');
+    const isProd = window._mapRightTab === 'products';
+    if (pBtn) pBtn.className = isProd
+      ? 'py-1.5 px-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold transition'
+      : 'py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition';
+    if (sBtn) sBtn.className = !isProd
+      ? 'py-1.5 px-2.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold transition'
+      : 'py-1.5 px-2.5 rounded-lg bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition';
+    if (pList) pList.classList.toggle('hidden', !isProd);
+    if (sList) sList.classList.toggle('hidden', isProd);
+  };
 
   window.setMapCategory = function(cat) {
     window._mapCategory = cat || 'all';
@@ -6243,7 +6291,7 @@
     try {
       const res = await sb
         .from('marketplace_listings')
-        .select('id, seller_id, title, condition, set_name, status, contact_province, profiles(province)')
+        .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province, profiles(username, province, role, total_trades, rating_avg, rating_count)')
         .in('status', ['active', 'reserved'])
         .limit(1500);
       if (!res.error && Array.isArray(res.data) && res.data.length) rows = res.data;
@@ -6253,7 +6301,7 @@
       try {
         const res2 = await sb
           .from('marketplace_listings')
-          .select('id, seller_id, title, condition, set_name, status, contact_province')
+          .select('id, seller_id, title, price, language, condition, set_name, status, image_url, contact_province')
           .in('status', ['active', 'reserved'])
           .limit(1500);
         if (!res2.error && Array.isArray(res2.data)) rows = res2.data;
@@ -6263,11 +6311,11 @@
     const missingSellerIds = [...new Set(rows.filter(r => !r.profiles?.province && r.seller_id).map(r => r.seller_id))];
     if (missingSellerIds.length) {
       try {
-        const { data: profs } = await sb.from('profiles').select('id, province').in('id', missingSellerIds);
-        const pMap = new Map((profs || []).map(p => [String(p.id), p.province]));
+        const { data: profs } = await sb.from('profiles').select('id, username, province, role, total_trades, rating_avg, rating_count').in('id', missingSellerIds);
+        const pMap = new Map((profs || []).map(p => [String(p.id), p]));
         rows.forEach(r => {
           if (!r.profiles && pMap.has(String(r.seller_id))) {
-            r.profiles = { province: pMap.get(String(r.seller_id)) };
+            r.profiles = pMap.get(String(r.seller_id));
           }
         });
       } catch (_) {}
@@ -6328,7 +6376,7 @@
       summaryEl.innerHTML = `
         <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold">Slabs: ${catTotals.graded}</span>
         <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-950 font-bold">Sellado: ${catTotals.sealed}</span>
-        <span class="px-2 py-0.5 rounded bg-red-100 text-red-900 font-bold">Singles: ${catTotals.raw}</span>
+        <span class="px-2 py-0.5 rounded bg-red-100 text-red-950 font-bold">Singles: ${catTotals.raw}</span>
       `;
     }
 
@@ -6378,7 +6426,7 @@
           <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0f172a" stroke-width="3"/>
           <line x1="${x - r + 2}" y1="${y}" x2="${x + r - 2}" y2="${y}" stroke="#0f172a" stroke-width="1.5" opacity="0.35"/>
           <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${count >= 100 ? '14' : '17'}" font-weight="900" fill="${textFill}">${count}</text>
-          <rect x="${x - 42}" y="${y + r + 5}" width="84" height="18" rx="6" fill="#0f172a" opacity="0.88"/>
+          <rect x="${x - 44}" y="${y + r + 5}" width="88" height="18" rx="6" fill="#0f172a" opacity="0.9"/>
           <text x="${x}" y="${y + r + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#facc15">${esc(prov)}</text>
           <title>${esc(prov)}: ${count} (Slabs ${stats.graded}, Sellado ${stats.sealed}, Singles ${stats.raw})</title>
         </g>
@@ -6393,10 +6441,12 @@
     } else {
       const title = document.getElementById('mapSelectedTitle');
       const bd = document.getElementById('mapSelectedBreakdown');
-      const listEl = document.getElementById('mapTopSellersList');
-      if (title) title.textContent = 'Top vendedores';
+      const pList = document.getElementById('mapZoneProductsList');
+      const sList = document.getElementById('mapTopSellersList');
+      if (title) title.textContent = 'Radar de zona';
       if (bd) bd.textContent = 'Sin stock en esta categoría.';
-      if (listEl) listEl.innerHTML = '<p class="text-xs text-slate-500">No hay vendedores con stock en esta selección.</p>';
+      if (pList) pList.innerHTML = '<p class="text-xs text-slate-500">No hay productos en esta selección.</p>';
+      if (sList) sList.innerHTML = '<p class="text-xs text-slate-500">No hay vendedores con stock en esta selección.</p>';
     }
   };
 
@@ -6406,18 +6456,18 @@
     const sel = document.getElementById('mapProvinceSelect');
     if (sel) sel.value = prov;
 
-    const allListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
+    const catFilter = window._mapCategory || 'all';
+    const allZoneListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
       .filter(l => ['active', 'reserved'].includes(l?.status) && String(l?.contact_province || l?.profiles?.province || '').trim() === prov);
     const bCounts = { graded: 0, sealed: 0, raw: 0 };
-    allListings.forEach(l => { bCounts[detectCat(l)] += 1; });
+    allZoneListings.forEach(l => { bCounts[detectCat(l)] += 1; });
 
     const title = document.getElementById('mapSelectedTitle');
     const bd = document.getElementById('mapSelectedBreakdown');
-    const listEl = document.getElementById('mapTopSellersList');
-    if (title) title.textContent = `Top en ${prov}`;
-    if (bd) bd.textContent = `Total: ${allListings.length} · Slabs ${bCounts.graded} · Sellado ${bCounts.sealed} · Singles ${bCounts.raw}`;
-    if (!listEl) return;
-    listEl.innerHTML = '<p class="text-xs text-slate-500">Cargando vendedores...</p>';
+    const pList = document.getElementById('mapZoneProductsList');
+    const sList = document.getElementById('mapTopSellersList');
+    if (title) title.textContent = `Zona · ${prov}`;
+    if (bd) bd.textContent = `Total: ${allZoneListings.length} · Slabs ${bCounts.graded} · Sellado ${bCounts.sealed} · Singles ${bCounts.raw}`;
 
     const [{ data: profs }, { data: listings }] = await Promise.all([
       sb.from('profiles')
@@ -6436,35 +6486,74 @@
     });
     const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
 
-    const ranked = (profs || [])
-      .filter(p => p.is_banned !== true && p.show_in_top !== false)
-      .map(p => {
-        const st = volMap.get(String(p.id)) || {};
-        const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+    const profMap = new Map((profs || []).filter(p => p.is_banned !== true).map(p => [String(p.id), p]));
+
+    // 1) Productos de la zona (máx 10), priorizando vendedores con mejor reputación / volumen
+    if (pList) {
+      const zoneFiltered = allZoneListings.filter(l => catFilter === 'all' || detectCat(l) === catFilter);
+      const scoredProducts = zoneFiltered.map(l => {
+        const sid = String(l.seller_id || '');
+        const p = profMap.get(sid) || l.profiles || {};
+        const st = volMap.get(sid) || {};
         const vol = Number(st.volume_eur || 0);
-        const pubCnt = pubMap.get(String(p.id)) || 0;
-        const tier = typeof window.computeSellerTier === 'function'
-          ? window.computeSellerTier(vol, trades, st.rating_avg || 0, st.approved_reviews || 0, p.tier_override)
-          : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
-        return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
-      })
-      .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades) || (b._pubCnt - a._pubCnt))
-      .slice(0, 5);
+        const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+        const rating = Number(st.rating_avg || p.rating_avg || 0);
+        const score = vol * 10 + trades * 50 + rating * 25;
+        return { l, p, vol, trades, rating, score };
+      }).sort((a, b) => b.score - a.score).slice(0, 10);
 
-    listEl.innerHTML = ranked.length ? ranked.map((p, i) => `
-      <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-slate-900">#${i + 1} ${esc(p.username || 'Vendedor')}</span>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+      pList.innerHTML = scoredProducts.length ? scoredProducts.map(({ l, p, vol, rating }) => {
+        const priceTxt = typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l.price || 0).toFixed(2) + ' €');
+        const repTxt = rating > 0 ? `${rating.toFixed(1)}★` : `${vol.toFixed(0)}€`;
+        return `
+          <div onclick="openListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 hover:border-red-500 bg-slate-50/70 hover:bg-white p-2.5 flex items-center gap-2.5 transition">
+            ${l.image_url ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-10 h-14 object-cover rounded-md bg-white border border-slate-200 shrink-0" />` : '<div class="w-10 h-14 rounded-md bg-slate-200 shrink-0"></div>'}
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-900 truncate">${esc(l.title || 'Producto')}</p>
+              <p class="text-[11px] text-slate-600 truncate">${esc(p.username || 'Vendedor')} · <span class="text-amber-700 font-semibold">${repTxt}</span></p>
+              <p class="text-xs font-extrabold text-red-600">${esc(priceTxt)}</p>
+            </div>
+            <span class="text-xs font-bold text-slate-900 shrink-0">Ver ↗</span>
+          </div>
+        `;
+      }).join('') : '<p class="text-xs text-slate-500">No hay productos en esta zona para el filtro actual.</p>';
+    }
+
+    // 2) Top 5 vendedores estrictamente por volumen de ventas
+    if (sList) {
+      const ranked = [...profMap.values()]
+        .filter(p => p.show_in_top !== false)
+        .map(p => {
+          const st = volMap.get(String(p.id)) || {};
+          const trades = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+          const vol = Number(st.volume_eur || 0);
+          const pubCnt = pubMap.get(String(p.id)) || 0;
+          const tier = typeof window.computeSellerTier === 'function'
+            ? window.computeSellerTier(vol, trades, st.rating_avg || 0, st.approved_reviews || 0, p.tier_override)
+            : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+          return { ...p, _trades: trades, _vol: vol, _pubCnt: pubCnt, _tier: tier };
+        })
+        .filter(p => p._vol > 0 || p._trades > 0)
+        .sort((a, b) => (b._vol - a._vol) || (b._trades - a._trades))
+        .slice(0, 5);
+
+      sList.innerHTML = ranked.length ? ranked.map((p, i) => `
+        <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-900">#${i + 1} ${esc(p.username || 'Vendedor')}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${p._tier.badgeClass}">${esc(p._tier.label)}</span>
+          </div>
+          <p class="text-xs text-slate-600">${p._vol.toFixed(2)} € · ${p._trades} tratos · ${p._pubCnt} prod.</p>
+          <button type="button" onclick="openSellerProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
         </div>
-        <p class="text-xs text-slate-600">${p._pubCnt} productos · ${p._trades} tratos · ${p._vol.toFixed(2)} €</p>
-        <button type="button" onclick="openSellerProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
-      </div>
-    `).join('') : '<p class="text-xs text-slate-500">Sin vendedores activos en esta provincia.</p>';
+      `).join('') : '<p class="text-xs text-slate-500">Sin vendedores con volumen de ventas en esta provincia.</p>';
+    }
 
-    const activeListEl = document.getElementById('spainActiveProvinceList');
+    window.setMapRightTab(window._mapRightTab || 'products');
+
     if (activeListEl) {
-      activeListEl.querySelectorAll('button').forEach(btn => {
+      const activeListEl = document.getElementById('spainActiveProvinceList');
+      activeListEl?.querySelectorAll('button').forEach(btn => {
         const name = btn.querySelector('span')?.textContent || '';
         const isSel = name === prov;
         btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-950 text-amber-300 border-slate-950' : 'bg-white text-slate-900 border-red-400 hover:bg-red-50'}`;
