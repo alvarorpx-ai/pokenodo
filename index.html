@@ -384,29 +384,29 @@
       </div>
     </section>
 
-        <section id="tab-map" class="tab-section hidden space-y-5">
+            <section id="tab-map" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-bold">Mapa de Stock por Provincia</h2>
-          <p class="text-slate-600 text-sm">Clasificación del stock publicado y burbujas únicamente en provincias con producto activo.</p>
+          <h2 class="text-2xl font-bold text-slate-900">Mapa Pokémon de Stock por Provincia</h2>
+          <p class="text-slate-600 text-sm">Burbujas y listado únicamente en provincias con producto publicado. Toca una provincia para ver su Top vendedores.</p>
         </div>
-        <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">Volver al Mercadillo</button>
+        <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-900 bg-slate-950 text-amber-300 text-sm font-semibold hover:bg-slate-800">Volver al Mercadillo</button>
       </div>
 
       <div class="grid lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+        <div class="lg:col-span-2 rounded-2xl border-2 border-slate-900 bg-white p-4 space-y-3 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 text-xs" id="mapCategoryChips">
-              <button type="button" data-mcat="all" onclick="setMapCategory('all')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Todos</button>
-              <button type="button" data-mcat="graded" onclick="setMapCategory('graded')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-semibold hover:bg-amber-200">Slabs</button>
-              <button type="button" data-mcat="sealed" onclick="setMapCategory('sealed')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-sky-100 text-sky-950 font-semibold hover:bg-sky-200">Sellado</button>
-              <button type="button" data-mcat="raw" onclick="setMapCategory('raw')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-red-100 text-red-950 font-semibold hover:bg-red-200">Singles</button>
+              <button type="button" data-mcat="all" onclick="setMapCategory('all')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-bold ring-2 ring-slate-900">Todos</button>
+              <button type="button" data-mcat="graded" onclick="setMapCategory('graded')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-amber-300 text-slate-950 font-bold hover:bg-amber-400">Slabs</button>
+              <button type="button" data-mcat="sealed" onclick="setMapCategory('sealed')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-sky-500 text-white font-bold hover:bg-sky-600">Sellado</button>
+              <button type="button" data-mcat="raw" onclick="setMapCategory('raw')" class="map-cat-btn px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold hover:bg-red-700">Singles</button>
             </div>
-            <span id="mapTotalHint" class="text-xs text-slate-500"></span>
+            <span id="mapTotalHint" class="text-xs font-semibold text-slate-600"></span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <select id="mapProvinceSelect" onchange="selectMapProvince(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white min-w-[220px]">
+            <select id="mapProvinceSelect" onchange="selectMapProvince(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white min-w-[220px] font-medium">
               <option value="">Provincias con stock...</option>
             </select>
             <div id="mapSummaryCounts" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -417,41 +417,38 @@
           <!-- Listado y burbujas únicamente de provincias con stock -->
           <div id="spainActiveProvinceList" class="flex flex-wrap gap-2"></div>
 
-          <!-- Mapa visual de España debajo con burbujas en provincias activas -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 overflow-x-auto">
-            <svg id="spainVisualSvg" viewBox="0 0 820 520" class="w-full h-auto max-h-[480px] select-none" role="img" aria-label="Mapa de España por provincias">
-              <defs>
-                <filter id="bubbleShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.22"/>
-                </filter>
-              </defs>
-              <!-- Contorno estilizado península + baleares -->
-              <path d="M168 62 L245 48 L335 55 L425 46 L520 62 L580 92 L620 135 L635 205 L615 280 L575 340 L520 390 L445 422 L370 432 L285 418 L210 388 L155 345 L125 285 L118 215 L138 135 Z"
-                    fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5" stroke-linejoin="round"/>
-              <!-- Islas Baleares -->
-              <rect x="665" y="235" width="115" height="75" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <text x="722" y="254" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Baleares</text>
-              <!-- Islas Canarias -->
-              <rect x="65" y="425" width="210" height="78" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <text x="170" y="444" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Canarias</text>
-              <!-- Ceuta y Melilla -->
-              <rect x="330" y="452" width="150" height="52" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>
-              <text x="405" y="470" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">Ceuta / Melilla</text>
-
-              <g id="spainMapNodesLayer"></g>
-              <g id="spainMapBubblesLayer" filter="url(#bubbleShadow)"></g>
-            </svg>
+          <!-- Mapa visual de España (PROVINCIAS.jpg) con estética PokéNodo y burbujas interactivas -->
+          <div class="relative rounded-2xl border-2 border-slate-900 bg-slate-950 overflow-hidden shadow-inner">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-gradient-to-r from-red-700 via-red-600 to-slate-900 text-white text-xs font-bold border-b-2 border-slate-900">
+              <span class="flex items-center gap-2">
+                <span class="inline-block w-3 h-3 rounded-full bg-amber-300 border border-slate-900"></span>
+                <span>Región de España · Radar de Mercadillo</span>
+              </span>
+              <span class="text-amber-300">Solo zonas con stock activo</span>
+            </div>
+            <div class="relative w-full bg-white">
+              <img src="PROVINCIAS.jpg" alt="Mapa de provincias de España" class="w-full h-auto block select-none opacity-95" />
+              <svg id="spainVisualSvg" viewBox="0 0 1000 720" class="absolute inset-0 w-full h-full select-none" role="img" aria-label="Burbujas de stock por provincia">
+                <defs>
+                  <filter id="pokeBubbleShadow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.35"/>
+                  </filter>
+                </defs>
+                <g id="spainMapNodesLayer"></g>
+                <g id="spainMapBubblesLayer" filter="url(#pokeBubbleShadow)"></g>
+              </svg>
+            </div>
           </div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3 h-fit">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden h-fit shadow-sm">
+          <div class="px-4 py-3 bg-slate-950 text-white flex items-center justify-between border-b-2 border-amber-300">
             <div>
-              <h3 id="mapSelectedTitle" class="text-base font-bold text-slate-900">Top vendedores</h3>
-              <p id="mapSelectedBreakdown" class="text-xs text-slate-500">Elige una provincia con stock.</p>
+              <h3 id="mapSelectedTitle" class="text-base font-extrabold text-amber-300">Top vendedores</h3>
+              <p id="mapSelectedBreakdown" class="text-[11px] text-slate-300">Elige una provincia con stock.</p>
             </div>
           </div>
-          <div id="mapTopSellersList" class="space-y-2.5 text-sm">
+          <div id="mapTopSellersList" class="p-4 space-y-2.5 text-sm">
             <p class="text-xs text-slate-500">Sin provincia seleccionada.</p>
           </div>
         </div>
@@ -6190,25 +6187,29 @@
 </script>
 
 
+
+
+
 <script>
 (function() {
-  if (window.__POKENODO_V394_MAP__) return;
-  window.__POKENODO_V394_MAP__ = true;
+  if (window.__POKENODO_V395_MAP__) return;
+  window.__POKENODO_V395_MAP__ = true;
 
+  // Coordenadas calibradas sobre PROVINCIAS.jpg (viewBox 1000x720)
   const PROVINCE_COORDS = {
-    'La Coruña': [175, 88], 'Lugo': [228, 92], 'Asturias': [298, 76], 'Cantabria': [378, 76],
-    'Vizcaya': [435, 78], 'Guipúzcoa': [476, 78], 'Álava': [448, 108], 'Navarra': [505, 106],
-    'La Rioja': [456, 134], 'Huesca': [565, 118], 'Lérida': [622, 128], 'Girona': [702, 114],
-    'Barcelona': [668, 162], 'Tarragona': [618, 186], 'Zaragoza': [532, 162], 'Teruel': [538, 224],
-    'Castellón': [586, 242], 'Valencia': [556, 290], 'Alicante': [554, 344], 'Murcia': [502, 368],
-    'Albacete': [474, 312], 'Cuenca': [468, 246], 'Guadalajara': [436, 198], 'Soria': [484, 166],
-    'Burgos': [402, 138], 'Palencia': [346, 136], 'León': [286, 126], 'Zamora': [274, 178],
-    'Salamanca': [268, 232], 'Valladolid': [338, 178], 'Ávila': [348, 232], 'Segovia': [392, 206],
-    'Madrid': [406, 238], 'Toledo': [388, 286], 'Cáceres': [272, 296], 'Badajoz': [276, 352],
-    'Ciudad Real': [396, 332], 'Córdoba': [348, 362], 'Jaén': [416, 368], 'Huelva': [214, 388],
-    'Sevilla': [276, 396], 'Cádiz': [256, 434], 'Málaga': [334, 424], 'Granada': [392, 412],
-    'Almería': [456, 414], 'Illes Balears': [722, 282], 'Las Palmas': [228, 480],
-    'Santa Cruz de Tenerife': [116, 480], 'Ceuta': [368, 488], 'Melilla': [442, 488]
+    'La Coruña': [185, 130], 'Lugo': [245, 135], 'Asturias': [335, 115], 'Cantabria': [435, 112],
+    'Vizcaya': [505, 115], 'Guipúzcoa': [550, 118], 'Álava': [522, 150], 'Navarra': [588, 152],
+    'La Rioja': [532, 185], 'Huesca': [655, 175], 'Lérida': [725, 195], 'Girona': [835, 182],
+    'Barcelona': [795, 238], 'Tarragona': [735, 268], 'Zaragoza': [622, 232], 'Teruel': [638, 315],
+    'Castellón': [702, 342], 'Valencia': [668, 405], 'Alicante': [668, 475], 'Murcia': [605, 515],
+    'Albacete': [568, 442], 'Cuenca': [562, 355], 'Guadalajara': [522, 295], 'Soria': [572, 248],
+    'Burgos': [472, 202], 'Palencia': [402, 202], 'León': [322, 188], 'Zamora': [308, 255],
+    'Salamanca': [298, 325], 'Valladolid': [392, 258], 'Ávila': [412, 325], 'Segovia': [468, 295],
+    'Madrid': [485, 340], 'Toledo': [455, 405], 'Cáceres': [312, 415], 'Badajoz': [318, 492],
+    'Ciudad Real': [468, 468], 'Córdoba': [412, 505], 'Jaén': [498, 512], 'Huelva': [232, 535],
+    'Sevilla': [315, 545], 'Cádiz': [292, 595], 'Málaga': [395, 588], 'Granada': [472, 572],
+    'Almería': [552, 575], 'Illes Balears': [865, 395], 'Las Palmas': [262, 622],
+    'Santa Cruz de Tenerife': [125, 622], 'Ceuta': [435, 668], 'Melilla': [538, 668]
   };
 
   window._mapCategory = window._mapCategory || 'all';
@@ -6232,23 +6233,46 @@
     document.querySelectorAll('.map-cat-btn').forEach(btn => {
       const active = btn.dataset.mcat === window._mapCategory;
       btn.classList.toggle('ring-2', active);
-      btn.classList.toggle('ring-slate-900', active);
+      btn.classList.toggle('ring-slate-950', active);
     });
     window.renderSpainBubbleMap();
   };
 
-  async function ensureMarketListingsLoaded() {
-    if (Array.isArray(window.marketListingsCache) && window.marketListingsCache.length) return;
-    if (typeof window.loadMarket === 'function') {
-      await window.loadMarket().catch(() => {});
+  async function fetchMapListingsWithProfiles() {
+    let rows = [];
+    try {
+      const res = await sb
+        .from('marketplace_listings')
+        .select('id, seller_id, title, condition, set_name, status, contact_province, profiles(province)')
+        .in('status', ['active', 'reserved'])
+        .limit(1500);
+      if (!res.error && Array.isArray(res.data) && res.data.length) rows = res.data;
+    } catch (_) {}
+
+    if (!rows.length) {
+      try {
+        const res2 = await sb
+          .from('marketplace_listings')
+          .select('id, seller_id, title, condition, set_name, status, contact_province')
+          .in('status', ['active', 'reserved'])
+          .limit(1500);
+        if (!res2.error && Array.isArray(res2.data)) rows = res2.data;
+      } catch (_) {}
     }
-    if (Array.isArray(window.marketListingsCache) && window.marketListingsCache.length) return;
-    const { data: rows } = await sb
-      .from('marketplace_listings')
-      .select('id, seller_id, title, condition, set_name, status, contact_province, profiles(province)')
-      .in('status', ['active', 'reserved'])
-      .limit(1500);
-    window.marketListingsCache = rows || [];
+
+    const missingSellerIds = [...new Set(rows.filter(r => !r.profiles?.province && r.seller_id).map(r => r.seller_id))];
+    if (missingSellerIds.length) {
+      try {
+        const { data: profs } = await sb.from('profiles').select('id, province').in('id', missingSellerIds);
+        const pMap = new Map((profs || []).map(p => [String(p.id), p.province]));
+        rows.forEach(r => {
+          if (!r.profiles && pMap.has(String(r.seller_id))) {
+            r.profiles = { province: pMap.get(String(r.seller_id)) };
+          }
+        });
+      } catch (_) {}
+    }
+    return rows;
   }
 
   window.renderSpainBubbleMap = async function() {
@@ -6261,9 +6285,14 @@
     const staffNote = document.getElementById('mapStaffUnassignedNote');
     if (!nodesLayer || !bubblesLayer) return;
 
-    await ensureMarketListingsLoaded();
-    const allListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
+    let allListings = (Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [])
       .filter(l => ['active', 'reserved'].includes(l?.status));
+    if (!allListings.length) {
+      allListings = await fetchMapListingsWithProfiles();
+      if (allListings.length && (!Array.isArray(window.marketListingsCache) || !window.marketListingsCache.length)) {
+        window.marketListingsCache = allListings;
+      }
+    }
 
     const catFilter = window._mapCategory || 'all';
     const catTotals = { graded: 0, sealed: 0, raw: 0 };
@@ -6297,8 +6326,8 @@
     if (hint) hint.textContent = `${totalFiltered} producto(s) en ${filteredProvEntries.length} provincia(s)`;
     if (summaryEl) {
       summaryEl.innerHTML = `
-        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Slabs: ${catTotals.graded}</span>
-        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">Sellado: ${catTotals.sealed}</span>
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-bold">Slabs: ${catTotals.graded}</span>
+        <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-950 font-bold">Sellado: ${catTotals.sealed}</span>
         <span class="px-2 py-0.5 rounded bg-red-100 text-red-900 font-bold">Singles: ${catTotals.raw}</span>
       `;
     }
@@ -6313,46 +6342,44 @@
       }
     }
 
-    // Populate select strictly with active provinces
     if (sel) {
       const prev = window._mapSelectedProvince || '';
       sel.innerHTML = '<option value="">Provincias con stock...</option>' +
         filteredProvEntries.map(x => `<option value="${esc(x.prov)}" ${prev === x.prov ? 'selected' : ''}>${esc(x.prov)} (${x.count})</option>`).join('');
     }
 
-    // Active province pills list
     if (activeListEl) {
       activeListEl.innerHTML = filteredProvEntries.length
         ? filteredProvEntries.map(x => {
             const isSel = window._mapSelectedProvince === x.prov;
             return `
-              <button type="button" onclick="selectMapProvince('${esc(x.prov)}')" class="px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-900 border-red-300 hover:bg-red-50'}">
+              <button type="button" onclick="selectMapProvince('${esc(x.prov)}')" class="px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-950 text-amber-300 border-slate-950' : 'bg-white text-slate-900 border-red-400 hover:bg-red-50'}">
                 <span>${esc(x.prov)}</span>
-                <span class="px-1.5 py-0.2 rounded-full ${isSel ? 'bg-amber-300 text-slate-950' : 'bg-red-600 text-white'} text-[10px]">${x.count}</span>
+                <span class="px-1.5 py-0.5 rounded-full ${isSel ? 'bg-amber-300 text-slate-950' : 'bg-red-600 text-white'} text-[10px]">${x.count}</span>
               </button>
             `;
           }).join('')
         : '<p class="text-xs text-slate-500">No hay provincias con stock publicado en esta categoría.</p>';
     }
 
-    // SVG nodes (subtle dots for all provinces, bubbles ONLY for provinces with stock > 0)
     const activeSet = new Set(filteredProvEntries.map(x => x.prov));
-    nodesLayer.innerHTML = Object.entries(PROVINCE_COORDS).map(([prov, [x, y]]) => {
-      if (activeSet.has(prov)) return '';
-      return `<circle cx="${x}" cy="${y}" r="3.5" fill="#cbd5e1" opacity="0.65"><title>${esc(prov)} (0)</title></circle>`;
-    }).join('');
+    nodesLayer.innerHTML = '';
 
     bubblesLayer.innerHTML = filteredProvEntries.map(({ prov, count, stats }) => {
       const coords = PROVINCE_COORDS[prov];
       if (!coords) return '';
       const [x, y] = coords;
-      const r = Math.min(24, Math.max(13, 12 + Math.sqrt(count) * 3.2));
+      const r = Math.min(34, Math.max(20, 18 + Math.sqrt(count) * 4.2));
       const isSel = window._mapSelectedProvince === prov;
+      const fill = isSel ? '#0f172a' : (catFilter === 'graded' ? '#f59e0b' : (catFilter === 'sealed' ? '#0284c7' : '#dc2626'));
+      const textFill = isSel ? '#facc15' : '#ffffff';
       return `
         <g class="cursor-pointer" onclick="selectMapProvince('${esc(prov)}')">
-          <circle cx="${x}" cy="${y}" r="${r}" fill="${isSel ? '#0f172a' : '#dc2626'}" stroke="${isSel ? '#facc15' : '#ffffff'}" stroke-width="2.5"/>
-          <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${count >= 100 ? '10' : '12'}" font-weight="800" fill="${isSel ? '#facc15' : '#ffffff'}">${count}</text>
-          <text x="${x}" y="${y + r + 12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">${esc(prov)}</text>
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0f172a" stroke-width="3"/>
+          <line x1="${x - r + 2}" y1="${y}" x2="${x + r - 2}" y2="${y}" stroke="#0f172a" stroke-width="1.5" opacity="0.35"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${count >= 100 ? '14' : '17'}" font-weight="900" fill="${textFill}">${count}</text>
+          <rect x="${x - 42}" y="${y + r + 5}" width="84" height="18" rx="6" fill="#0f172a" opacity="0.88"/>
+          <text x="${x}" y="${y + r + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#facc15">${esc(prov)}</text>
           <title>${esc(prov)}: ${count} (Slabs ${stats.graded}, Sellado ${stats.sealed}, Singles ${stats.raw})</title>
         </g>
       `;
@@ -6435,13 +6462,12 @@
       </div>
     `).join('') : '<p class="text-xs text-slate-500">Sin vendedores activos en esta provincia.</p>';
 
-    // Refresh active pill highlight without rebuilding SVG
     const activeListEl = document.getElementById('spainActiveProvinceList');
     if (activeListEl) {
       activeListEl.querySelectorAll('button').forEach(btn => {
         const name = btn.querySelector('span')?.textContent || '';
         const isSel = name === prov;
-        btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-900 text-amber-300 border-slate-900' : 'bg-white text-slate-900 border-red-300 hover:bg-red-50'}`;
+        btn.className = `px-3 py-1.5 rounded-full border text-xs font-bold flex items-center gap-2 transition ${isSel ? 'bg-slate-950 text-amber-300 border-slate-950' : 'bg-white text-slate-900 border-red-400 hover:bg-red-50'}`;
       });
     }
   };
