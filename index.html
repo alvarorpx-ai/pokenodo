@@ -3603,7 +3603,11 @@
           : '';
         const storeBadge = isStoreCard
           ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-300 text-slate-950">Tienda física</span>'
-          : roleBadge(p);
+          : (() => {
+          const tm = window.getEffectiveTierMeta ? window.getEffectiveTierMeta(p, 0, p.total_trades || 0) : null;
+          const tBadge = tm && tm.key !== 'none' ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${tm.cls}">${tm.label}</span>` : '';
+          return roleBadge(p) + tBadge;
+        })();
         const mapsBtn = p.store_maps_url
           ? `<a href="${escapeHtmlSug(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold">Maps ↗</a>`
           : '';
@@ -3617,7 +3621,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
               <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
-              <button type="button" onclick="filterMarketBySeller('${p.id}', '${escapeHtmlSug(p.username || '')}')" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700">Ver todo el stock</button>
               ${mapsBtn}
             </div>
           </div>
@@ -4272,26 +4275,42 @@
           <td class="px-4 py-2.5">${sellerTierBadgeHtml(tier)}</td>
           <td class="px-4 py-2.5 whitespace-nowrap text-xs space-y-1">
             <label class="inline-flex items-center gap-1.5 mr-2 cursor-pointer">
-              <input type="checkbox" class="accent-amber-500" ${u.is_physical_store ? 'checked' : ''} onchange="updateUserStoreFlags('${u.id}', this.checked, null)" />
+              <input id="uStore_${u.id}" type="checkbox" class="accent-amber-500" ${u.is_physical_store ? 'checked' : ''} />
               <span>Tienda física</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" class="accent-emerald-600" ${u.safe_shipping ? 'checked' : ''} onchange="updateUserStoreFlags('${u.id}', null, this.checked)" />
+              <input id="uSafe_${u.id}" type="checkbox" class="accent-emerald-600" ${u.safe_shipping ? 'checked' : ''} />
               <span>Envío seguro</span>
             </label>
+            <div class="flex flex-wrap gap-2 text-[11px]">
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores !== false ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified !== false ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
+            </div>
             <div>
-              <input type="text" value="${escapeHtmlSug(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" onchange="updateUserMapsUrl('${u.id}', this.value)" class="w-44 px-2 py-0.5 rounded border border-slate-300 text-[11px]" />
+              <input id="uMaps_${u.id}" type="text" value="${escapeHtmlSug(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" class="w-44 px-2 py-0.5 rounded border border-slate-300 text-[11px]" />
             </div>
           </td>
-          <td class="px-4 py-2.5 text-right">
-            <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
-              <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
-              <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
-              <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
-              <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
-              <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
-            </select>
-            ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${escapeHtmlSug(u.username || u.id)}')" class="ml-1.5 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear + revocar inv.</button>` : ''}
+          <td class="px-4 py-2.5 text-right space-y-1">
+            <div class="flex items-center justify-end gap-1">
+              <select id="uTierOvr_${u.id}" class="px-2 py-1 rounded border border-slate-300 text-xs">
+                <option value="" ${!u.tier_override ? 'selected' : ''}>Nivel: Auto</option>
+                <option value="bronze" ${u.tier_override === 'bronze' ? 'selected' : ''}>Bronce</option>
+                <option value="silver" ${u.tier_override === 'silver' ? 'selected' : ''}>Plata</option>
+                <option value="gold" ${u.tier_override === 'gold' ? 'selected' : ''}>Oro</option>
+                <option value="platinum" ${u.tier_override === 'platinum' ? 'selected' : ''}>Platino</option>
+              </select>
+              <button type="button" onclick="saveOwnerUserRow('${u.id}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Guardar</button>
+            </div>
+            <div>
+              <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
+                <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
+                <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
+                <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
+                <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
+                <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
+              </select>
+              ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${escapeHtmlSug(u.username || u.id)}')" class="ml-1 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear</button>` : ''}
+            </div>
           </td>
         </tr>
       `;
@@ -5251,6 +5270,121 @@
     });
     window.renderSellerListingsFiltered();
   };
+})();
+</script>
+
+
+<script>
+(function() {
+  const TIER_META = {
+    platinum: { label: 'Platino', cls: 'bg-slate-900 text-cyan-200 border border-cyan-400/50' },
+    gold:     { label: 'Oro',     cls: 'bg-amber-300 text-slate-950 border border-amber-500/40' },
+    silver:   { label: 'Plata',   cls: 'bg-slate-200 text-slate-900 border border-slate-400/60' },
+    bronze:   { label: 'Bronce',  cls: 'bg-orange-100 text-orange-900 border border-orange-300' }
+  };
+
+  function esc(s) {
+    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function detectCat(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    const setName = String(l?.set_name || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado') || setName.includes('sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond) || /\b(psa|bgs|cgc|ace|tag|otra)\s*\d/.test(title)) return 'graded';
+    return 'raw';
+  }
+  window.detectListingCategorySafe = detectCat;
+
+  window.getEffectiveTierMeta = function(prof, volEur = 0, trades = 0) {
+    const ovr = String(prof?.tier_override || '').toLowerCase().trim();
+    if (ovr && TIER_META[ovr]) return { key: ovr, ...TIER_META[ovr], isOverride: true };
+    const v = Number(volEur || 0);
+    const t = Number(trades || 0);
+    if (v >= 2500 && t >= 15) return { key: 'platinum', ...TIER_META.platinum, isOverride: false };
+    if (v >= 750 || t >= 15) return { key: 'gold', ...TIER_META.gold, isOverride: false };
+    if (v >= 200 || t >= 5) return { key: 'silver', ...TIER_META.silver, isOverride: false };
+    if (t >= 1 || v > 0) return { key: 'bronze', ...TIER_META.bronze, isOverride: false };
+    return { key: 'none', label: 'Sin rango', cls: 'bg-slate-100 text-slate-600 border border-slate-200', isOverride: false };
+  };
+
+  window.renderSellerListingsFiltered = function() {
+    const grid = document.getElementById('sellerListingsGrid');
+    if (!grid) return;
+    const all = window._sellerListingsCache || [];
+    const flt = window._sellerActiveFilter || 'all';
+    const list = flt === 'all' ? all : all.filter(l => detectCat(l) === flt);
+    if (!list.length) {
+      grid.innerHTML = '<p class="text-slate-500 text-sm col-span-full">No hay publicaciones en esta categoría.</p>';
+      return;
+    }
+    const fmtPrice = (l) => (typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : (Number(l?.price || 0).toFixed(2) + ' €'));
+    grid.innerHTML = list.map(l => `
+      <div onclick="openSellerListingDetail('${l.id}')" class="cursor-pointer rounded-xl border border-slate-200 bg-slate-100 p-2.5 flex flex-col justify-between gap-2 hover:border-red-500 hover:bg-white transition">
+        ${l.image_url ? `<img src="${esc(l.image_url)}" onerror="this.onerror=null;this.classList.add('opacity-20')" alt="${esc(l.title)}" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-white" />` : ''}
+        <div>
+          <p class="text-xs font-semibold truncate">${esc(l.title)}</p>
+          <p class="text-[11px] text-slate-600">${esc(l.language || '')} · ${esc(l.condition || '')} · <span class="text-red-600 font-bold">${fmtPrice(l)}</span></p>
+        </div>
+        ${l.description ? `<p class="text-[11px] text-slate-500 line-clamp-2">${esc(l.description)}</p>` : ''}
+      </div>
+    `).join('');
+  };
+
+  window.setSellerModalFilter = function(flt) {
+    window._sellerActiveFilter = flt || 'all';
+    document.querySelectorAll('.seller-flt').forEach(b => {
+      const active = b.dataset.sfilter === window._sellerActiveFilter;
+      b.className = active
+        ? 'seller-flt px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'seller-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderSellerListingsFiltered();
+  };
+
+  window.saveOwnerUserRow = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo owner puede guardar estos cambios.');
+      return;
+    }
+    const isStore = Boolean(document.getElementById(`uStore_${userId}`)?.checked);
+    const safeShip = Boolean(document.getElementById(`uSafe_${userId}`)?.checked);
+    const showStore = Boolean(document.getElementById(`uShowStore_${userId}`)?.checked);
+    const showVer = Boolean(document.getElementById(`uShowVer_${userId}`)?.checked);
+    const mapsUrl = (document.getElementById(`uMaps_${userId}`)?.value || '').trim() || null;
+    const tierOvr = (document.getElementById(`uTierOvr_${userId}`)?.value || '').trim() || null;
+
+    const payload = {
+      is_physical_store: isStore,
+      safe_shipping: safeShip,
+      show_in_stores: showStore,
+      show_in_verified: showVer,
+      store_maps_url: mapsUrl,
+      tier_override: tierOvr
+    };
+
+    const { error } = await sb.from('profiles').update(payload).eq('id', userId);
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar (revisa SQL/RLS): ' + error.message);
+      if (typeof loadOwnerUsers === 'function') loadOwnerUsers();
+      return;
+    }
+    if (typeof toast === 'function') toast('Cambios guardados en perfil');
+    if (typeof loadStoresAndVerifiedSellers === 'function') loadStoresAndVerifiedSellers().catch(() => {});
+  };
+
+  // Hide any residual "Ver todo el stock" buttons after render
+  const hideStockBtns = () => {
+    document.querySelectorAll('button, a').forEach(el => {
+      if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
+    });
+  };
+  const mo = new MutationObserver(hideStockBtns);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', hideStockBtns);
 })();
 </script>
 
