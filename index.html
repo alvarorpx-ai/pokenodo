@@ -5297,15 +5297,28 @@
   };
 })();
 </script>
-
-
 <script>
 (function() {
-  const TIER_META = {
-    platinum: { label: 'Platino', cls: 'bg-slate-900 text-cyan-200 border border-cyan-400/50' },
-    gold:     { label: 'Oro',     cls: 'bg-amber-300 text-slate-950 border border-amber-500/40' },
-    silver:   { label: 'Plata',   cls: 'bg-slate-200 text-slate-900 border border-slate-400/60' },
-    bronze:   { label: 'Bronce',  cls: 'bg-orange-100 text-orange-900 border border-orange-300' }
+  if (window.__POKENODO_V386_PATCHED__) return;
+  window.__POKENODO_V386_PATCHED__ = true;
+
+  const TIER_MAP = {
+    platinum: { label: 'Nivel 4 · Platino', badgeClass: 'bg-slate-900 text-cyan-200 border border-cyan-400/50', desc: 'Nivel asignado por Owner' },
+    gold:     { label: 'Nivel 3 · Oro',     badgeClass: 'bg-amber-300 text-slate-950 border border-amber-500/40', desc: 'Nivel asignado por Owner' },
+    silver:   { label: 'Nivel 2 · Plata',   badgeClass: 'bg-slate-200 text-slate-900 border border-slate-400/60', desc: 'Nivel asignado por Owner' },
+    bronze:   { label: 'Nivel 1 · Bronce',  badgeClass: 'bg-orange-100 text-orange-900 border border-orange-300', desc: 'Nivel asignado por Owner' }
+  };
+
+  const SECTION_TITLES = {
+    ownerUsersSection: 'Gestión de Usuarios y Roles (Owner)',
+    ownerClosedTradesSection: 'Tratos ya cerrados (Auditoría Owner)',
+    staffInviteTreeSection: 'Árbol de Invitaciones (Owner / Mod)',
+    ownerAuditLogsSection: 'Visor de Seguridad y Auditoría (Owner)',
+    ownerHistoryLogsSection: 'Historial de Cambios de Precio / Reserva (Staff)',
+    ownerSuggestionsSection: 'Gestión de Sugerencias (Owner)',
+    ownerBannedUsersSection: 'Usuarios Baneados (Owner)',
+    ownerProductsSection: 'Gestión de Productos (Owner)',
+    staffSalesControlSection: 'Control de Ventas y Publicaciones (Owner / Mod)'
   };
 
   function esc(s) {
@@ -5324,16 +5337,18 @@
   }
   window.detectListingCategorySafe = detectCat;
 
-  window.getEffectiveTierMeta = function(prof, volEur = 0, trades = 0) {
-    const ovr = String(prof?.tier_override || '').toLowerCase().trim();
-    if (ovr && TIER_META[ovr]) return { key: ovr, ...TIER_META[ovr], isOverride: true };
-    const v = Number(volEur || 0);
-    const t = Number(trades || 0);
-    if (v >= 2500 && t >= 15) return { key: 'platinum', ...TIER_META.platinum, isOverride: false };
-    if (v >= 750 || t >= 15) return { key: 'gold', ...TIER_META.gold, isOverride: false };
-    if (v >= 200 || t >= 5) return { key: 'silver', ...TIER_META.silver, isOverride: false };
-    if (t >= 1 || v > 0) return { key: 'bronze', ...TIER_META.bronze, isOverride: false };
-    return { key: 'none', label: 'Sin rango', cls: 'bg-slate-100 text-slate-600 border border-slate-200', isOverride: false };
+  window.computeSellerTier = function(volumeEur = 0, confirmedTrades = 0, ratingAvg = 0, approvedReviews = 0, tierOverride = null) {
+    const ovr = String(tierOverride || '').toLowerCase().trim();
+    if (ovr && TIER_MAP[ovr]) {
+      return { key: ovr, ...TIER_MAP[ovr] };
+    }
+    const v = Number(volumeEur || 0);
+    const t = Number(confirmedTrades || 0);
+    if (v >= 2500 && t >= 15) return { key: 'platinum', ...TIER_MAP.platinum, desc: 'Volumen alto (+2.500 €)' };
+    if (v >= 750 || t >= 15) return { key: 'gold', ...TIER_MAP.gold, desc: 'Volumen consolidado (+750 €)' };
+    if (v >= 200 || t >= 5) return { key: 'silver', ...TIER_MAP.silver, desc: 'Actividad media (+200 €)' };
+    if (t >= 1 || v > 0) return { key: 'bronze', ...TIER_MAP.bronze, desc: 'Primeros tratos verificados' };
+    return { key: 'level_0', label: 'Nivel 0 · Sin ventas', badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200', desc: 'Sin ventas registradas' };
   };
 
   window.renderSellerListingsFiltered = function() {
@@ -5370,80 +5385,56 @@
     window.renderSellerListingsFiltered();
   };
 
-  window.saveOwnerUserRow = async function(userId) {
-    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
-      if (typeof toast === 'function') toast('Solo owner puede guardar estos cambios.');
-      return;
+  let ownerTitlesBusy = false;
+  function applyOwnerTitlesAndCleanup() {
+    if (ownerTitlesBusy) return;
+    ownerTitlesBusy = true;
+    try {
+      document.querySelectorAll('button, a').forEach(el => {
+        if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
+      });
+      const ownerTab = document.getElementById('tab-owner');
+      if (!ownerTab) return;
+      Object.entries(SECTION_TITLES).forEach(([id, label]) => {
+        const sec = document.getElementById(id);
+        if (!sec) return;
+        if (sec.tagName === 'DETAILS') {
+          const sum = sec.querySelector(':scope > summary');
+          if (sum) {
+            const btn = sum.querySelector('button');
+            const curText = (sum.firstChild && sum.firstChild.nodeType === 3 ? sum.firstChild.textContent : sum.textContent || '').trim();
+            if (curText !== label && !sum.querySelector('span[data-stitle]')) {
+              const span = document.createElement('span');
+              span.dataset.stitle = '1';
+              span.textContent = label;
+              sum.innerHTML = '';
+              sum.appendChild(span);
+              if (btn) sum.appendChild(btn);
+            }
+          }
+          return;
+        }
+        if (sec.dataset.wrappedDetails === '1') return;
+        sec.dataset.wrappedDetails = '1';
+        const h3 = sec.querySelector('h3');
+        if (h3) h3.remove();
+        const det = document.createElement('details');
+        det.className = 'rounded-2xl border border-slate-200 bg-white p-4 space-y-3';
+        const sum = document.createElement('summary');
+        sum.className = 'cursor-pointer font-bold text-base text-slate-900 select-none';
+        sum.textContent = label;
+        det.appendChild(sum);
+        while (sec.firstChild) det.appendChild(sec.firstChild);
+        sec.innerHTML = '';
+        sec.appendChild(det);
+      });
+    } finally {
+      ownerTitlesBusy = false;
     }
-    const isStore = Boolean(document.getElementById(`uStore_${userId}`)?.checked);
-    const safeShip = Boolean(document.getElementById(`uSafe_${userId}`)?.checked);
-    const showStore = Boolean(document.getElementById(`uShowStore_${userId}`)?.checked);
-    const showVer = Boolean(document.getElementById(`uShowVer_${userId}`)?.checked);
-    const mapsUrl = (document.getElementById(`uMaps_${userId}`)?.value || '').trim() || null;
-    const tierOvr = (document.getElementById(`uTierOvr_${userId}`)?.value || '').trim() || null;
-
-    const payload = {
-      is_physical_store: isStore,
-      safe_shipping: safeShip,
-      show_in_stores: showStore,
-      show_in_verified: showVer,
-      store_maps_url: mapsUrl,
-      tier_override: tierOvr
-    };
-
-    const { error } = await sb.from('profiles').update(payload).eq('id', userId);
-    if (error) {
-      if (typeof toast === 'function') toast('Error al guardar (revisa SQL/RLS): ' + error.message);
-      if (typeof loadOwnerUsers === 'function') loadOwnerUsers();
-      return;
-    }
-    if (typeof toast === 'function') toast('Cambios guardados en perfil');
-    if (typeof loadStoresAndVerifiedSellers === 'function') loadStoresAndVerifiedSellers().catch(() => {});
-  };
-
-  // Hide any residual "Ver todo el stock" buttons after render
-  const hideStockBtns = () => {
-    document.querySelectorAll('button, a').forEach(el => {
-      if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
-    });
-  };
-  const mo = new MutationObserver(hideStockBtns);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('DOMContentLoaded', hideStockBtns);
-})();
-</script>
-
-
-<script>
-(function() {
-  const TIER_MAP = {
-    platinum: { label: 'Nivel 4 · Platino', cls: 'bg-slate-900 text-cyan-200 border border-cyan-400/50' },
-    gold:     { label: 'Nivel 3 · Oro',     cls: 'bg-amber-300 text-slate-950 border border-amber-500/40' },
-    silver:   { label: 'Nivel 2 · Plata',   cls: 'bg-slate-200 text-slate-900 border border-slate-400/60' },
-    bronze:   { label: 'Nivel 1 · Bronce',  cls: 'bg-orange-100 text-orange-900 border border-orange-300' }
-  };
+  }
 
   window._ownerUsersPage = 1;
   window._ownerUsersPageSize = 12;
-
-  function esc(s) {
-    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
-    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  window.computeSellerTier = function(volumeEur = 0, confirmedTrades = 0, ratingAvg = 0, approvedReviews = 0, tierOverride = null) {
-    const ovr = String(tierOverride || '').toLowerCase().trim();
-    if (ovr && TIER_MAP[ovr]) {
-      return { key: ovr, label: TIER_MAP[ovr].label, badgeClass: TIER_MAP[ovr].cls, desc: 'Nivel asignado por Owner' };
-    }
-    const v = Number(volumeEur || 0);
-    const t = Number(confirmedTrades || 0);
-    if (v >= 2500 && t >= 15) return { key: 'platinum', ...TIER_MAP.platinum, badgeClass: TIER_MAP.platinum.cls, desc: 'Volumen alto (+2.500 €)' };
-    if (v >= 750 || t >= 15) return { key: 'gold', ...TIER_MAP.gold, badgeClass: TIER_MAP.gold.cls, desc: 'Volumen consolidado (+750 €)' };
-    if (v >= 200 || t >= 5) return { key: 'silver', ...TIER_MAP.silver, badgeClass: TIER_MAP.silver.cls, desc: 'Actividad media (+200 €)' };
-    if (t >= 1 || v > 0) return { key: 'bronze', ...TIER_MAP.bronze, badgeClass: TIER_MAP.bronze.cls, desc: 'Primeros tratos verificados' };
-    return { key: 'level_0', label: 'Nivel 0 · Sin ventas', badgeClass: 'bg-slate-100 text-slate-600 border border-slate-200', desc: 'Sin ventas registradas' };
-  };
 
   window.saveOwnerUserRow = async function(userId) {
     if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
@@ -5468,7 +5459,6 @@
       window.renderOwnerUsersPage();
     }
     if (typeof toast === 'function') toast('Cambios guardados');
-    if (typeof loadStoresAndVerifiedSellers === 'function') loadStoresAndVerifiedSellers().catch(() => {});
   };
 
   window.renderOwnerUsersPage = function() {
@@ -5491,6 +5481,9 @@
       const phoneCell = cleanWa
         ? `<span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${esc(displayWa)}</span>`
         : `<span class="text-xs text-slate-400">No verificado</span>`;
+      const isNewUser = (!u.role || u.role === 'user' || u.role === 'new_user') && !cleanWa;
+      const disAttr = isNewUser ? 'disabled' : '';
+      const lblCls = isNewUser ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer';
       return `
         <tr>
           <td class="px-4 py-2.5 font-medium">${esc(u.username || u.id)}</td>
@@ -5499,11 +5492,11 @@
           <td class="px-4 py-2.5 text-xs">${trades}</td>
           <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span></td>
           <td class="px-4 py-2.5 whitespace-nowrap text-xs space-y-1">
-            <label class="inline-flex items-center gap-1.5 mr-2 cursor-pointer"><input id="uStore_${u.id}" type="checkbox" ${u.is_physical_store === true ? 'checked' : ''} /><span>Tienda física</span></label>
-            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="uSafe_${u.id}" type="checkbox" ${u.safe_shipping === true ? 'checked' : ''} /><span>Envío seguro</span></label>
+            <label class="inline-flex items-center gap-1.5 mr-2 ${lblCls}"><input id="uStore_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.is_physical_store === true ? 'checked' : ''} /><span>Tienda física</span></label>
+            <label class="inline-flex items-center gap-1.5 ${lblCls}"><input id="uSafe_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.safe_shipping === true ? 'checked' : ''} /><span>Envío seguro</span></label>
             <div class="flex flex-wrap gap-2 text-[11px]">
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores === true ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
-              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified === true ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
+              <label class="inline-flex items-center gap-1 ${lblCls}"><input id="uShowStore_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.show_in_stores === true ? 'checked' : ''} /><span>Mostrar en Tiendas</span></label>
+              <label class="inline-flex items-center gap-1 ${lblCls}"><input id="uShowVer_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.show_in_verified === true ? 'checked' : ''} /><span>Mostrar en Verif.</span></label>
             </div>
             <div><input id="uMaps_${u.id}" type="text" value="${esc(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" class="w-44 px-2 py-0.5 rounded border border-slate-300 text-[11px]" /></div>
           </td>
@@ -5549,9 +5542,9 @@
         </div>
       `;
     }
+    applyOwnerTitlesAndCleanup();
   };
 
-  const origLoadOwnerUsers = window.loadOwnerUsers;
   window.loadOwnerUsers = async function() {
     if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
     const { data, error } = await sb
@@ -5559,10 +5552,7 @@
       .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override, owner_notes')
       .order('username', { ascending: true })
       .limit(200);
-    if (error) {
-      if (origLoadOwnerUsers) return origLoadOwnerUsers();
-      return;
-    }
+    if (error) return;
     const all = data || [];
     window._ownerUsersCache = all.filter(u => !u.is_banned);
     if (typeof fetchSellerVolumeMap === 'function') window._ownerVolMap = await fetchSellerVolumeMap();
@@ -5590,11 +5580,7 @@
       .map(([sid, cnt]) => ({ sid, cnt, prof: profMap.get(sid) || {} }))
       .sort((a, b) => b.cnt - a.cnt);
 
-    if (!ranked.length) {
-      box.innerHTML = '<p class="text-xs text-slate-500 py-2">Sin publicaciones activas o reservadas.</p>';
-      return;
-    }
-    box.innerHTML = ranked.slice(0, 25).map((r, i) => `
+    box.innerHTML = ranked.length ? ranked.slice(0, 25).map((r, i) => `
       <div class="py-2.5 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <span class="font-bold text-slate-900">#${i + 1} ${esc(r.prof.username || r.sid)}</span>
@@ -5605,249 +5591,19 @@
           <button type="button" onclick="openSellerProfile('${r.sid}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil</button>
         </div>
       </div>
-    `).join('');
+    `).join('') : '<p class="text-xs text-slate-500 py-2">Sin publicaciones activas o reservadas.</p>';
   };
 
-  // Make secondary sections in Owner collapsible by default to keep screen compact
-  document.addEventListener('DOMContentLoaded', () => {
-    ['ownerClosedTradesSection', 'staffInviteTreeSection', 'ownerAuditLogsSection', 'ownerHistoryLogsSection', 'ownerSuggestionsSection', 'ownerBannedUsersSection'].forEach(id => {
-      const sec = document.getElementById(id);
-      if (sec && !sec.querySelector('summary')) {
-        const h3 = sec.querySelector('h3');
-        if (h3) {
-          const det = document.createElement('details');
-          det.className = 'rounded-2xl border border-slate-200 bg-white p-4 space-y-3';
-          const sum = document.createElement('summary');
-          sum.className = 'cursor-pointer font-bold text-sm text-slate-900';
-          sum.textContent = h3.textContent;
-          h3.remove();
-          det.appendChild(sum);
-          while (sec.firstChild) det.appendChild(sec.firstChild);
-          sec.appendChild(det);
-        }
-      }
-    });
-    if (['owner', 'mod'].includes(currentProfile?.role)) loadStaffSalesControl().catch(() => {});
-  });
-
-  // Hide any residual "Ver todo el stock" buttons
-  const mo = new MutationObserver(() => {
-    document.querySelectorAll('button, a').forEach(el => {
-      if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
-    });
-  });
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
-
-<script>
-(function() {
-  function esc(s) {
-    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
-    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  function makeOwnerSectionsCollapsible() {
-    const ownerTab = document.getElementById('tab-owner');
-    if (!ownerTab) return;
-    const ids = [
-      'staffSalesControlSection',
-      'ownerProductsSection',
-      'ownerUsersSection',
-      'ownerBannedUsersSection',
-      'ownerClosedTradesSection',
-      'staffInviteTreeSection',
-      'ownerAuditLogsSection',
-      'ownerHistoryLogsSection',
-      'ownerSuggestionsSection'
-    ];
-    ids.forEach(id => {
-      const sec = document.getElementById(id);
-      if (!sec) return;
-      if (sec.tagName === 'DETAILS') {
-        sec.open = false;
-        return;
-      }
-      if (sec.dataset.wrappedDetails === '1') return;
-      const h3 = sec.querySelector('h3');
-      const title = h3 ? h3.textContent.trim() : id;
-      if (h3) h3.remove();
-      const det = document.createElement('details');
-      det.className = 'rounded-2xl border border-slate-200 bg-white p-4 space-y-3';
-      det.dataset.wrappedDetails = '1';
-      const sum = document.createElement('summary');
-      sum.className = 'cursor-pointer font-bold text-base text-slate-900 select-none';
-      sum.textContent = title;
-      det.appendChild(sum);
-      while (sec.firstChild) {
-        det.appendChild(sec.firstChild);
-      }
-      sec.innerHTML = '';
-      sec.appendChild(det);
-    });
-    // Also wrap Reports section if it has no id
-    ownerTab.querySelectorAll('div.space-y-3.pt-4.border-t').forEach(div => {
-      if (div.id || div.dataset.wrappedDetails === '1') return;
-      const h3 = div.querySelector('h3');
-      if (!h3 || !/reportes de moderaci/i.test(h3.textContent || '')) return;
-      const title = h3.textContent.trim();
-      h3.remove();
-      const det = document.createElement('details');
-      det.className = 'rounded-2xl border border-slate-200 bg-white p-4 space-y-3';
-      det.dataset.wrappedDetails = '1';
-      const sum = document.createElement('summary');
-      sum.className = 'cursor-pointer font-bold text-base text-slate-900 select-none';
-      sum.textContent = title;
-      det.appendChild(sum);
-      while (div.firstChild) det.appendChild(div.firstChild);
-      div.innerHTML = '';
-      div.appendChild(det);
-    });
-  }
-
-  // Override renderOwnerUsersPage to disable ticks for new_user/user without verified phone
-  const origRenderOwnerUsersPage = window.renderOwnerUsersPage;
-  window.renderOwnerUsersPage = function() {
-    if (origRenderOwnerUsersPage) origRenderOwnerUsersPage();
-    const all = window._ownerUsersCache || [];
-    all.forEach(u => {
-      const isNewUser = (!u.role || u.role === 'user' || u.role === 'new_user') && !String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
-      ['uStore_', 'uSafe_', 'uShowStore_', 'uShowVer_'].forEach(prefix => {
-        const el = document.getElementById(prefix + u.id);
-        if (el) {
-          el.disabled = isNewUser;
-          if (isNewUser) el.checked = false;
-          el.closest('label')?.classList.toggle('opacity-40', isNewUser);
-          el.closest('label')?.classList.toggle('cursor-not-allowed', isNewUser);
-        }
-      });
-    });
-    makeOwnerSectionsCollapsible();
-  };
-
-  // Fix loadStoresAndVerifiedSellers so checked users actually show up
   window.loadStoresAndVerifiedSellers = async function() {
     const storesGrid = document.getElementById('storesGrid');
-    const verGrid = document.getElementById('verifiedSellersGrid');
-    let { data, error } = await sb
-      .from('profiles')
-      .select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override')
-      .order('rating_avg', { ascending: false })
-      .limit(200);
-    if (error) {
-      const fb = await sb.from('profiles').select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, safe_shipping, store_maps_url').limit(200);
-      data = fb.data || [];
-    }
-    const rows = (data || []).filter(p => !p.is_banned);
-    const stores = rows.filter(p => p.is_physical_store === true && p.show_in_stores !== false);
-    const verified = rows.filter(p =>
-      p.is_physical_store !== true &&
-      p.show_in_verified !== false &&
-      (['seller', 'verified_seller', 'mod', 'owner'].includes(p.role) || p.safe_shipping === true)
-    );
-
-    const renderCard = (p, isStore) => {
-      const tm = typeof window.computeSellerTier === 'function'
-        ? window.computeSellerTier(0, p.total_trades || 0, p.rating_avg || 0, p.rating_count || 0, p.tier_override)
-        : null;
-      const tierHtml = tm ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold ${tm.badgeClass}">${esc(tm.label)}</span>` : '';
-      const storeHtml = isStore
-        ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-300 text-slate-950">Tienda física</span>'
-        : (typeof roleBadge === 'function' ? roleBadge(p) : '');
-      const safeHtml = (p.safe_shipping === true)
-        ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">Envío seguro</span>'
-        : '';
-      const mapsBtn = p.store_maps_url
-        ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold">Maps ↗</a>`
-        : '';
-      const avgTxt = (p.rating_count || 0) > 0 ? `${Number(p.rating_avg || 0).toFixed(2)} ★ (${p.rating_count})` : 'Sin reseñas';
-      return `
-        <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">${storeHtml}${tierHtml}${safeHtml}</div>
-            <h3 class="text-lg font-bold text-slate-900">${esc(p.username || 'Perfil')}</h3>
-            <p class="text-xs text-slate-600">${esc(p.province || 'Provincia sin indicar')} · ${avgTxt} · ${p.total_trades || 0} tratos</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
-            <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
-            ${mapsBtn}
-          </div>
-        </div>
-      `;
-    };
-
-    if (storesGrid) {
-      storesGrid.innerHTML = stores.length
-        ? stores.map(p => renderCard(p, true)).join('')
-        : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Aún no hay tiendas físicas marcadas desde el panel Owner.</div>';
-    }
-    if (verGrid) {
-      verGrid.innerHTML = verified.length
-        ? verified.map(p => renderCard(p, false)).join('')
-        : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Aún no hay vendedores verificados visibles.</div>';
-    }
-  };
-
-  document.addEventListener('DOMContentLoaded', makeOwnerSectionsCollapsible);
-  const mo = new MutationObserver(() => {
-    document.querySelectorAll('button, a').forEach(el => {
-      if (/ver todo el stock/i.test(el.textContent || '')) el.remove();
-    });
-  });
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-
-
-<script>
-(function() {
-  const SECTION_TITLES = {
-    ownerUsersSection: 'Gestión de Usuarios y Roles (Owner)',
-    ownerClosedTradesSection: 'Tratos ya cerrados (Auditoría Owner)',
-    staffInviteTreeSection: 'Árbol de Invitaciones (Owner / Mod)',
-    ownerAuditLogsSection: 'Visor de Seguridad y Auditoría (Owner)',
-    ownerHistoryLogsSection: 'Historial de Cambios de Precio / Reserva (Staff)',
-    ownerSuggestionsSection: 'Gestión de Sugerencias (Owner)',
-    ownerBannedUsersSection: 'Usuarios Baneados (Owner)',
-    ownerProductsSection: 'Gestión de Productos (Owner)',
-    staffSalesControlSection: 'Control de Ventas y Publicaciones (Owner / Mod)'
-  };
-
-  function esc(s) {
-    if (typeof escapeHtmlSug === 'function') return escapeHtmlSug(s);
-    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-
-  function fixOwnerSummaryTitles() {
-    Object.entries(SECTION_TITLES).forEach(([id, label]) => {
-      const sec = document.getElementById(id);
-      if (!sec) return;
-      const summary = sec.tagName === 'DETAILS' ? sec.querySelector(':scope > summary') : sec.querySelector('summary');
-      if (summary) {
-        const btn = summary.querySelector('button');
-        summary.textContent = '';
-        const span = document.createElement('span');
-        span.textContent = label;
-        summary.appendChild(span);
-        if (btn) summary.appendChild(btn);
-      }
-    });
-  }
-
-  const origLoadStoresAndVerified = window.loadStoresAndVerifiedSellers;
-  window.loadStoresAndVerifiedSellers = async function() {
-    if (origLoadStoresAndVerified) await origLoadStoresAndVerified();
     const topGrid = document.getElementById('topSellersCategoryGrid');
     const allBox = document.getElementById('verifiedSellersGrid');
-    if (!topGrid && !allBox) return;
-
     let { data } = await sb
       .from('profiles')
       .select('id, username, province, role, total_trades, rating_avg, rating_count, is_physical_store, safe_shipping, store_maps_url, show_in_stores, show_in_verified, tier_override, is_banned')
       .limit(300);
-
     const rows = (data || []).filter(p => !p.is_banned);
+    const stores = rows.filter(p => p.is_physical_store === true && p.show_in_stores !== false);
     const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
 
     const enriched = rows.map(p => {
@@ -5856,11 +5612,32 @@
       const vol = Number(st.volume_eur || 0);
       const rCnt = Math.max(Number(p.rating_count || 0), Number(st.approved_reviews || 0));
       const rAvg = Number(st.rating_avg || p.rating_avg || 0);
-      const tier = typeof window.computeSellerTier === 'function'
-        ? window.computeSellerTier(vol, trades, rAvg, rCnt, p.tier_override)
-        : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-700' };
+      const tier = window.computeSellerTier(vol, trades, rAvg, rCnt, p.tier_override);
       return { ...p, _trades: trades, _vol: vol, _rCnt: rCnt, _rAvg: rAvg, _tier: tier };
     });
+
+    if (storesGrid) {
+      storesGrid.innerHTML = stores.length ? stores.map(p => {
+        const tm = window.computeSellerTier(0, p.total_trades || 0, p.rating_avg || 0, p.rating_count || 0, p.tier_override);
+        return `
+          <div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-300 text-slate-950">Tienda física</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${tm.badgeClass}">${esc(tm.label)}</span>
+                ${p.safe_shipping ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">Envío seguro</span>' : ''}
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">${esc(p.username || 'Tienda')}</h3>
+              <p class="text-xs text-slate-600">${esc(p.province || 'Provincia sin indicar')} · ${p.total_trades || 0} tratos</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+              <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
+              ${p.store_maps_url ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold">Maps ↗</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Aún no hay tiendas físicas marcadas desde el panel Owner.</div>';
+    }
 
     const topList = enriched
       .filter(p => p._trades > 0 || p._vol > 0 || p._rCnt > 0 || ['seller', 'verified_seller', 'owner', 'mod'].includes(p.role))
@@ -5882,7 +5659,6 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
             <button type="button" onclick="openSellerProfile('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Ver perfil y reseñas</button>
-            ${p.store_maps_url ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold">Maps ↗</a>` : ''}
           </div>
         </div>
       `).join('') : '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">Aún no hay vendedores destacados.</div>';
@@ -5920,11 +5696,26 @@
     }
   };
 
-  const mo = new MutationObserver(fixOwnerSummaryTitles);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('DOMContentLoaded', fixOwnerSummaryTitles);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyOwnerTitlesAndCleanup, { once: true });
+  } else {
+    applyOwnerTitlesAndCleanup();
+  }
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 </body>
 </html>
