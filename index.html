@@ -9317,407 +9317,128 @@ ${url}`);
 </script>
 
 
-<script>
-(function() {
-  if (window.__NODOTCG_V416_POKE_BANNER_MOBILE__) return;
-  window.__NODOTCG_V416_POKE_BANNER_MOBILE__ = true;
 
-  function upgradeStoreCards() {
-    document.querySelectorAll('#storesGrid > div').forEach(card => {
-      const topBar = card.firstElementChild;
-      if (topBar && topBar.classList.contains('bg-slate-950')) {
-        topBar.classList.remove('bg-slate-950', 'border-b-2', 'border-amber-300/80');
-        topBar.classList.add('poke-pokeball-banner', 'text-white');
-      }
-    });
-  }
 
-  const origLoadStores = window.loadStoresAndVerifiedSellers;
-  if (typeof origLoadStores === 'function') {
-    window.loadStoresAndVerifiedSellers = async function() {
-      await origLoadStores();
-      upgradeStoreCards();
-    };
-  }
 
-  const origOpenSeller = window.openSellerProfile;
-  if (typeof origOpenSeller === 'function') {
-    window.openSellerProfile = async function(sellerId, listingTitle = '', overridePhone = '') {
-      const hdr = document.querySelector('#sellerModal > div > div:first-child');
-      if (hdr) {
-        hdr.classList.remove('p-4', 'border-b', 'border-slate-200');
-        hdr.classList.add('poke-pokeball-banner', 'px-4', 'py-3.5', 'text-white');
-        const closeBtn = hdr.querySelector('button');
-        if (closeBtn) closeBtn.className = 'px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-bold';
-      }
-      await origOpenSeller(sellerId, listingTitle, overridePhone);
-      upgradeStoreCards();
-    };
-  }
 
-  setTimeout(upgradeStoreCards, 500);
-})();
-</script>
+
+
+
+
+
+
+
+
+
 
 
 <script>
 (function() {
-  if (window.__NODOTCG_V417_CLEAN_ROLES__) return;
-  window.__NODOTCG_V417_CLEAN_ROLES__ = true;
+  if (window.__NODOTCG_V421_SAFE__) return;
+  window.__NODOTCG_V421_SAFE__ = true;
 
-  function applyPokeballBanners() {
-    document.querySelectorAll('#storesGrid > div').forEach(card => {
-      // Skip the dashed yellow invite card ("¿Tienes tienda o máquinas?")
-      if (card.classList.contains('border-dashed') || card.textContent.includes('Solicitar alta')) return;
-      const hdr = card.firstElementChild;
-      if (hdr && hdr.tagName === 'DIV') {
-        const topBar = hdr.firstElementChild;
-        if (topBar && topBar.tagName === 'DIV' && (
-          topBar.classList.contains('bg-slate-950') ||
-          topBar.classList.contains('from-slate-950') ||
-          topBar.classList.contains('poke-pokeball-banner')
-        )) {
-          topBar.classList.remove('bg-slate-950', 'border-b-2', 'border-amber-300/80', 'bg-gradient-to-r', 'from-slate-950', 'via-red-900', 'to-red-600');
+  let busy = false;
+  let timer = null;
+
+  function applySafeUI() {
+    if (busy) return;
+    busy = true;
+    try {
+      // 1) Banner de Pokéballs solo en cabeceras de tiendas reales (nunca en la tarjeta de invitación)
+      document.querySelectorAll('#storesGrid > div').forEach(card => {
+        if (card.classList.contains('border-dashed') || card.textContent.includes('Solicitar alta')) return;
+        const topBar = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
+        if (topBar && topBar.tagName === 'DIV' && !topBar.classList.contains('poke-pokeball-banner')) {
+          topBar.classList.remove('bg-slate-950', 'border-b-2', 'border-amber-300/80');
           topBar.classList.add('poke-pokeball-banner', 'text-white');
         }
-      }
-    });
-    const modalHdr = document.querySelector('#sellerModal > div > div:first-child');
-    if (modalHdr) {
-      modalHdr.classList.remove('p-4', 'border-b', 'border-slate-200', 'bg-white');
-      modalHdr.classList.add('poke-pokeball-banner', 'px-4', 'py-3.5', 'text-white');
-      const closeBtn = modalHdr.querySelector('button');
-      if (closeBtn) closeBtn.className = 'px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-sm font-bold';
-    }
-  }
-
-  const origOpenSeller = window.openSellerProfile;
-  window.openSellerProfile = async function(sellerId, listingTitle = '', overridePhone = '') {
-    applyPokeballBanners();
-    if (typeof origOpenSeller === 'function') {
-      await origOpenSeller(sellerId, listingTitle, overridePhone);
-    }
-    try {
-      const [{ data: prof }, { count: pubCnt }] = await Promise.all([
-        sb.from('profiles').select('id, username, role, is_physical_store, is_verified_seller, safe_shipping, show_in_stores').eq('id', sellerId).maybeSingle(),
-        sb.from('marketplace_listings').select('id', { count: 'exact', head: true }).eq('seller_id', sellerId)
-      ]);
-      const hdrEl = document.getElementById('sellerHeader');
-      if (hdrEl && prof) {
-        const verifiedViewer = (typeof canViewSellerIdentity === 'function') ? canViewSellerIdentity() : true;
-        const nameTxt = verifiedViewer ? (prof.username || 'Vendedor') : 'Vendedor protegido';
-        const badges = (typeof roleBadge === 'function') ? roleBadge(prof, pubCnt || 0) : '';
-        hdrEl.innerHTML = `<h3 class="text-lg font-extrabold text-white tracking-tight">${nameTxt}</h3>${badges}`;
-      }
-    } catch (_) {}
-    applyPokeballBanners();
-  };
-
-  const origLoadStores = window.loadStoresAndVerifiedSellers;
-  if (typeof origLoadStores === 'function') {
-    window.loadStoresAndVerifiedSellers = async function() {
-      await origLoadStores();
-      applyPokeballBanners();
-    };
-  }
-
-  const observer = new MutationObserver(() => applyPokeballBanners());
-  observer.observe(document.body, { childList: true, subtree: true });
-  setTimeout(applyPokeballBanners, 400);
-})();
-</script>
-
-
-<script>
-(function() {
-  if (window.__NODOTCG_V418_BADGES_FIX__) return;
-  window.__NODOTCG_V418_BADGES_FIX__ = true;
-
-  // Inject badge toggles into Owner Storefronts table rows (Foto 3)
-  function enhanceOwnerStorefrontsRows() {
-    const body = document.getElementById('ownerStorefrontsBody');
-    if (!body) return;
-    const users = window._ownerUsersCache || window._ownerStorefrontsCache || [];
-    body.querySelectorAll('tr').forEach(tr => {
-      if (tr.dataset.v418Badges === '1') return;
-      const visCell = tr.children[1];
-      const saveBtn = tr.querySelector('button[onclick*="saveOwnerStorefront"]');
-      if (!visCell || !saveBtn) return;
-      const m = String(saveBtn.getAttribute('onclick') || '').match(/saveOwnerStorefront\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      if (!uid) return;
-      const u = users.find(x => String(x.id) === String(uid)) || {};
-      const isVer = Boolean(u.is_verified_seller || u.safe_shipping);
-      const isStore = Boolean(u.is_physical_store || u.show_in_stores);
-
-      const wrap = document.createElement('div');
-      wrap.className = 'mt-1.5 pt-1.5 border-t border-slate-200 flex flex-col gap-1 text-[11px]';
-      wrap.innerHTML = `
-        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-emerald-800">
-          <input id="sfBadgeVer_${uid}" type="checkbox" class="accent-emerald-600" ${isVer ? 'checked' : ''} />
-          <span>Vendedor verificado</span>
-        </label>
-        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-amber-900">
-          <input id="sfBadgeStore_${uid}" type="checkbox" class="accent-amber-500" ${isStore ? 'checked' : ''} />
-          <span>Tienda física</span>
-        </label>
-      `;
-      visCell.appendChild(wrap);
-      tr.dataset.v418Badges = '1';
-    });
-  }
-
-  const origRenderSf = window.renderOwnerStorefrontsSection;
-  if (typeof origRenderSf === 'function') {
-    window.renderOwnerStorefrontsSection = function() {
-      origRenderSf();
-      enhanceOwnerStorefrontsRows();
-    };
-  }
-
-  const origSaveSf = window.saveOwnerStorefront;
-  if (typeof origSaveSf === 'function') {
-    window.saveOwnerStorefront = async function(userId) {
-      await origSaveSf(userId);
-      const verEl = document.getElementById(`sfBadgeVer_${userId}`);
-      const storeEl = document.getElementById(`sfBadgeStore_${userId}`);
-      if (verEl || storeEl) {
-        const upd = {};
-        if (verEl) upd.is_verified_seller = Boolean(verEl.checked);
-        if (storeEl) upd.is_physical_store = Boolean(storeEl.checked);
-        const { error } = await sb.from('profiles').update(upd).eq('id', userId);
-        if (error && /is_verified_seller/i.test(error.message || '')) {
-          if (typeof toast === 'function') toast('Ejecuta el ALTER TABLE para añadir is_verified_seller en Supabase.');
-        } else if (!error) {
-          if (typeof toast === 'function') toast('Insignias guardadas');
-        }
-      }
-    };
-  }
-
-  const obs = new MutationObserver(() => enhanceOwnerStorefrontsRows());
-  obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(enhanceOwnerStorefrontsRows, 600);
-})();
-</script>
-
-
-<script>
-(function() {
-  if (window.__NODOTCG_V419_COMBINED_BADGES__) return;
-  window.__NODOTCG_V419_COMBINED_BADGES__ = true;
-
-  const esc = (s) => (typeof escapeHtmlSug === 'function'
-    ? escapeHtmlSug(s)
-    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
-
-  window.buildCombinedUserBadges = function(p, pubCnt = 0) {
-    const role = String(p?.role || 'user').toLowerCase();
-    const count = Number(pubCnt ?? p?._pubCnt ?? p?.published_count ?? 0);
-    const isOwner = role === 'owner';
-    const isMod = role === 'mod';
-    const isStore = Boolean(p?.is_physical_store || p?.show_in_stores);
-    const isVerified = Boolean(p?.is_verified_seller || p?.safe_shipping || role === 'verified_seller');
-    const isSeller = count > 0 || role === 'seller' || isVerified || isStore;
-
-    const pills = [];
-    if (isOwner) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950 border border-slate-900">Dueño</span>');
-    } else if (isMod) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-300 text-slate-950 border border-slate-900">Moderador</span>');
-    }
-
-    if (isVerified) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white">Vendedor verificado</span>');
-    } else if (isSeller && !isOwner && !isMod) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-900 border border-sky-300">Vendedor</span>');
-    }
-
-    if (isStore) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">Tienda física</span>');
-    }
-
-    if (!pills.length) {
-      pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-300">Usuario registrado</span>');
-    }
-    return `<span class="inline-flex flex-wrap items-center gap-1 ml-1.5 align-middle">${pills.join('')}</span>`;
-  };
-
-  function patchVerifiedSellersTableBadges() {
-    const box = document.getElementById('verifiedSellersGrid');
-    if (!box) return;
-    const rows = box.querySelectorAll('tbody tr');
-    if (!rows.length) return;
-    const cache = window._verifiedSellersCache || window._ownerUsersCache || [];
-    const byId = new Map(cache.map(u => [String(u.id), u]));
-
-    rows.forEach(tr => {
-      if (tr.dataset.v419Patched === '1') return;
-      const btn = tr.querySelector('button[onclick*="openSellerProfile"]');
-      const firstCell = tr.cells?.[0];
-      if (!btn || !firstCell) return;
-      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      const prof = byId.get(uid) || {};
-      const pubCnt = Number(tr.cells?.[3]?.textContent?.trim() || 0);
-
-      // Remove old inline "Verificado" / "Tienda" spans inside cell 0 while keeping avatar & username
-      firstCell.querySelectorAll('span.ml-1\.5, span.px-1\.5, span.px-2').forEach(sp => {
-        const txt = sp.textContent.trim();
-        if (txt === 'Verificado' || txt === 'Tienda' || txt === 'Tienda física' || txt === 'Vendedor') {
-          sp.remove();
-        }
       });
-      firstCell.insertAdjacentHTML('beforeend', window.buildCombinedUserBadges(prof, pubCnt));
-      tr.dataset.v419Patched = '1';
-    });
-  }
 
-  function patchOwnerStorefrontsBadges() {
-    const body = document.getElementById('ownerStorefrontsBody');
-    if (!body) return;
-    const users = window._ownerUsersCache || window._ownerStorefrontsCache || [];
-    const byId = new Map(users.map(u => [String(u.id), u]));
-
-    body.querySelectorAll('tr').forEach(tr => {
-      const saveBtn = tr.querySelector('button[onclick*="saveOwnerStorefront"]');
-      const visCell = tr.cells?.[1];
-      if (!saveBtn || !visCell) return;
-      const m = String(saveBtn.getAttribute('onclick') || '').match(/saveOwnerStorefront\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      if (!uid || visCell.querySelector(`[data-v419-uid="${uid}"]`)) return;
-
-      const u = byId.get(uid) || {};
-      const isVer = Boolean(u.is_verified_seller || u.safe_shipping);
-      const isStore = Boolean(u.is_physical_store || u.show_in_stores);
-
-      const box = document.createElement('div');
-      box.dataset.v419Uid = uid;
-      box.className = 'mt-2 pt-2 border-t border-slate-200 flex flex-col gap-1 text-[11px]';
-      box.innerHTML = `
-        <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-emerald-800">
-          <input id="sfBadgeVer_${uid}" type="checkbox" class="accent-emerald-600" ${isVer ? 'checked' : ''} />
-          <span>Vendedor verificado</span>
-        </label>
-        <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-900">
-          <input id="sfBadgeStore_${uid}" type="checkbox" class="accent-amber-500" ${isStore ? 'checked' : ''} />
-          <span>Tienda física</span>
-        </label>
-      `;
-      visCell.appendChild(box);
-    });
-  }
-
-  const origLoadStores = window.loadStoresAndVerifiedSellers;
-  if (typeof origLoadStores === 'function') {
-    window.loadStoresAndVerifiedSellers = async function() {
-      await origLoadStores();
-      try {
-        const { data } = await sb.from('profiles').select('id, username, role, is_physical_store, is_verified_seller, safe_shipping, show_in_stores').limit(300);
-        if (Array.isArray(data)) window._verifiedSellersCache = data;
-      } catch (_) {}
-      patchVerifiedSellersTableBadges();
-    };
-  }
-
-  const origSaveSf = window.saveOwnerStorefront;
-  if (typeof origSaveSf === 'function') {
-    window.saveOwnerStorefront = async function(userId) {
-      const verEl = document.getElementById(`sfBadgeVer_${userId}`);
-      const storeEl = document.getElementById(`sfBadgeStore_${userId}`);
-      const upd = {};
-      if (verEl) upd.is_verified_seller = Boolean(verEl.checked);
-      if (storeEl) upd.is_physical_store = Boolean(storeEl.checked);
-      if (Object.keys(upd).length) {
-        const { error } = await sb.from('profiles').update(upd).eq('id', userId);
-        if (error && typeof toast === 'function') {
-          toast('Nota SQL: ' + error.message);
-        }
+      // 2) Banner de Pokéballs en el modal de perfil de vendedor
+      const modalHdr = document.querySelector('#sellerModal > div > div:first-child');
+      if (modalHdr && !modalHdr.classList.contains('poke-pokeball-banner')) {
+        modalHdr.classList.remove('p-4', 'border-b', 'border-slate-200', 'bg-white');
+        modalHdr.classList.add('poke-pokeball-banner', 'px-4', 'py-3.5', 'text-white');
       }
-      if (typeof origSaveSf === 'function') await origSaveSf(userId);
-      if (window._verifiedSellersCache) {
-        window._verifiedSellersCache = window._verifiedSellersCache.map(x => String(x.id) === String(userId) ? { ...x, ...upd } : x);
+
+      // 3) Checkboxes combinables en Owner -> Visibilidad de Tiendas y Vendedores (sin bucle)
+      const sfBody = document.getElementById('ownerStorefrontsBody');
+      if (sfBody) {
+        const users = window._ownerUsersCache || window._ownerStorefrontsCache || [];
+        const byId = new Map(users.map(u => [String(u.id), u]));
+        sfBody.querySelectorAll('tr').forEach(tr => {
+          if (tr.dataset.v421Done === '1') return;
+          const saveBtn = tr.querySelector('button[onclick*="saveOwnerStorefront"]');
+          const visCell = tr.cells?.[1];
+          if (!saveBtn || !visCell) return;
+          const m = String(saveBtn.getAttribute('onclick') || '').match(/saveOwnerStorefront\('([^']+)'/);
+          const uid = m ? m[1] : '';
+          if (!uid) return;
+          const u = byId.get(uid) || {};
+          const isVer = Boolean(u.is_verified_seller || u.safe_shipping);
+          const isStore = Boolean(u.is_physical_store || u.show_in_stores);
+          const box = document.createElement('div');
+          box.className = 'mt-2 pt-2 border-t border-slate-200 flex flex-col gap-1 text-[11px]';
+          box.innerHTML = `
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-emerald-800">
+              <input id="sfBadgeVer_${uid}" type="checkbox" class="accent-emerald-600" ${isVer ? 'checked' : ''} />
+              <span>Vendedor verificado</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-bold text-amber-900">
+              <input id="sfBadgeStore_${uid}" type="checkbox" class="accent-amber-500" ${isStore ? 'checked' : ''} />
+              <span>Tienda física</span>
+            </label>
+          `;
+          visCell.appendChild(box);
+          tr.dataset.v421Done = '1';
+        });
       }
-      patchVerifiedSellersTableBadges();
-    };
-  }
-
-  const mo = new MutationObserver(() => {
-    patchVerifiedSellersTableBadges();
-    patchOwnerStorefrontsBadges();
-  });
-  mo.observe(document.body, { childList: true, subtree: true });
-  setTimeout(() => {
-    patchVerifiedSellersTableBadges();
-    patchOwnerStorefrontsBadges();
-  }, 500);
-})();
-</script>
-
-
-<script>
-(function() {
-  if (window.__NODOTCG_V420_MODAL_BADGES__) return;
-  window.__NODOTCG_V420_MODAL_BADGES__ = true;
-
-  function syncSellerModalBadges(prof, pubCnt = 0) {
-    const hdr = document.getElementById('sellerHeader');
-    if (!hdr || !prof) return;
-    const verifiedViewer = (typeof canViewSellerIdentity === 'function') ? canViewSellerIdentity() : true;
-    const nameTxt = verifiedViewer ? (prof.username || 'Vendedor') : 'Vendedor protegido';
-    const badgesHtml = (typeof window.buildCombinedUserBadges === 'function')
-      ? window.buildCombinedUserBadges(prof, pubCnt)
-      : (typeof roleBadge === 'function' ? roleBadge(prof, pubCnt) : '');
-    hdr.innerHTML = `<h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">${nameTxt}</h3>${badgesHtml}`;
-  }
-
-  function syncStoreCardsBadges() {
-    const cache = window._verifiedSellersCache || window._ownerUsersCache || [];
-    const byId = new Map(cache.map(u => [String(u.id), u]));
-    document.querySelectorAll('#storesGrid > div').forEach(card => {
-      if (card.classList.contains('border-dashed') || card.textContent.includes('Solicitar alta')) return;
-      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
-      const topBar = card.querySelector('.poke-pokeball-banner');
-      if (!btn || !topBar) return;
-      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      const prof = byId.get(uid);
-      if (!prof) return;
-      // Ensure combined badges appear on the top bar next to Tienda
-      const pills = [];
-      if (prof.is_physical_store || prof.show_in_stores) {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950">Tienda física</span>');
-      }
-      if (prof.is_verified_seller || prof.safe_shipping) {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Vendedor verificado</span>');
-      }
-      if (pills.length && !topBar.dataset.v420Badges) {
-        const leftBox = topBar.firstElementChild;
-        if (leftBox) {
-          leftBox.innerHTML = pills.join(' ');
-          topBar.dataset.v420Badges = '1';
-        }
-      }
-    });
-  }
-
-  const origOpenSeller = window.openSellerProfile;
-  window.openSellerProfile = async function(sellerId, listingTitle = '', overridePhone = '') {
-    if (typeof origOpenSeller === 'function') {
-      await origOpenSeller(sellerId, listingTitle, overridePhone);
+    } finally {
+      setTimeout(() => { busy = false; }, 50);
     }
-    try {
-      const [{ data: prof }, { count: pubCnt }] = await Promise.all([
-        sb.from('profiles').select('id, username, role, is_physical_store, is_verified_seller, safe_shipping, show_in_stores').eq('id', sellerId).maybeSingle(),
-        sb.from('marketplace_listings').select('id', { count: 'exact', head: true }).eq('seller_id', sellerId)
-      ]);
-      if (prof) syncSellerModalBadges(prof, pubCnt || 0);
-    } catch (_) {}
-  };
+  }
 
-  const obs = new MutationObserver(() => syncStoreCardsBadges());
-  obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(syncStoreCardsBadges, 500);
+  function scheduleSafeUI() {
+    if (busy) return;
+    clearTimeout(timer);
+    timer = setTimeout(applySafeUI, 180);
+  }
+
+  // Envolver openSellerProfile una sola vez sin recursión
+  if (typeof window.openSellerProfile === 'function' && !window.openSellerProfile.__v421Wrapped) {
+    const baseOpen = window.openSellerProfile;
+    const wrapped = async function(sellerId, listingTitle = '', overridePhone = '') {
+      await baseOpen(sellerId, listingTitle, overridePhone);
+      try {
+        const [{ data: prof }, { count: pubCnt }] = await Promise.all([
+          sb.from('profiles').select('id, username, role, is_physical_store, is_verified_seller, safe_shipping, show_in_stores').eq('id', sellerId).maybeSingle(),
+          sb.from('marketplace_listings').select('id', { count: 'exact', head: true }).eq('seller_id', sellerId)
+        ]);
+        const hdr = document.getElementById('sellerHeader');
+        if (hdr && prof && typeof window.buildCombinedUserBadges === 'function') {
+          const nameTxt = (typeof canViewSellerIdentity === 'function' && !canViewSellerIdentity())
+            ? 'Vendedor protegido'
+            : (prof.username || 'Vendedor');
+          hdr.innerHTML = `<h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">${nameTxt}</h3>${window.buildCombinedUserBadges(prof, pubCnt || 0)}`;
+        }
+      } catch (_) {}
+      scheduleSafeUI();
+    };
+    wrapped.__v421Wrapped = true;
+    window.openSellerProfile = wrapped;
+  }
+
+  // Observar SOLO los 3 contenedores concretos (nunca document.body entero)
+  const targets = ['storesGrid', 'sellerModal', 'ownerStorefrontsBody']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  if (targets.length) {
+    const mo = new MutationObserver(scheduleSafeUI);
+    targets.forEach(el => mo.observe(el, { childList: true, subtree: true }));
+  }
+
+  setTimeout(applySafeUI, 300);
 })();
 </script>
 
