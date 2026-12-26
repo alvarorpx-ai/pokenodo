@@ -8471,7 +8471,7 @@
     });
     const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
 
-    const stores = (profs || []).filter(p => p.is_banned !== true && (p.show_in_stores === true || p.role === 'seller'));
+    const stores = (profs || []).filter(p => p.is_banned !== true && p.show_in_stores === true);
     const inviteCard = `
       <div class="rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-4 flex flex-col justify-between gap-2">
         <div>
