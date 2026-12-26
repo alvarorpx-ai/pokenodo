@@ -744,14 +744,14 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
       <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">Panel Simplificado (5 Áreas)</h3>
-      <p class="text-xs text-slate-500">Gestiona usuarios, visibilidad de tiendas/sellers, anuncios, aprobación previa, ventas/CSV y auditoría.</p>
+      <p class="text-xs text-slate-500">Gestiona usuarios, visibilidad de tiendas/sellers, anuncios, moderación y ventas/CSV.</p>
     </div>
     <div class="flex items-center gap-2">
       <button type="button" onclick="ownerRefreshActive()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Sincronizar</button>
       <button type="button" onclick="ownerToggleAllSections(true)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Ver todo</button>
     </div>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
     <button type="button" data-owner-tile="ownerUsersSection" onclick="ownerOpenArea('users')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Usuarios y Acceso</span>
@@ -792,15 +792,7 @@
       </div>
       <p class="text-[11px] text-slate-500">Control de ventas, tratos y descargas</p>
     </button>
-
-    <button type="button" data-owner-tile="ownerAuditLogsSection" onclick="ownerOpenArea('audit')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-600 hover:bg-indigo-50/40 p-3.5 text-left space-y-1 transition">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-slate-900">Auditoría y Ideas</span>
-        <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Logs</span>
-      </div>
-      <p class="text-[11px] text-slate-500">Seguridad, cambios de precio y sugerencias</p>
-    </button>
-  </div>
+</div>
 </div>
 
       <details id="staffSalesControlSection" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3" open>
@@ -8798,6 +8790,139 @@
           <button type="button" ${window._ownerUsersPage >= totalPages ? 'disabled' : ''} onclick="window._ownerUsersPage++; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
         </div>
       `;
+    }
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V412_PANEL_CLEAN__) return;
+  window.__NODOTCG_V412_PANEL_CLEAN__ = true;
+
+  const AREA_MODULES = {
+    users: ['ownerUsersSection'],
+    storefronts: ['ownerStorefrontsSection'],
+    catalog: ['ownerUserListingsSection'],
+    moderation: ['modPendingListingsSection', 'modReportsSection', 'modReviewsSection', 'ownerBannedUsersSection', 'staffInviteTreeSection'],
+    sales: ['staffSalesControlSection', 'ownerClosedTradesSection']
+  };
+
+  const ALL_OWNER_MODULES = [
+    'ownerUsersSection',
+    'ownerStorefrontsSection',
+    'ownerUserListingsSection',
+    'modPendingListingsSection',
+    'modReportsSection',
+    'modReviewsSection',
+    'ownerBannedUsersSection',
+    'staffInviteTreeSection',
+    'staffSalesControlSection',
+    'ownerClosedTradesSection',
+    'ownerProductsSection',
+    'ownerAuditLogsSection',
+    'ownerHistoryLogsSection',
+    'ownerSuggestionsSection'
+  ];
+
+  window._ownerActiveArea = 'users';
+
+  function loadModulesForIds(ids) {
+    const isOwner = typeof currentProfile !== 'undefined' && currentProfile?.role === 'owner';
+    const isStaff = typeof currentProfile !== 'undefined' && ['owner', 'mod'].includes(currentProfile?.role);
+    ids.forEach(id => {
+      if (id === 'ownerUsersSection' && isOwner && typeof window.loadOwnerUsers === 'function') window.loadOwnerUsers();
+      if (id === 'ownerStorefrontsSection' && isOwner && typeof window.loadOwnerStorefronts === 'function') window.loadOwnerStorefronts();
+      if (id === 'ownerUserListingsSection' && isOwner && typeof window.loadOwnerUserListings === 'function') window.loadOwnerUserListings();
+      if (id === 'modPendingListingsSection' && isStaff && typeof window.loadPendingListingsModeration === 'function') window.loadPendingListingsModeration();
+      if (id === 'modReportsSection' && isStaff && typeof window.loadModReports === 'function') window.loadModReports();
+      if (id === 'modReviewsSection' && isStaff && typeof window.loadPendingReviews === 'function') window.loadPendingReviews();
+      if (id === 'ownerBannedUsersSection' && isOwner && typeof window.loadOwnerUsers === 'function') window.loadOwnerUsers();
+      if (id === 'staffInviteTreeSection' && isStaff && typeof window.loadInviteTree === 'function') window.loadInviteTree();
+      if (id === 'staffSalesControlSection' && isStaff && typeof window.loadStaffSalesControl === 'function') window.loadStaffSalesControl();
+      if (id === 'ownerClosedTradesSection' && isOwner && typeof window.loadOwnerClosedTrades === 'function') window.loadOwnerClosedTrades();
+    });
+  }
+
+  window.ownerOpenArea = function(areaKey) {
+    const key = AREA_MODULES[areaKey] ? areaKey : 'users';
+    window._ownerActiveArea = key;
+    const allowed = new Set(AREA_MODULES[key]);
+    const isOwner = typeof currentProfile !== 'undefined' && currentProfile?.role === 'owner';
+
+    ALL_OWNER_MODULES.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBannedUsersSection' && !isOwner) {
+        el.classList.add('hidden');
+        return;
+      }
+      const show = allowed.has(id);
+      el.classList.toggle('hidden', !show);
+      if (show && el.tagName === 'DETAILS') el.open = true;
+    });
+
+    const firstId = AREA_MODULES[key][0];
+    document.querySelectorAll('.owner-tile').forEach(t => {
+      const active = t.dataset.ownerTile === firstId;
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+
+    loadModulesForIds(AREA_MODULES[key]);
+  };
+
+  window.ownerOpenModule = function(targetId) {
+    const entry = Object.entries(AREA_MODULES).find(([, list]) => list.includes(targetId));
+    if (entry) {
+      window.ownerOpenArea(entry[0]);
+      return;
+    }
+    window.ownerOpenArea('users');
+  };
+
+  window.ownerToggleAllSections = function(showAll) {
+    if (!showAll) {
+      window.ownerOpenArea(window._ownerActiveArea || 'users');
+      return;
+    }
+    const visibleSet = new Set([
+      'ownerUsersSection',
+      'ownerStorefrontsSection',
+      'ownerUserListingsSection',
+      'modPendingListingsSection',
+      'modReportsSection',
+      'modReviewsSection',
+      'ownerBannedUsersSection',
+      'staffInviteTreeSection',
+      'staffSalesControlSection',
+      'ownerClosedTradesSection'
+    ]);
+    ALL_OWNER_MODULES.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const show = visibleSet.has(id);
+      el.classList.toggle('hidden', !show);
+      if (show && el.tagName === 'DETAILS') el.open = true;
+    });
+    loadModulesForIds([...visibleSet]);
+  };
+
+  window.ownerRefreshActive = function() {
+    window.ownerOpenArea(window._ownerActiveArea || 'users');
+    if (typeof toast === 'function') toast('Panel sincronizado');
+  };
+
+  // Ensure showTab('owner') opens only the active area (never dumping all sections)
+  const origShowTab = window.showTab;
+  window.showTab = function(tab) {
+    if (typeof origShowTab === 'function') origShowTab(tab);
+    if (tab === 'owner' && typeof currentProfile !== 'undefined' && ['owner', 'mod'].includes(currentProfile?.role)) {
+      const defaultArea = currentProfile.role === 'owner' ? (window._ownerActiveArea || 'users') : 'moderation';
+      setTimeout(() => window.ownerOpenArea(defaultArea), 30);
     }
   };
 })();
