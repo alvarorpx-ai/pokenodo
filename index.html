@@ -8369,21 +8369,32 @@
     const avg = ratingObj ? ratingObj.avg : Number(p.rating_avg || 0);
     const cnt = ratingObj ? ratingObj.count : Number(p.rating_count || 0);
 
+    const igSvg = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
     const pinSvg = `<svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>`;
-    const linkSvg = `<svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
-    const locsHtml = locs.length
+
+    const cleanLocs = locs
+      .map(loc => {
+        if (typeof loc === 'string') {
+          const parts = loc.split('|').map(x => x.trim());
+          return { label: parts[0] || 'Ubicación', url: parts[1] || '' };
+        }
+        return {
+          label: String(loc?.label || loc?.name || 'Ubicación').trim(),
+          url: String(loc?.url || loc?.maps_url || '').trim()
+        };
+      })
+      .filter(x => x.label || x.url);
+
+    const locsHtml = cleanLocs.length
       ? `<div class="rounded-xl border border-slate-200 bg-slate-50/90 p-2.5 space-y-1.5">
-           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Ubicaciones (${locs.length})</p>
-           <div class="flex flex-col gap-1.5">
-             ${locs.map(loc => {
+           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Ubicaciones (${cleanLocs.length})</p>
+           <div class="flex flex-wrap gap-1.5">
+             ${cleanLocs.map(loc => {
                const lbl = esc(loc.label || 'Punto de venta');
                const href = normalizeUrl(loc.url);
                return href
-                 ? `<a href="${esc(href)}" target="_blank" rel="noopener" title="Abrir en Maps" class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-red-500 hover:bg-red-50/40 text-xs font-semibold text-slate-900 transition">
-                      <span class="flex items-center gap-2 min-w-0 truncate">${pinSvg}<span class="truncate">${lbl}</span></span>
-                      <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 group-hover:text-red-600 shrink-0">${linkSvg}<span>Maps</span></span>
-                    </a>`
-                 : `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700">${pinSvg}<span class="truncate">${lbl}</span></div>`;
+                 ? `<a href="${esc(href)}" target="_blank" rel="noopener" title="Abrir ${lbl} en Google Maps" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-red-500 hover:bg-red-50/50 text-xs font-semibold text-slate-900 transition">${pinSvg}<span>${lbl}</span></a>`
+                 : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">${pinSvg}<span>${lbl}</span></span>`;
              }).join('')}
            </div>
          </div>`
@@ -8398,7 +8409,7 @@
         <div>
           <div class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-red-900 to-red-600 flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">${isStoreCard ? 'Tienda' : 'Seller'}</span>
-            ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noopener" title="Instagram" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs font-bold">IG</a>` : ''}
+            ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shadow-sm hover:opacity-90 transition">${igSvg}</a>` : ''}
           </div>
           <div class="p-4 space-y-3">
             <div class="flex items-center gap-3">
@@ -8924,6 +8935,32 @@
       const defaultArea = currentProfile.role === 'owner' ? (window._ownerActiveArea || 'users') : 'moderation';
       setTimeout(() => window.ownerOpenArea(defaultArea), 30);
     }
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V413_EMAILS_AND_PINS__) return;
+  window.__NODOTCG_V413_EMAILS_AND_PINS__ = true;
+
+  const origLoadOwnerUsers = window.loadOwnerUsers;
+  window.loadOwnerUsers = async function() {
+    if (typeof origLoadOwnerUsers === 'function') await origLoadOwnerUsers();
+    const list = window._ownerUsersCache || [];
+    if (!list.length || list.every(u => u.email)) return;
+    try {
+      const { data, error } = await sb.rpc('get_owner_users_emails');
+      if (!error && Array.isArray(data)) {
+        const emailMap = new Map(data.map(r => [String(r.id), r.email]));
+        window._ownerUsersCache = list.map(u => ({
+          ...u,
+          email: u.email || emailMap.get(String(u.id)) || null
+        }));
+        if (typeof window.renderOwnerUsersPage === 'function') window.renderOwnerUsersPage();
+      }
+    } catch (_) {}
   };
 })();
 </script>
