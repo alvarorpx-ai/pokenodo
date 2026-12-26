@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nodo TCG — Mercadillo & Tienda</title>
+  <meta name="description" content="Nodo TCG — Mercadillo y radar de stock Pokémon TCG en España. Singles, slabs y material sellado, tratos en mano por provincia y tiendas verificadas." />
+  <meta name="theme-color" content="#dc2626" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Nodo TCG" />
+  <meta property="og:title" content="Nodo TCG — Mercadillo y Radar TCG en España" />
+  <meta property="og:description" content="Encuentra singles, slabs y material sellado cerca de ti. Tratos en mano por provincia, tiendas verificadas y reputación con códigos TRATO-." />
+  <meta property="og:url" content="https://alvarorpx-ai.github.io/pokenodo/" />
+  <meta property="og:image" content="https://alvarorpx-ai.github.io/pokenodo/og-nodotcg.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nodo TCG — Mercadillo y Radar TCG en España" />
+  <meta name="twitter:description" content="Singles, slabs y material sellado con radar por provincia y tiendas verificadas en España." />
+  <meta name="twitter:image" content="https://alvarorpx-ai.github.io/pokenodo/og-nodotcg.png" />
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M3 32 A29 29 0 0 1 61 32 Z' fill='%23dc2626'/%3E%3Cline x1='3' y1='32' x2='61' y2='32' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23111827'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,13 +48,13 @@
     }
     body.poke-theme {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
+      background-color: #faf6ee;
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.06) 0, transparent 34%),
-        radial-gradient(circle at 88% 85%, rgba(37, 99, 235, 0.05) 0, transparent 36%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23dc2626' stroke-opacity='0.06' stroke-width='2'%3E%3Ccircle cx='70' cy='70' r='34'/%3E%3Cline x1='36' y1='70' x2='104' y2='70'/%3E%3Ccircle cx='70' cy='70' r='9' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+        radial-gradient(circle at 12% 10%, rgba(220, 38, 38, 0.04) 0, transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(250, 204, 21, 0.08) 0, transparent 38%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23111827' stroke-opacity='0.04' stroke-width='2'%3E%3Ccircle cx='80' cy='80' r='36'/%3E%3Cline x1='44' y1='80' x2='116' y2='80'/%3E%3Ccircle cx='80' cy='80' r='10' fill='%23faf6ee'/%3E%3C/g%3E%3C/svg%3E");
       background-attachment: fixed;
-      color: #0f172a;
+      color: #111827;
     }
     .poke-header {
       background: linear-gradient(90deg, #b91c1c 0%, #dc2626 55%, #ef4444 100%);
@@ -142,11 +157,12 @@
     </div>
   </header>
 
-  <nav class="md:hidden fixed bottom-16 inset-x-2 z-[60] bg-white/95 backdrop-blur border-2 border-red-600 rounded-2xl flex justify-around py-2 text-[11px] shadow-xl">
-    <button type="button" onclick="showTab('market')" class="flex flex-col items-center gap-0.5 text-red-600 font-bold"><span>Mercado</span></button>
-    <button type="button" onclick="showTab('my_sales')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>En Venta</span></button>
-    <button type="button" onclick="showTab('contact')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Contacto</span></button>
-    <button type="button" onclick="showTab('settings')" class="flex flex-col items-center gap-0.5 text-slate-700 font-medium"><span>Ajustes</span></button>
+  <nav class="md:hidden fixed bottom-3 inset-x-3 z-[60] bg-slate-950/95 backdrop-blur border-2 border-amber-300/80 rounded-2xl flex justify-around py-2 px-1 text-[11px] shadow-2xl">
+    <button type="button" data-mtab="market" onclick="showTab('market')" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-amber-300 font-bold"><span>Mercado</span></button>
+    <button type="button" data-mtab="map" onclick="showTab('map')" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-200 font-medium"><span>Mapa</span></button>
+    <button type="button" data-mtab="my_sales" onclick="showTab('my_sales')" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-200 font-medium"><span>En Venta</span></button>
+    <button type="button" data-mtab="contact" onclick="showTab('contact')" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-200 font-medium"><span>Contacto</span></button>
+    <button type="button" data-mtab="settings" onclick="showTab('settings')" class="m-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-slate-200 font-medium"><span>Ajustes</span></button>
   </nav>
 
   <div id="runtimeDiag" class="hidden max-w-7xl mx-auto px-4 pt-3">
@@ -8407,7 +8423,7 @@
     return `
       <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden shadow-sm flex flex-col justify-between">
         <div>
-          <div class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-red-900 to-red-600 flex items-center justify-between gap-2">
+          <div class="px-4 py-2.5 bg-slate-950 border-b-2 border-amber-300/80 flex items-center justify-between gap-2">
             <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">${isStoreCard ? 'Tienda' : 'Seller'}</span>
             ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram" class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shadow-sm hover:opacity-90 transition">${igSvg}</a>` : ''}
           </div>
@@ -8961,6 +8977,233 @@
         if (typeof window.renderOwnerUsersPage === 'function') window.renderOwnerUsersPage();
       }
     } catch (_) {}
+  };
+})();
+</script>
+
+
+<!-- MODAL ONBOARDING 30s (TUTORIAL RÁPIDO) -->
+<div id="onboardingModal" class="hidden fixed inset-0 z-[85] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeOnboarding(true)">
+  <div class="bg-white border-2 border-slate-900 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+    <div class="px-5 py-4 bg-slate-950 border-b-2 border-amber-300/80 text-white flex items-center justify-between">
+      <div>
+        <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Bienvenido a Nodo TCG</span>
+        <h3 class="text-lg font-extrabold mt-1">Puesta a punto en 30 segundos</h3>
+      </div>
+      <button type="button" onclick="closeOnboarding(true)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">✕</button>
+    </div>
+    <div class="p-5 space-y-4 text-sm">
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+        <div>
+          <p class="font-bold text-slate-900">Configura tu provincia</p>
+          <p class="text-xs text-slate-600">Así te mostramos tratos en mano cerca de ti y el radar de tu zona.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+        <div>
+          <p class="font-bold text-slate-900">Añade tu WhatsApp (si vas a comprar o publicar)</p>
+          <p class="text-xs text-slate-600">Solo los usuarios verificados ven contactos y pueden publicar singles, slabs o sellado.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="w-6 h-6 rounded-full bg-red-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+        <div>
+          <p class="font-bold text-slate-900">Explora el mapa de stock y códigos TRATO-</p>
+          <p class="text-xs text-slate-600">Filtra por tu provincia en el Mapa y confirma cada trato cerrado para sumar reputación.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closeOnboarding(true); showTab('settings');" class="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold">Ir a Ajustes</button>
+        <button type="button" onclick="closeOnboarding(true); showTab('map');" class="py-2.5 px-3 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Ver Mapa de stock</button>
+      </div>
+      <button type="button" onclick="closeOnboarding(true)" class="w-full text-center text-[11px] text-slate-500 hover:text-slate-800 font-medium">No volver a mostrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  if (window.__NODOTCG_V414_STOREFRONT_SEO_ONBOARD__) return;
+  window.__NODOTCG_V414_STOREFRONT_SEO_ONBOARD__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function normalizeUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return 'https://' + raw;
+  }
+
+  function detectCat(l) {
+    if (typeof detectListingCategory === 'function') return detectListingCategory(l);
+    const cond = String(l?.condition || '').trim().toUpperCase();
+    const title = String(l?.title || '').toLowerCase();
+    if (cond === 'SEALED' || title.includes('[sellado')) return 'sealed';
+    if (/^(PSA|BGS|CGC|ACE|TAG|OTRA)\b/.test(cond)) return 'graded';
+    return 'raw';
+  }
+
+  // ---- 1. ONBOARDING 30s ----
+  window.openOnboardingModal = function() {
+    document.getElementById('onboardingModal')?.classList.remove('hidden');
+  };
+  window.closeOnboarding = function(markDone) {
+    document.getElementById('onboardingModal')?.classList.add('hidden');
+    if (markDone) {
+      try { localStorage.setItem('nodotcg_onboarding_done', '1'); } catch (_) {}
+    }
+  };
+
+  // Auto-open once for logged-in users missing province or WhatsApp
+  const origHydrate = window.hydrateUserProfile;
+  window.hydrateUserProfile = async function(user) {
+    if (typeof origHydrate === 'function') await origHydrate(user);
+    if (user && typeof currentProfile !== 'undefined' && currentProfile) {
+      const done = (() => { try { return localStorage.getItem('nodotcg_onboarding_done') === '1'; } catch (_) { return true; } })();
+      const needsSetup = !String(currentProfile.province || '').trim() || !String(currentProfile.whatsapp_phone || '').trim();
+      if (!done && needsSetup) {
+        setTimeout(() => window.openOnboardingModal(), 700);
+      }
+    }
+  };
+
+  // ---- 2. RICH SELLER MODAL STOREFRONT ----
+  const origOpenSellerProfile = window.openSellerProfile;
+  window.openSellerProfile = async function(sellerId, listingTitle = '', overridePhone = '') {
+    if (typeof origOpenSellerProfile === 'function') {
+      await origOpenSellerProfile(sellerId, listingTitle, overridePhone);
+    }
+    try {
+      const [{ data: prof }, { data: listings }] = await Promise.all([
+        sb.from('profiles').select('id, username, province, role, website_url, instagram_handle, store_maps_url, store_locations').eq('id', sellerId).maybeSingle(),
+        sb.from('marketplace_listings').select('id, condition, title, set_name').eq('seller_id', sellerId).in('status', ['active', 'reserved'])
+      ]);
+      if (!prof) return;
+
+      const metaEl = document.getElementById('sellerMeta');
+      if (!metaEl) return;
+
+      // Remove previous injected storefront box if reopening
+      document.getElementById('sellerRichStorefrontBox')?.remove();
+
+      const rawLocs = typeof window.parseSellerLocations === 'function'
+        ? window.parseSellerLocations(prof.store_locations, prof.store_maps_url)
+        : (Array.isArray(prof.store_locations) ? prof.store_locations : []);
+      const cleanLocs = rawLocs.map(loc => {
+        if (typeof loc === 'string') {
+          const parts = loc.split('|').map(x => x.trim());
+          return { label: parts[0] || 'Ubicación', url: parts[1] || '' };
+        }
+        return { label: String(loc?.label || loc?.name || 'Ubicación').trim(), url: String(loc?.url || loc?.maps_url || '').trim() };
+      }).filter(x => x.label || x.url);
+
+      const webUrl = normalizeUrl(prof.website_url);
+      const igHandle = String(prof.instagram_handle || '').replace(/^@/, '').trim();
+      const igUrl = igHandle ? `https://instagram.com/${encodeURIComponent(igHandle)}` : '';
+
+      const catCounts = { raw: 0, graded: 0, sealed: 0 };
+      (listings || []).forEach(l => { const c = detectCat(l); catCounts[c] = (catCounts[c] || 0) + 1; });
+
+      const pinSvg = `<svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>`;
+      const igSvg = `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`;
+
+      const boxHtml = `
+        <div id="sellerRichStorefrontBox" class="px-4 py-3 border-b border-slate-200 bg-slate-50/90 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 font-bold">Singles: ${catCounts.raw}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Slabs: ${catCounts.graded}</span>
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold">Sellado: ${catCounts.sealed}</span>
+            <div class="ml-auto flex flex-wrap items-center gap-1.5">
+              ${webUrl ? `<a href="${esc(webUrl)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 font-semibold">Web oficial ↗</a>` : ''}
+              ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white font-semibold hover:opacity-90">${igSvg}<span>@${esc(igHandle)}</span></a>` : ''}
+              <button type="button" onclick="shareSellerUrl('${sellerId}', '${esc(prof.username || 'Tienda')}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-semibold">Copiar enlace</button>
+            </div>
+          </div>
+          ${cleanLocs.length ? `
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${cleanLocs.map(loc => {
+                const lbl = esc(loc.label || 'Punto de venta');
+                const href = normalizeUrl(loc.url);
+                return href
+                  ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-red-500 hover:bg-red-50/40 font-semibold text-slate-900 transition">${pinSvg}<span>${lbl}</span></a>`
+                  : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-medium text-slate-700">${pinSvg}<span>${lbl}</span></span>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+      metaEl.insertAdjacentHTML('afterend', boxHtml);
+    } catch (_) {}
+  };
+
+  window.shareSellerUrl = async function(sellerId, sellerName) {
+    const url = `${window.location.origin}${window.location.pathname}?seller=${encodeURIComponent(sellerId)}`;
+    await navigator.clipboard.writeText(url).catch(() => {});
+    if (typeof toast === 'function') toast(`Enlace del escaparate de ${sellerName} copiado`);
+  };
+
+  // ---- 3. WHATSAPP SHARE BUTTON ON LISTING DETAIL ----
+  const origOpenDetail = window.openListingDetail;
+  window.openListingDetail = function(id) {
+    if (typeof origOpenDetail === 'function') origOpenDetail(id);
+    const l = (typeof marketListingsCache !== 'undefined' ? marketListingsCache : []).find(x => String(x.id) === String(id));
+    if (!l) return;
+    const shareBtn = document.getElementById('ldShareBtn');
+    if (!shareBtn) return;
+    document.getElementById('ldShareWaBtn')?.remove();
+    const url = `${window.location.origin}${window.location.pathname}?listing=${encodeURIComponent(l.id)}`;
+    const priceTxt = typeof formatListingPriceLabel === 'function' ? formatListingPriceLabel(l) : '';
+    const waText = encodeURIComponent(`Mira este anuncio en Nodo TCG: ${l.title} (${priceTxt})
+${url}`);
+    const waBtn = document.createElement('a');
+    waBtn.id = 'ldShareWaBtn';
+    waBtn.href = `https://wa.me/?text=${waText}`;
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener';
+    waBtn.className = 'px-3 py-2 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold text-xs hover:bg-emerald-100 transition inline-flex items-center';
+    waBtn.textContent = 'WhatsApp ↗';
+    shareBtn.insertAdjacentElement('afterend', waBtn);
+  };
+
+  // Deep-link support for ?seller= and ?map=
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const sellerId = params.get('seller');
+      const mapProv = params.get('map');
+      if (sellerId && typeof window.openSellerProfile === 'function') {
+        window.openSellerProfile(sellerId);
+      } else if (mapProv && typeof window.showTab === 'function') {
+        window.showTab('map');
+        setTimeout(() => {
+          if (typeof window.selectMapProvince === 'function') window.selectMapProvince(mapProv);
+        }, 500);
+      }
+    }, 900);
+  });
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V415_MOBILE_POLISH__) return;
+  window.__NODOTCG_V415_MOBILE_POLISH__ = true;
+
+  const origSyncNav = window.syncNavActive;
+  window.syncNavActive = function(tab) {
+    if (typeof origSyncNav === 'function') origSyncNav(tab);
+    document.querySelectorAll('.m-nav-btn').forEach(btn => {
+      const active = btn.dataset.mtab === tab;
+      btn.className = active
+        ? 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl bg-amber-300 text-slate-950 font-extrabold shadow-sm'
+        : 'm-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-200 font-medium hover:bg-white/10';
+    });
   };
 })();
 </script>
