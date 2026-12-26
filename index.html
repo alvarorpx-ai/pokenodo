@@ -8339,16 +8339,21 @@
     const avg = ratingObj ? ratingObj.avg : Number(p.rating_avg || 0);
     const cnt = ratingObj ? ratingObj.count : Number(p.rating_count || 0);
 
+    const pinSvg = `<svg class="w-3.5 h-3.5 text-red-600 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>`;
+    const linkSvg = `<svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-red-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
     const locsHtml = locs.length
-      ? `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+      ? `<div class="rounded-xl border border-slate-200 bg-slate-50/90 p-2.5 space-y-1.5">
            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Ubicaciones (${locs.length})</p>
-           <div class="flex flex-wrap gap-1.5">
+           <div class="flex flex-col gap-1.5">
              ${locs.map(loc => {
                const lbl = esc(loc.label || 'Punto de venta');
                const href = normalizeUrl(loc.url);
                return href
-                 ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-red-500 text-[11px] font-semibold text-slate-800">📍 ${lbl} ↗</a>`
-                 : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-700">📍 ${lbl}</span>`;
+                 ? `<a href="${esc(href)}" target="_blank" rel="noopener" title="Abrir en Maps" class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-red-500 hover:bg-red-50/40 text-xs font-semibold text-slate-900 transition">
+                      <span class="flex items-center gap-2 min-w-0 truncate">${pinSvg}<span class="truncate">${lbl}</span></span>
+                      <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 group-hover:text-red-600 shrink-0">${linkSvg}<span>Maps</span></span>
+                    </a>`
+                 : `<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700">${pinSvg}<span class="truncate">${lbl}</span></div>`;
              }).join('')}
            </div>
          </div>`
