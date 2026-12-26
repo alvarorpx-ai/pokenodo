@@ -8253,5 +8253,279 @@
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__NODOTCG_V408_SELLER_STOREFRONTS__) return;
+  window.__NODOTCG_V408_SELLER_STOREFRONTS__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  function normalizeUrl(url) {
+    const raw = String(url || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return 'https://' + raw;
+  }
+
+  function parseLocations(val, fallbackMapsUrl = '') {
+    let arr = [];
+    if (Array.isArray(val)) {
+      arr = val;
+    } else if (typeof val === 'string' && val.trim()) {
+      try {
+        const parsed = JSON.parse(val);
+        if (Array.isArray(parsed)) arr = parsed;
+      } catch (_) {
+        arr = val.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+          const parts = line.split('|').map(x => x.trim());
+          return { label: parts[0] || 'Ubicación', url: parts[1] || '' };
+        });
+      }
+    }
+    if (!arr.length && fallbackMapsUrl) {
+      arr = [{ label: 'Ver en Maps', url: fallbackMapsUrl }];
+    }
+    return arr.filter(x => x && (x.label || x.url));
+  }
+  window.parseSellerLocations = parseLocations;
+
+  function renderStarRating(avg, count) {
+    const val = Number(avg || 0);
+    const cnt = Number(count || 0);
+    if (!cnt || val <= 0) {
+      return '<div class="text-xs font-extrabold text-amber-600">Nueva</div><div class="text-[10px] text-slate-400">0 reseñas</div>';
+    }
+    const clamped = Math.max(0, Math.min(5, val));
+    const rounded = Math.round(clamped);
+    const stars = '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
+    return `<div class="text-xs font-extrabold text-amber-500 tracking-tight" title="${clamped.toFixed(2)} / 5">${stars}</div><div class="text-[10px] font-semibold text-slate-700">${clamped.toFixed(1)}/5 (${cnt})</div>`;
+  }
+  window.renderStarRating = renderStarRating;
+
+  async function computeApprovedRatingsMap() {
+    const map = new Map();
+    try {
+      const { data, error } = await sb
+        .from('trade_confirmations')
+        .select('seller_id, rating')
+        .eq('status', 'confirmed')
+        .eq('review_status', 'approved')
+        .not('rating', 'is', null)
+        .limit(2000);
+      if (!error && Array.isArray(data)) {
+        const acc = new Map();
+        data.forEach(r => {
+          const k = String(r.seller_id || '');
+          if (!k) return;
+          const cur = acc.get(k) || { sum: 0, count: 0 };
+          cur.sum += Number(r.rating || 0);
+          cur.count += 1;
+          acc.set(k, cur);
+        });
+        acc.forEach((v, k) => map.set(k, { avg: v.count ? v.sum / v.count : 0, count: v.count }));
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  window.renderVerifiedStoreCard = function(p, pubCnt, tradesCnt, ratingObj, isStoreCard = true) {
+    const locs = parseLocations(p.store_locations, p.store_maps_url);
+    const webUrl = normalizeUrl(p.website_url);
+    const igHandle = String(p.instagram_handle || '').replace(/^@/, '').trim();
+    const igUrl = igHandle ? `https://instagram.com/${encodeURIComponent(igHandle)}` : '';
+    const avg = ratingObj ? ratingObj.avg : Number(p.rating_avg || 0);
+    const cnt = ratingObj ? ratingObj.count : Number(p.rating_count || 0);
+
+    const locsHtml = locs.length
+      ? `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Ubicaciones (${locs.length})</p>
+           <div class="flex flex-wrap gap-1.5">
+             ${locs.map(loc => {
+               const lbl = esc(loc.label || 'Punto de venta');
+               const href = normalizeUrl(loc.url);
+               return href
+                 ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-red-500 text-[11px] font-semibold text-slate-800">📍 ${lbl} ↗</a>`
+                 : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-700">📍 ${lbl}</span>`;
+             }).join('')}
+           </div>
+         </div>`
+      : '';
+
+    const webBtn = webUrl
+      ? `<a href="${esc(webUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-xs font-semibold">Web oficial ↗</a>`
+      : '';
+
+    return `
+      <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="px-4 py-2.5 bg-gradient-to-r from-slate-950 via-red-900 to-red-600 flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">${isStoreCard ? 'Tienda' : 'Seller'}</span>
+            ${igUrl ? `<a href="${esc(igUrl)}" target="_blank" rel="noopener" title="Instagram" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs font-bold">IG</a>` : ''}
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="flex items-center gap-3">
+              ${typeof window.getAvatarHtml === 'function' ? window.getAvatarHtml(p, 'w-12 h-12 text-base') : ''}
+              <div class="min-w-0">
+                <h3 class="text-base font-extrabold text-slate-900 truncate">${esc(p.username || 'Tienda')}</h3>
+                <p class="text-xs text-slate-500 truncate">${esc(p.province || 'España')}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 py-2 px-1">
+                <p class="text-[10px] font-bold text-slate-500 uppercase">Stock</p>
+                <p class="text-sm font-extrabold text-red-600">${pubCnt}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 py-2 px-1">
+                <p class="text-[10px] font-bold text-slate-500 uppercase">Tratos en Nodo TCG</p>
+                <p class="text-sm font-extrabold text-slate-900">${tradesCnt}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 py-2 px-1">
+                <p class="text-[10px] font-bold text-slate-500 uppercase">Nota</p>
+                ${renderStarRating(avg, cnt)}
+              </div>
+            </div>
+            ${locsHtml}
+          </div>
+        </div>
+        <div class="px-4 pb-4 pt-1 flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openSellerProfile('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold transition">Ver escaparate</button>
+          ${webBtn}
+        </div>
+      </div>
+    `;
+  };
+
+  window.saveOwnerSellerStorefront = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo owner puede configurar tiendas seller.');
+      return;
+    }
+    const websiteUrl = (document.getElementById(`uWeb_${userId}`)?.value || '').trim() || null;
+    const igHandle = (document.getElementById(`uIg_${userId}`)?.value || '').replace(/^@/, '').trim() || null;
+    const rawLocs = (document.getElementById(`uLocs_${userId}`)?.value || '').trim();
+    const locations = parseLocations(rawLocs, '');
+    const firstMaps = locations.find(x => x.url)?.url || (document.getElementById(`uMaps_${userId}`)?.value || '').trim() || null;
+
+    const payload = {
+      website_url: websiteUrl,
+      instagram_handle: igHandle,
+      store_locations: locations,
+      store_maps_url: firstMaps,
+      show_in_stores: Boolean(document.getElementById(`uShowStore_${userId}`)?.checked),
+      show_in_verified: Boolean(document.getElementById(`uShowVer_${userId}`)?.checked),
+      show_in_top: Boolean(document.getElementById(`uShowTop_${userId}`)?.checked),
+      tier_override: (document.getElementById(`uTierOvr_${userId}`)?.value || '').trim() || null
+    };
+
+    let { data, error } = await sb.from('profiles').update(payload).eq('id', userId).select('*').maybeSingle();
+    if (error && /(website_url|store_locations|instagram_handle|show_in_top)/i.test(error.message || '')) {
+      const fbPayload = {
+        store_maps_url: firstMaps,
+        show_in_stores: payload.show_in_stores,
+        show_in_verified: payload.show_in_verified,
+        tier_override: payload.tier_override
+      };
+      const fb = await sb.from('profiles').update(fbPayload).eq('id', userId).select('*').maybeSingle();
+      data = fb.data;
+      error = fb.error;
+      if (!error && typeof toast === 'function') {
+        toast('Guardado parcial. Ejecuta nodotcg_v4_08_seller_storefronts.sql para web y múltiples ubicaciones.');
+      }
+    }
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar: ' + error.message);
+      return;
+    }
+    if (window._ownerUsersCache && data) {
+      window._ownerUsersCache = window._ownerUsersCache.map(u => String(u.id) === String(userId) ? { ...u, ...data } : u);
+    }
+    if (typeof toast === 'function') toast('Ficha de tienda / seller actualizada');
+  };
+
+  // Enhance loadStoresAndVerifiedSellers to use the new storefront cards & live star ratings
+  const origLoadStores = window.loadStoresAndVerifiedSellers;
+  window.loadStoresAndVerifiedSellers = async function() {
+    if (typeof origLoadStores === 'function') {
+      await origLoadStores().catch(() => {});
+    }
+    const storesGrid = document.getElementById('storesGrid');
+    if (!storesGrid) return;
+
+    const [{ data: profs }, { data: listings }, ratingsMap] = await Promise.all([
+      sb.from('profiles')
+        .select('id, username, province, role, total_trades, rating_avg, rating_count, website_url, instagram_handle, store_maps_url, store_locations, show_in_stores, show_in_verified, avatar_url, is_banned')
+        .limit(300),
+      sb.from('marketplace_listings')
+        .select('seller_id, status')
+        .in('status', ['active', 'reserved'])
+        .limit(1500),
+      computeApprovedRatingsMap()
+    ]);
+
+    const pubCounts = new Map();
+    (listings || []).forEach(l => {
+      if (l.seller_id) pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
+    });
+    const volMap = typeof fetchSellerVolumeMap === 'function' ? await fetchSellerVolumeMap() : new Map();
+
+    const stores = (profs || []).filter(p => p.is_banned !== true && (p.show_in_stores === true || p.role === 'seller'));
+    const inviteCard = `
+      <div class="rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-4 flex flex-col justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-300 text-slate-950">Tiendas & Vending</span>
+          <h3 class="text-base font-bold text-slate-900 mt-1.5">¿Tienes tienda o máquinas?</h3>
+          <p class="text-xs text-slate-600">Configura tu web oficial, múltiples ubicaciones y reseñas verificadas en Nodo TCG.</p>
+        </div>
+        <button type="button" onclick="showTab('contact')" class="self-start px-3 py-1.5 rounded-lg bg-slate-950 text-white text-xs font-semibold hover:bg-slate-800">Solicitar alta</button>
+      </div>
+    `;
+
+    storesGrid.innerHTML = inviteCard + stores.map(p => {
+      const st = volMap.get(String(p.id)) || {};
+      const tradesCnt = Math.max(Number(p.total_trades || 0), Number(st.confirmed_trades || 0));
+      const pubCnt = pubCounts.get(String(p.id)) || 0;
+      const rObj = ratingsMap.get(String(p.id)) || { avg: Number(p.rating_avg || 0), count: Number(p.rating_count || 0) };
+      return window.renderVerifiedStoreCard(p, pubCnt, tradesCnt, rObj, true);
+    }).join('');
+  };
+
+  // Add quick seller storefront fields inside Owner Users table when rendered
+  const origRenderOwnerUsers = window.renderOwnerUsersPage;
+  window.renderOwnerUsersPage = function() {
+    if (typeof origRenderOwnerUsers === 'function') origRenderOwnerUsers();
+    const body = document.getElementById('ownerUsersBody');
+    if (!body || typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
+    const raw = window._ownerUsersCache || [];
+    const rows = Array.from(body.querySelectorAll('tr'));
+    rows.forEach(tr => {
+      const saveBtn = tr.querySelector('button[onclick^="saveOwnerUserRow"]');
+      if (!saveBtn) return;
+      const m = saveBtn.getAttribute('onclick').match(/saveOwnerUserRow\('([^']+)'\)/);
+      if (!m) return;
+      const uid = m[1];
+      const u = raw.find(x => String(x.id) === String(uid));
+      if (!u) return;
+      const visCell = tr.children[5];
+      if (!visCell || visCell.dataset.v408Done) return;
+      visCell.dataset.v408Done = '1';
+      const locsText = parseLocations(u.store_locations, u.store_maps_url)
+        .map(x => `${x.label || 'Ubicación'}${x.url ? ' | ' + x.url : ''}`)
+        .join('\n');
+      visCell.insertAdjacentHTML('beforeend', `
+        <div class="mt-2 pt-2 border-t border-slate-200 space-y-1">
+          <input id="uWeb_${uid}" type="text" value="${esc(u.website_url || '')}" placeholder="Web oficial (https://...)" class="w-56 px-2 py-0.5 rounded border border-slate-300 text-[11px] bg-white" />
+          <input id="uIg_${uid}" type="text" value="${esc(u.instagram_handle || '')}" placeholder="Instagram (@usuario)" class="w-56 px-2 py-0.5 rounded border border-slate-300 text-[11px] bg-white" />
+          <textarea id="uLocs_${uid}" rows="2" placeholder="Ubicaciones (1 por línea: Nombre | URL Maps)" class="w-56 px-2 py-1 rounded border border-slate-300 text-[11px] bg-white">${esc(locsText)}</textarea>
+          <button type="button" onclick="saveOwnerSellerStorefront('${uid}')" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold">Guardar ficha tienda</button>
+        </div>
+      `);
+    });
+  };
+})();
+</script>
+
 </body>
 </html>
