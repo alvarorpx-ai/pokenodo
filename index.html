@@ -744,14 +744,14 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
       <h3 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">Panel Simplificado (5 Áreas)</h3>
-      <p class="text-xs text-slate-500">Gestiona usuarios, anuncios, aprobación previa, ventas/CSV y auditoría sin duplicidades.</p>
+      <p class="text-xs text-slate-500">Gestiona usuarios, visibilidad de tiendas/sellers, anuncios, aprobación previa, ventas/CSV y auditoría.</p>
     </div>
     <div class="flex items-center gap-2">
       <button type="button" onclick="ownerRefreshActive()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Sincronizar</button>
       <button type="button" onclick="ownerToggleAllSections(true)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Ver todo</button>
     </div>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
     <button type="button" data-owner-tile="ownerUsersSection" onclick="ownerOpenArea('users')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Usuarios y Acceso</span>
@@ -759,6 +759,15 @@
       </div>
       <p class="text-[11px] text-slate-500">Perfiles, baneos y árbol de invitaciones</p>
     </button>
+
+    <button type="button" data-owner-tile="ownerStorefrontsSection" onclick="ownerOpenModule('ownerStorefrontsSection')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-amber-500 hover:bg-amber-50/40 p-3.5 text-left space-y-1 transition">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-900">Visibilidad Tiendas y Sellers</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Fichas</span>
+      </div>
+      <p class="text-[11px] text-slate-500">Web, Instagram, ubicaciones y escaparate</p>
+    </button>
+
 
     <button type="button" data-owner-tile="ownerUserListingsSection" onclick="ownerOpenArea('catalog')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
@@ -925,18 +934,47 @@
         </div>
         <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
               <tr>
                 <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Email</th>
                 <th class="px-4 py-3">Teléfono</th>
                 <th class="px-4 py-3">Provincia</th>
+                <th class="px-4 py-3">Productos</th>
                 <th class="px-4 py-3">Tratos</th>
                 <th class="px-4 py-3">Nivel</th>
-                <th class="px-4 py-3">Visibilidad y Maps</th>
                 <th class="px-4 py-3 text-right">Rol</th>
               </tr>
             </thead>
             <tbody id="ownerUsersBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+
+      <div id="ownerStorefrontsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Visibilidad de Tiendas y Vendedores (Owner)</h3>
+            <p class="text-xs text-slate-500">Configura escaparate, web oficial, Instagram, ubicaciones (múltiples máquinas/locales) y nivel.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="ownerStorefrontsSearch" type="text" oninput="window.renderOwnerStorefrontsSection()" placeholder="Buscar tienda o seller..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white" />
+            <button type="button" onclick="loadOwnerStorefronts()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th class="px-4 py-3">Usuario / Rol</th>
+                <th class="px-4 py-3">Visibilidad</th>
+                <th class="px-4 py-3">Web, IG y Maps</th>
+                <th class="px-4 py-3">Ubicaciones (1 por línea)</th>
+                <th class="px-4 py-3 text-right">Nivel y Guardar</th>
+              </tr>
+            </thead>
+            <tbody id="ownerStorefrontsBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -8528,6 +8566,239 @@
         </div>
       `);
     });
+  };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V411_PANEL_SPLIT__) return;
+  window.__NODOTCG_V411_PANEL_SPLIT__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  const origOwnerOpenModule = window.ownerOpenModule;
+  window.ownerOpenModule = function(targetId) {
+    const sfEl = document.getElementById('ownerStorefrontsSection');
+    if (sfEl) sfEl.classList.toggle('hidden', targetId !== 'ownerStorefrontsSection');
+    if (typeof origOwnerOpenModule === 'function') origOwnerOpenModule(targetId);
+    if (targetId === 'ownerStorefrontsSection') window.loadOwnerStorefronts();
+  };
+
+  window.loadOwnerStorefronts = async function() {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
+    let { data, error } = await sb
+      .from('profiles')
+      .select('id, username, province, role, total_trades, rating_avg, rating_count, website_url, instagram_handle, store_maps_url, store_locations, show_in_stores, show_in_verified, show_in_top, tier_override, avatar_url, is_banned, created_at')
+      .limit(300);
+    if (error) {
+      const fb = await sb.from('profiles').select('*').limit(300);
+      data = fb.data || [];
+    }
+    window._ownerStorefrontsCache = (data || []).filter(u => u.is_banned !== true);
+    if (typeof fetchSellerVolumeMap === 'function') {
+      window._ownerVolMap = await fetchSellerVolumeMap();
+    }
+    window.renderOwnerStorefrontsSection();
+  };
+
+  window.renderOwnerStorefrontsSection = function() {
+    const body = document.getElementById('ownerStorefrontsBody');
+    if (!body) return;
+    const q = (document.getElementById('ownerStorefrontsSearch')?.value || '').trim().toLowerCase();
+    const list = (window._ownerStorefrontsCache || [])
+      .filter(u => {
+        if (!q) return true;
+        return `${u.username || ''} ${u.province || ''} ${u.role || ''}`.toLowerCase().includes(q);
+      })
+      .sort((a, b) => {
+        const aScore = (a.show_in_stores ? 4 : 0) + (a.role === 'seller' ? 2 : 0) + (a.show_in_verified ? 1 : 0);
+        const bScore = (b.show_in_stores ? 4 : 0) + (b.role === 'seller' ? 2 : 0) + (b.show_in_verified ? 1 : 0);
+        return bScore - aScore || String(a.username || '').localeCompare(String(b.username || ''));
+      });
+
+    const parseLocs = typeof window.parseSellerLocations === 'function'
+      ? window.parseSellerLocations
+      : (v) => Array.isArray(v) ? v : [];
+
+    body.innerHTML = list.length ? list.map(u => {
+      const locsText = parseLocs(u.store_locations, u.store_maps_url)
+        .map(x => `${x.label || 'Ubicación'}${x.url ? ' | ' + x.url : ''}`)
+        .join('\n');
+      return `
+        <tr>
+          <td class="px-4 py-3 align-top">
+            <div class="flex items-center gap-2.5">
+              ${typeof window.getAvatarHtml === 'function' ? window.getAvatarHtml(u, 'w-9 h-9 text-xs') : ''}
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${esc(u.username || u.id)}</p>
+                <p class="text-[11px] text-slate-500">${esc(u.role || 'user')} · ${esc(u.province || '—')}</p>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 align-top text-xs space-y-1.5 whitespace-nowrap">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="uShowStore_${u.id}" type="checkbox" ${u.show_in_stores === true ? 'checked' : ''} /><span>Tiendas</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="uShowVer_${u.id}" type="checkbox" ${u.show_in_verified === true ? 'checked' : ''} /><span>Vendedores</span></label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="uShowTop_${u.id}" type="checkbox" ${u.show_in_top !== false ? 'checked' : ''} /><span>Top</span></label>
+          </td>
+          <td class="px-4 py-3 align-top space-y-1.5">
+            <input id="uWeb_${u.id}" type="text" value="${esc(u.website_url || '')}" placeholder="Web oficial (https://...)" class="w-56 px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white" />
+            <input id="uIg_${u.id}" type="text" value="${esc(u.instagram_handle || '')}" placeholder="Instagram (@usuario)" class="w-56 px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white" />
+            <input id="uMaps_${u.id}" type="text" value="${esc(u.store_maps_url || '')}" placeholder="URL Google Maps principal" class="w-56 px-2.5 py-1 rounded-lg border border-slate-300 text-xs bg-white" />
+          </td>
+          <td class="px-4 py-3 align-top">
+            <textarea id="uLocs_${u.id}" rows="3" placeholder="CC Aqua | https://maps.app.goo.gl/...&#10;Vending Centro | https://..." class="w-64 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">${esc(locsText)}</textarea>
+          </td>
+          <td class="px-4 py-3 align-top text-right space-y-2 whitespace-nowrap">
+            <select id="uTierOvr_${u.id}" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="" ${!u.tier_override ? 'selected' : ''}>Nivel: Auto</option>
+              <option value="bronze" ${u.tier_override === 'bronze' ? 'selected' : ''}>Bronce</option>
+              <option value="silver" ${u.tier_override === 'silver' ? 'selected' : ''}>Plata</option>
+              <option value="gold" ${u.tier_override === 'gold' ? 'selected' : ''}>Oro</option>
+              <option value="platinum" ${u.tier_override === 'platinum' ? 'selected' : ''}>Platino</option>
+            </select>
+            <div>
+              <button type="button" onclick="saveOwnerSellerStorefront('${u.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Guardar ficha</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-slate-500">Sin resultados.</td></tr>';
+  };
+
+  window.loadOwnerUsers = async function() {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
+    let { data, error } = await sb
+      .from('profiles')
+      .select('id, username, email, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, tier_override, avatar_url, created_at')
+      .order('created_at', { ascending: false, nullsFirst: false })
+      .limit(300);
+    if (error) {
+      const fb = await sb
+        .from('profiles')
+        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, tier_override, avatar_url, created_at')
+        .limit(300);
+      data = fb.data || [];
+    }
+    const all = data || [];
+    window._ownerUsersCache = all.filter(u => u.is_banned !== true);
+    const bannedUsers = all.filter(u => u.is_banned === true);
+    const bannedBody = document.getElementById('ownerBannedUsersBody');
+    if (bannedBody) {
+      bannedBody.innerHTML = bannedUsers.length ? bannedUsers.map(u => `
+        <tr>
+          <td class="px-4 py-2.5 font-medium text-red-700">${esc(u.username || u.id)}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${esc(u.province || '—')}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-700">${esc(u.ban_reason || 'Suspendida')}</td>
+          <td class="px-4 py-2.5 text-right"><button type="button" onclick="unbanUser('${u.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Desbanear</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">No hay usuarios baneados.</td></tr>';
+    }
+
+    const [{ data: listings }, volMap] = await Promise.all([
+      sb.from('marketplace_listings').select('seller_id, status').in('status', ['active', 'reserved']).limit(2000),
+      typeof fetchSellerVolumeMap === 'function' ? fetchSellerVolumeMap() : Promise.resolve(new Map())
+    ]);
+    const pubCounts = new Map();
+    (listings || []).forEach(l => {
+      if (l.seller_id) pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
+    });
+    window._ownerPubCounts = pubCounts;
+    window._ownerVolMap = volMap;
+    window.renderOwnerUsersPage();
+  };
+
+  window.renderOwnerUsersPage = function() {
+    const body = document.getElementById('ownerUsersBody');
+    if (!body) return;
+    const raw = window._ownerUsersCache || [];
+    const q = (document.getElementById('ownerUsersSearch')?.value || '').trim().toLowerCase();
+    const roleFlt = document.getElementById('ownerUsersRoleFilter')?.value || 'all';
+    const sortBy = document.getElementById('ownerUsersSort')?.value || 'recent';
+    const volMap = window._ownerVolMap || new Map();
+    const pubCounts = window._ownerPubCounts || new Map();
+
+    let filtered = raw.filter(u => {
+      if (roleFlt !== 'all' && u.role !== roleFlt) return false;
+      if (q) {
+        const hay = `${u.username || ''} ${u.email || ''} ${u.province || ''} ${u.whatsapp_phone || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (sortBy === 'username') filtered.sort((a, b) => String(a.username || '').localeCompare(String(b.username || '')));
+    else if (sortBy === 'trades') filtered.sort((a, b) => Number(b.total_trades || 0) - Number(a.total_trades || 0));
+    else filtered.sort((a, b) => (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0));
+
+    const pageSize = window._ownerUsersPageSize || 12;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    window._ownerUsersPage = Math.min(totalPages, Math.max(1, window._ownerUsersPage || 1));
+    const rows = filtered.slice((window._ownerUsersPage - 1) * pageSize, window._ownerUsersPage * pageSize);
+
+    body.innerHTML = rows.map(u => {
+      const st = volMap.get(String(u.id)) || {};
+      const trades = Math.max(Number(u.total_trades ?? 0), Number(st.confirmed_trades || 0));
+      const pubCnt = pubCounts.get(String(u.id)) || 0;
+      const tier = typeof window.computeSellerTier === 'function'
+        ? window.computeSellerTier(st.volume_eur || 0, trades, st.rating_avg || 0, st.approved_reviews || 0, u.tier_override)
+        : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
+      const cleanWa = String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
+      const displayWa = cleanWa ? cleanWa.replace(/^34(?=[0-9]{9}$)/, '') : '';
+      const phoneCell = cleanWa
+        ? `<span class="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 font-mono text-xs text-emerald-800">${esc(displayWa)}</span>`
+        : `<span class="text-xs text-slate-400">No verificado</span>`;
+      const createdTxt = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES') : '';
+      return `
+        <tr>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="flex items-center gap-2.5">
+              ${typeof window.getAvatarHtml === 'function' ? window.getAvatarHtml(u, 'w-9 h-9 text-xs') : ''}
+              <div>
+                <p class="font-bold text-slate-900 leading-tight">${esc(u.username || u.id)}</p>
+                ${createdTxt ? `<p class="text-[11px] text-slate-500">Alta: ${esc(createdTxt)}</p>` : ''}
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-700">${esc(u.email || '—')}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${phoneCell}</td>
+          <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${esc(u.province || '—')}</td>
+          <td class="px-4 py-3 text-xs font-extrabold text-red-600 whitespace-nowrap">${pubCnt}</td>
+          <td class="px-4 py-3 text-xs font-semibold text-slate-900 whitespace-nowrap">${trades}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs bg-white">
+              <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
+              <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
+              <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
+              <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
+              <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
+            </select>
+            ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${esc(u.username || u.id)}')" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear</button>` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    let pager = document.getElementById('ownerUsersPager');
+    if (!pager && body.closest('table')) {
+      pager = document.createElement('div');
+      pager.id = 'ownerUsersPager';
+      pager.className = 'flex items-center justify-between text-xs text-slate-600 pt-2';
+      body.closest('table').parentElement.appendChild(pager);
+    }
+    if (pager) {
+      pager.innerHTML = `
+        <span>Página ${window._ownerUsersPage} de ${totalPages} (${filtered.length} usuarios)</span>
+        <div class="flex gap-1.5">
+          <button type="button" ${window._ownerUsersPage <= 1 ? 'disabled' : ''} onclick="window._ownerUsersPage--; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Anterior</button>
+          <button type="button" ${window._ownerUsersPage >= totalPages ? 'disabled' : ''} onclick="window._ownerUsersPage++; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
+        </div>
+      `;
+    }
   };
 })();
 </script>
