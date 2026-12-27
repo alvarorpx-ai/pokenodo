@@ -10071,6 +10071,163 @@ ${url}`);
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__NODOTCG_V426_SEPARATE_BADGES_BANNER__) return;
+  window.__NODOTCG_V426_SEPARATE_BADGES_BANNER__ = true;
+
+  // 1) Desacoplar insignia "Tienda física" de la visibilidad en el escaparate ("show_in_stores")
+  //    Al destildar Tienda física en Gestión de Insignias, NO se toca show_in_stores.
+  window.saveUserBadges = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
+      return;
+    }
+    const isVer = Boolean(document.getElementById(`badgeVer_${userId}`)?.checked);
+    const isStore = Boolean(document.getElementById(`badgeStore_${userId}`)?.checked);
+    const isVend = Boolean(document.getElementById(`badgeVend_${userId}`)?.checked);
+
+    const payload = {
+      is_verified_seller: isVer,
+      safe_shipping: isVer,
+      is_physical_store: isStore,
+      has_vending_machine: isVend
+    };
+
+    let { error } = await sb.from('profiles').update(payload).eq('id', userId);
+    if (error) {
+      const fallback = {
+        is_physical_store: isStore,
+        safe_shipping: isVer
+      };
+      const fb = await sb.from('profiles').update(fallback).eq('id', userId);
+      error = fb.error;
+    }
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar insignias: ' + error.message);
+      return;
+    }
+
+    const prevList = window._ownerBadgesUsersCache || [];
+    const updatedList = prevList.map(u => {
+      if (String(u.id) !== String(userId)) return u;
+      const next = { ...u, ...payload };
+      if (!isVer) {
+        next.is_verified_seller = false;
+        next.safe_shipping = false;
+        if (next.role === 'verified_seller') next.role = 'seller';
+      }
+      if (!isStore) {
+        next.is_physical_store = false;
+      }
+      if (!isVend) {
+        next.has_vending_machine = false;
+      }
+      return next;
+    });
+
+    window._ownerBadgesUsersCache = updatedList;
+    window._verifiedSellersCache = updatedList;
+
+    if (typeof window.renderOwnerBadgesSection === 'function') {
+      window.renderOwnerBadgesSection();
+    }
+    if (typeof window.loadStoresAndVerifiedSellers === 'function') {
+      window.loadStoresAndVerifiedSellers().catch(() => {});
+    }
+    setTimeout(repairStorePokeballBanner, 120);
+    if (typeof toast === 'function') toast('Insignias guardadas (visibilidad de tiendas intacta)');
+  };
+
+  // 2) Reparar el banner de las tarjetas de Tiendas:
+  //    - Quitar el fondo amarillo sólido que tapa las Pokéballs
+  //    - Mantener el fondo oscuro con Pokéballs (.poke-pokeball-banner)
+  //    - Mostrar solo las insignias en una fila limpia sin desbordar ni cortarse
+  function repairStorePokeballBanner() {
+    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    const byId = new Map(cache.map(u => [String(u.id), u]));
+    const grid = document.getElementById('storesGrid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.children).filter(card =>
+      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
+    );
+
+    cards.forEach(card => {
+      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      if (!btn) return;
+      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
+      const uid = m ? m[1] : '';
+      const prof = byId.get(uid);
+
+      const banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
+      if (banner) {
+        banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
+        banner.classList.add('poke-pokeball-banner');
+        banner.style.setProperty('background-color', '#0b1020', 'important');
+        banner.style.setProperty('background-image', 'url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ef4444' stroke-opacity='0.34' stroke-width='2.2'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Cline x1='12' y1='32' x2='52' y2='32'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%230b1020'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(115deg, rgba(11,16,32,0.92) 0%, rgba(17,24,39,0.88) 55%, rgba(127,29,29,0.92) 100%)', 'important');
+        banner.style.setProperty('background-size', '56px 56px, cover', 'important');
+        banner.style.setProperty('background-position', '8px -6px, center', 'important');
+        banner.style.minHeight = '48px';
+        banner.style.height = 'auto';
+        banner.style.padding = '8px 12px';
+        banner.style.display = 'flex';
+        banner.style.alignItems = 'center';
+        banner.style.justifyContent = 'space-between';
+        banner.style.gap = '8px';
+        banner.style.overflow = 'visible';
+
+        // Limpiar fondos amarillos heredados en hijos directos salvo el icono de IG
+        Array.from(banner.children).forEach(ch => {
+          if (ch.tagName === 'A' && ch.querySelector('svg')) return;
+          ch.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400');
+          ch.style.background = 'transparent';
+          ch.style.backgroundColor = 'transparent';
+          ch.style.maxWidth = 'calc(100% - 48px)';
+          ch.style.flex = '1 1 auto';
+          ch.style.display = 'flex';
+          ch.style.flexWrap = 'wrap';
+          ch.style.alignItems = 'center';
+          ch.style.gap = '5px';
+        });
+
+        if (prof) {
+          const pills = [];
+          if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
+            pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
+          }
+          if (prof.is_physical_store || prof.show_in_stores) {
+            pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
+          }
+          if (prof.has_vending_machine) {
+            pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
+          }
+          if (!pills.length) {
+            pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow">Tienda física</span>');
+          }
+          const leftBox = banner.firstElementChild;
+          if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
+            leftBox.innerHTML = pills.join('');
+          }
+        }
+      }
+    });
+  }
+
+  const storesEl = document.getElementById('storesGrid');
+  if (storesEl) {
+    let t = null;
+    const mo = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(repairStorePokeballBanner, 90);
+    });
+    mo.observe(storesEl, { childList: true, subtree: true });
+  }
+
+  setTimeout(repairStorePokeballBanner, 300);
+})();
+</script>
+
 </body>
 </html>
-
