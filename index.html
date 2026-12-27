@@ -10021,5 +10021,199 @@ ${url}`);
 })();
 </script>
 
+
+
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V435_BADGES_INDEPENDENT__) return;
+  window.__NODOTCG_V435_BADGES_INDEPENDENT__ = true;
+
+  function badgeFlags(u) {
+    return {
+      isVer: Boolean(u && (u.is_verified_seller === true || u.safe_shipping === true || u.role === 'verified_seller')),
+      isStore: Boolean(u && u.is_physical_store === true),
+      isVend: Boolean(u && u.has_vending_machine === true)
+    };
+  }
+
+  function renderBannerPills(prof) {
+    var f = badgeFlags(prof);
+    var pills = [];
+    if (f.isVer) {
+      pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
+    }
+    if (f.isStore) {
+      pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
+    }
+    if (f.isVend) {
+      pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
+    }
+    return pills.join('');
+  }
+
+  function paintAllStoreBanners() {
+    var grid = document.getElementById('storesGrid');
+    if (!grid) return;
+    var cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    var byId = new Map(cache.map(function(u) { return [String(u.id), u]; }));
+
+    Array.from(grid.children).forEach(function(card) {
+      if (card.classList.contains('border-dashed') || (card.textContent || '').includes('Solicitar alta')) return;
+      var btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      if (!btn) return;
+      var m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
+      var uid = m ? m[1] : '';
+      var prof = byId.get(uid);
+      if (!prof) return;
+
+      var banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
+      if (!banner) return;
+      var leftBox = banner.firstElementChild;
+      if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
+        leftBox.className = 'flex flex-wrap items-center gap-1.5 min-w-0 flex-1';
+        leftBox.style.background = 'transparent';
+        leftBox.innerHTML = renderBannerPills(prof);
+      }
+    });
+  }
+
+  window.renderOwnerBadgesSection = function() {
+    var body = document.getElementById('ownerBadgesBody');
+    if (!body) return;
+    var all = Array.isArray(window._ownerBadgesUsersCache) ? window._ownerBadgesUsersCache : [];
+    var q = String(document.getElementById('ownerBadgesSearch')?.value || '').trim().toLowerCase();
+    var flt = String(document.getElementById('ownerBadgesFilter')?.value || 'all');
+    var roleFlt = String(document.getElementById('ownerBadgesRoleFilter')?.value || 'all');
+
+    var rows = all.filter(function(u) {
+      var f = badgeFlags(u);
+      var cnt = (f.isVer ? 1 : 0) + (f.isStore ? 1 : 0) + (f.isVend ? 1 : 0);
+      if (roleFlt !== 'all' && String(u.role || 'user') !== roleFlt) return false;
+      if (flt === 'verified' && !f.isVer) return false;
+      if (flt === 'store' && !f.isStore) return false;
+      if (flt === 'vending' && !f.isVend) return false;
+      if (flt === 'multi' && cnt < 2) return false;
+      if (flt === 'none' && cnt > 0) return false;
+      if (q) {
+        var hay = [u.username, u.province, u.role].filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort(function(a, b) {
+      var fa = badgeFlags(a), fb = badgeFlags(b);
+      var ca = (fa.isVer ? 1 : 0) + (fa.isStore ? 1 : 0) + (fa.isVend ? 1 : 0);
+      var cb = (fb.isVer ? 1 : 0) + (fb.isStore ? 1 : 0) + (fb.isVend ? 1 : 0);
+      return (cb - ca) || String(a.username || '').localeCompare(String(b.username || ''));
+    });
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500 text-center">No hay usuarios en este filtro.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(function(u) {
+      var f = badgeFlags(u);
+      var pills = [];
+      if (u.role === 'owner') pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-300 text-slate-950">Dueño</span>');
+      if (f.isVer) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">Vendedor verificado</span>');
+      if (f.isStore) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Tienda física</span>');
+      if (f.isVend) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Máquina Expendedora</span>');
+      if (!pills.length) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Usuario registrado</span>');
+
+      var safeName = String(u.username || u.id).replace(/[&<>"']/g, function(m) {
+        return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+      });
+      var safeProv = String(u.province || '—').replace(/[&<>"']/g, function(m) {
+        return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+      });
+
+      return (
+        '<tr>' +
+          '<td class="px-4 py-2.5"><div class="font-bold text-slate-900">' + safeName + '</div><div class="text-[11px] text-slate-500">' + safeProv + ' · ' + (u.role || 'user') + '</div></td>' +
+          '<td class="px-4 py-2.5"><div class="flex flex-wrap gap-1">' + pills.join('') + '</div></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVer_' + u.id + '" type="checkbox" class="accent-emerald-600" ' + (f.isVer ? 'checked' : '') + ' /><span>Verificado</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeStore_' + u.id + '" type="checkbox" class="accent-amber-500" ' + (f.isStore ? 'checked' : '') + ' /><span>Tienda física</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVend_' + u.id + '" type="checkbox" class="accent-indigo-600" ' + (f.isVend ? 'checked' : '') + ' /><span>Máquina Expendedora</span></label></td>' +
+          '<td class="px-4 py-2.5 text-right"><button type="button" onclick="window.saveUserBadges(\'' + u.id + '\')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Guardar</button></td>' +
+        '</tr>'
+      );
+    }).join('');
+  };
+
+  window.saveUserBadges = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
+      return;
+    }
+    var isVer = Boolean(document.getElementById('badgeVer_' + userId)?.checked);
+    var isStore = Boolean(document.getElementById('badgeStore_' + userId)?.checked);
+    var isVend = Boolean(document.getElementById('badgeVend_' + userId)?.checked);
+
+    var existing =
+      (window._ownerBadgesUsersCache || []).find(function(u) { return String(u.id) === String(userId); }) ||
+      (window._verifiedSellersCache || []).find(function(u) { return String(u.id) === String(userId); }) ||
+      (window._ownerUsersCache || []).find(function(u) { return String(u.id) === String(userId); }) ||
+      {};
+
+    var payload = {
+      is_verified_seller: isVer,
+      safe_shipping: isVer,
+      is_physical_store: isStore,
+      has_vending_machine: isVend
+    };
+    if (!isVer && existing.role === 'verified_seller') {
+      payload.role = 'seller';
+    }
+
+    var res = await sb.from('profiles').update(payload).eq('id', userId).select('*').maybeSingle();
+    if (res.error) {
+      var fbPayload = { is_physical_store: isStore, safe_shipping: isVer };
+      if (payload.role) fbPayload.role = payload.role;
+      res = await sb.from('profiles').update(fbPayload).eq('id', userId).select('*').maybeSingle();
+    }
+    if (res.error) {
+      if (typeof toast === 'function') toast('Error al guardar insignias: ' + res.error.message);
+      return;
+    }
+
+    var merged = Object.assign({}, existing, res.data || {}, {
+      is_verified_seller: isVer,
+      safe_shipping: isVer,
+      is_physical_store: isStore,
+      has_vending_machine: isVend,
+      show_in_stores: existing.show_in_stores,
+      role: (payload.role || existing.role)
+    });
+
+    var applyState = function(list) {
+      return (list || []).map(function(u) {
+        return String(u.id) === String(userId) ? Object.assign({}, u, merged) : u;
+      });
+    };
+
+    window._ownerBadgesUsersCache = applyState(window._ownerBadgesUsersCache);
+    window._verifiedSellersCache = applyState(window._verifiedSellersCache);
+    window._ownerUsersCache = applyState(window._ownerUsersCache);
+
+    window.renderOwnerBadgesSection();
+    paintAllStoreBanners();
+
+    if (typeof toast === 'function') toast('Insignias guardadas');
+  };
+
+  var storesEl = document.getElementById('storesGrid');
+  if (storesEl) {
+    var t = null;
+    var mo = new MutationObserver(function() {
+      clearTimeout(t);
+      t = setTimeout(paintAllStoreBanners, 80);
+    });
+    mo.observe(storesEl, { childList: true, subtree: true });
+  }
+})();
+</script>
+
 </body>
 </html>
