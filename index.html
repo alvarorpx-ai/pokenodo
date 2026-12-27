@@ -266,7 +266,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.41</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.42</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -1632,17 +1632,6 @@
     </div>
   </div>
 
-      
-          <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('cardConfirmModal')" class="px-4 py-2 rounded-lg border border-zinc-700 text-slate-700 hover:bg-slate-100">Cancelar</button>
-          <button id="ccSubmitBtn" type="submit" class="flex-1 py-2 rounded-lg bg-brand-400 text-slate-950 font-semibold hover:bg-brand-500">Publicar en Mercadillo</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- MODAL PUBLICACIÓN MANUAL -->
   <div id="manualListingModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto my-auto p-5 space-y-4">
@@ -2081,7 +2070,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.41',
+      version: '4.42',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -2198,7 +2187,7 @@
       openModal('authModal');
     }
 
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
+    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('authEmail').value;
       const password = document.getElementById('authPassword').value;
@@ -3629,7 +3618,7 @@
       document.getElementById('ccPrice').value = refPrice > 0 ? (refPrice * mult).toFixed(2) : '';
     }
 
-    document.getElementById('cardConfirmForm').addEventListener('submit', async (e) => {
+    document.getElementById('cardConfirmForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!selectedCatalogCard) return;
       const imgUrl = getCardImage(selectedCatalogCard.image) || null;
@@ -3788,7 +3777,7 @@
       openModal('sealedListingModal');
     }
 
-    document.getElementById('gradedListingForm').addEventListener('submit', async (e) => {
+    document.getElementById('gradedListingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const upG = await uploadMultiPhotos('gPhotoFile', null);
       const photoUrl = upG.coverUrl;
@@ -3824,7 +3813,7 @@
       loadMarket(); loadMySales();
     });
 
-    document.getElementById('sealedListingForm').addEventListener('submit', async (e) => {
+    document.getElementById('sealedListingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const upS = await uploadMultiPhotos('sPhotoFile', null);
       const photoUrl = upS.coverUrl;
@@ -3875,7 +3864,7 @@
       openModal('manualListingModal');
     }
 
-    document.getElementById('manualListingForm').addEventListener('submit', async (e) => {
+    document.getElementById('manualListingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const upM = await uploadMultiPhotos('mPhotoFile', null);
       const photoUrl = upM.coverUrl;
@@ -5669,7 +5658,7 @@
       openModal('editListingModal');
     }
 
-    document.getElementById('editListingForm').addEventListener('submit', async (e) => {
+    document.getElementById('editListingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('eId').value;
       const updPayload = {
@@ -5883,7 +5872,7 @@
       body.innerHTML = (codes || []).map(c => `<tr><td class="px-4 py-3 font-mono text-brand-400">${c.code}</td><td class="px-4 py-3">${c.used_by ? 'Usado' : 'Disponible'}</td><td class="px-4 py-3 text-xs text-slate-600">${new Date(c.created_at).toLocaleDateString('es-ES')}</td><td class="px-4 py-3 text-right">${!c.used_by ? `<button onclick="copyCode('${c.code}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs">Copiar</button>` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Sin códigos aún.</td></tr>';
     }
 
-    document.getElementById('productForm').addEventListener('submit', async (e) => {
+    document.getElementById('productForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const { error } = await sb.from('store_products').insert({
         title: document.getElementById('pTitle').value,
