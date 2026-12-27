@@ -252,6 +252,43 @@
       }
     }
 
+  
+    /* Nodo TCG v4.47: 3D vinyl tactile polish across UI + clean URL routing */
+    .poke-panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.96) 100%);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .poke-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07), 0 2px 0 rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .poke-card:hover {
+      border-color: #dc2626;
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px rgba(15, 23, 42, 0.12), 0 3px 0 rgba(15, 23, 42, 0.12);
+    }
+    #tab-home .grid > button {
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08), 0 3px 0 rgba(15, 23, 42, 0.12);
+    }
+    #tab-home .grid > button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.14), 0 4px 0 rgba(15, 23, 42, 0.16);
+    }
+    #tab-home .grid > button:active {
+      transform: translateY(0);
+    }
+    button.bg-red-600, button.bg-slate-900, button.bg-indigo-600, button.bg-emerald-600 {
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.22);
+    }
+    button.bg-red-600:active, button.bg-slate-900:active, button.bg-indigo-600:active, button.bg-emerald-600:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+    }
+
   </style>
 </head>
 <body class="poke-theme min-h-screen pb-36 md:pb-10 font-sans">
@@ -304,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.46</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.47</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -2110,7 +2147,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.46',
+      version: '4.47',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -11368,6 +11405,111 @@ ${url}`);
       var res = origApply.apply(this, arguments);
       updateHubMarketSummary();
       return res;
+    };
+  }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V447_ROUTER_STOCK__) return;
+  window.__NODOTCG_V447_ROUTER_STOCK__ = true;
+
+  var VALID_TABS = ['home', 'collection', 'market', 'my_sales', 'stores', 'verified_sellers', 'map', 'contact', 'settings', 'owner'];
+  var _skipPushState = false;
+
+  function normalizeTab(t) {
+    if (!t) return 'home';
+    var clean = String(t).replace(/^#\/?/, '').split('?')[0].trim().toLowerCase();
+    if (clean === 'wishlist') return 'my_sales';
+    if (clean === 'top_sellers' || clean === 'store' || clean === 'suggestions') return 'market';
+    return VALID_TABS.indexOf(clean) !== -1 ? clean : 'home';
+  }
+
+  function updateUrlForTab(tab) {
+    if (_skipPushState) return;
+    try {
+      var targetHash = '#/' + tab;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ nodoTab: tab }, '', targetHash);
+      }
+    } catch (_) {}
+  }
+
+  // Wrap showTab so every section behaves like a real linkable route and supports mobile Back button
+  var prevShowTab = window.showTab;
+  window.showTab = function(tab) {
+    var norm = normalizeTab(tab);
+    if (typeof prevShowTab === 'function') {
+      prevShowTab.call(this, norm);
+    }
+    updateUrlForTab(norm);
+  };
+
+  // Seed initial history entry so pressing Back on mobile stays inside Nodo TCG
+  try {
+    var initTab = normalizeTab(window.location.hash || new URLSearchParams(window.location.search).get('tab') || 'home');
+    window.history.replaceState({ nodoTab: initTab }, '', '#/' + initTab);
+    if (initTab !== 'home') {
+      setTimeout(function() {
+        _skipPushState = true;
+        window.showTab(initTab);
+        _skipPushState = false;
+      }, 60);
+    }
+  } catch (_) {}
+
+  window.addEventListener('popstate', function(ev) {
+    var stateTab = ev.state && ev.state.nodoTab;
+    var nextTab = normalizeTab(stateTab || window.location.hash || 'home');
+    _skipPushState = true;
+    try {
+      if (typeof prevShowTab === 'function') prevShowTab.call(window, nextTab);
+    } catch (_) {}
+    _skipPushState = false;
+  });
+
+  // Reliable stock counter for #hubMarketSummary (uses cache + direct Supabase count fallback)
+  async function refreshHubMarketCount() {
+    var el = document.getElementById('hubMarketSummary');
+    if (!el) return;
+    var arr = Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [];
+    var cachedCount = arr.filter(function(l) {
+      return l && (l.status === 'active' || l.status === 'reserved' || !l.status);
+    }).length;
+
+    if (cachedCount > 0) {
+      el.textContent = cachedCount + (cachedCount === 1 ? ' producto en stock →' : ' productos en stock →');
+      return;
+    }
+
+    try {
+      if (typeof sb !== 'undefined' && sb && typeof sb.from === 'function') {
+        var res = await sb
+          .from('marketplace_listings')
+          .select('id', { count: 'exact', head: true })
+          .in('status', ['active', 'reserved']);
+        if (!res.error && typeof res.count === 'number') {
+          el.textContent = res.count + (res.count === 1 ? ' producto en stock →' : ' productos en stock →');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    el.textContent = cachedCount + (cachedCount === 1 ? ' producto en stock →' : ' productos en stock →');
+  }
+
+  refreshHubMarketCount();
+  setTimeout(refreshHubMarketCount, 1200);
+  setTimeout(refreshHubMarketCount, 3500);
+
+  var prevApplyFilters = window.applyMarketFilters;
+  if (typeof prevApplyFilters === 'function') {
+    window.applyMarketFilters = function() {
+      var out = prevApplyFilters.apply(this, arguments);
+      refreshHubMarketCount();
+      return out;
     };
   }
 })();
