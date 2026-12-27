@@ -893,7 +893,7 @@
       </div>
       <p class="text-[11px] text-slate-500">Control de ventas, tratos y descargas</p>
     </button>
-    <button type="button" data-owner-tile="ownerBadgesSection" onclick="ownerOpenModule('ownerBadgesSection')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
+    <button id="ownerBadgesTileBtn" type="button" data-owner-tile="ownerBadgesSection" onclick="window.openOwnerBadgesPanel ? window.openOwnerBadgesPanel() : ownerOpenModule(\'ownerBadgesSection\')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Insignias</span>
         <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Badges</span>
@@ -9774,12 +9774,113 @@ ${url}`);
 
 
 
+
+
+
 <script>
 (function() {
-  if (window.__NODOTCG_V427_CLEAN_FIX__) return;
-  window.__NODOTCG_V427_CLEAN_FIX__ = true;
+  if (window.__NODOTCG_V428_BADGES_OPEN__) return;
+  window.__NODOTCG_V428_BADGES_OPEN__ = true;
 
-  // 1) Destildar insignias NO toca show_in_stores (para que no desaparezcan de Tiendas)
+  const PANEL_IDS = [
+    'ownerUsersSection',
+    'ownerStorefrontsSection',
+    'ownerBadgesSection',
+    'staffSalesControlSection',
+    'ownerClosedTradesSection',
+    'staffInviteTreeSection',
+    'modReportsSection',
+    'modReviewsSection',
+    'ownerBannedUsersSection',
+    'ownerProductsSection',
+    'ownerAuditLogsSection',
+    'ownerHistoryLogsSection',
+    'ownerSuggestionsSection',
+    'ownerUserListingsSection',
+    'modPendingListingsSection'
+  ];
+
+  // Fallback local de loadOwnerBadgesSection si algún script previo no lo definió
+  if (typeof window.loadOwnerBadgesSection !== 'function') {
+    window.loadOwnerBadgesSection = async function() {
+      const body = document.getElementById('ownerBadgesBody');
+      if (!body || typeof sb === 'undefined') return;
+      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500">Cargando usuarios...</td></tr>';
+      try {
+        const { data, error } = await sb
+          .from('profiles')
+          .select('id, username, avatar_url, province, role, is_banned, is_physical_store, is_verified_seller, safe_shipping, show_in_stores, has_vending_machine')
+          .order('username', { ascending: true })
+          .limit(500);
+        const rows = (!error && Array.isArray(data)) ? data.filter(u => u.is_banned !== true) : [];
+        window._ownerBadgesUsersCache = rows;
+        window._verifiedSellersCache = rows;
+        if (typeof window.renderOwnerBadgesSection === 'function') {
+          window.renderOwnerBadgesSection();
+        } else {
+          body.innerHTML = rows.map(u => `
+            <tr>
+              <td class="px-4 py-2.5 font-bold text-slate-900">${String(u.username || u.id)}</td>
+              <td class="px-4 py-2.5 text-xs text-slate-500">${String(u.role || 'user')}</td>
+              <td class="px-4 py-2.5"><input id="badgeVer_${u.id}" type="checkbox" ${u.is_verified_seller || u.safe_shipping ? 'checked' : ''} /></td>
+              <td class="px-4 py-2.5"><input id="badgeStore_${u.id}" type="checkbox" ${u.is_physical_store ? 'checked' : ''} /></td>
+              <td class="px-4 py-2.5"><input id="badgeVend_${u.id}" type="checkbox" ${u.has_vending_machine ? 'checked' : ''} /></td>
+              <td class="px-4 py-2.5 text-right"><button type="button" onclick="window.saveUserBadges && window.saveUserBadges('${u.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Guardar</button></td>
+            </tr>
+          `).join('');
+        }
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="6" class="px-4 py-4 text-xs text-red-700">Error cargando insignias: ${String(err?.message || err)}</td></tr>`;
+      }
+    };
+  }
+
+  window.openOwnerBadgesPanel = function() {
+    // Asegurar pestaña Owner visible
+    document.querySelectorAll('section.tab-section').forEach(s => s.classList.add('hidden'));
+    const ownerTab = document.getElementById('tab-owner');
+    if (ownerTab) ownerTab.classList.remove('hidden');
+    if (typeof syncNavActive === 'function') syncNavActive('owner');
+
+    // Ocultar otros paneles de Owner y mostrar #ownerBadgesSection
+    PANEL_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBadgesSection') {
+        el.classList.remove('hidden');
+        el.style.display = '';
+        if (el.tagName === 'DETAILS') el.open = true;
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.owner-tile').forEach(t => {
+      const active = t.dataset.ownerTile === 'ownerBadgesSection';
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+
+    window._ownerActiveModule = 'ownerBadgesSection';
+    if (typeof window.loadOwnerBadgesSection === 'function') {
+      window.loadOwnerBadgesSection();
+    }
+    const sec = document.getElementById('ownerBadgesSection');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  // Delegación de clic en el launcher por si algún listener previo intercepta el botón
+  document.addEventListener('click', function(ev) {
+    const tile = ev.target && ev.target.closest ? ev.target.closest('[data-owner-tile="ownerBadgesSection"]') : null;
+    if (!tile) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    window.openOwnerBadgesPanel();
+  }, true);
+
+  // Guardar insignias sin tocar show_in_stores
   window.saveUserBadges = async function(userId) {
     if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
       if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
@@ -9830,90 +9931,8 @@ ${url}`);
     if (typeof window.loadStoresAndVerifiedSellers === 'function') {
       window.loadStoresAndVerifiedSellers().catch(function() {});
     }
-    setTimeout(repairStoreBanners, 120);
     if (typeof toast === 'function') toast('Insignias guardadas');
   };
-
-  // 2) Mantener el banner oscuro de Pokéballs en todas las tarjetas de Tiendas
-  //    y mostrar insignias limpias sin recortar "Máquina Expendedora"
-  function repairStoreBanners() {
-    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
-    const byId = new Map(cache.map(u => [String(u.id), u]));
-    const grid = document.getElementById('storesGrid');
-    if (!grid) return;
-
-    const cards = Array.from(grid.children).filter(card =>
-      !card.classList.contains('border-dashed') && !(card.textContent || '').includes('Solicitar alta')
-    );
-
-    cards.forEach(card => {
-      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
-      if (!btn) return;
-      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      const prof = byId.get(uid);
-
-      const banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
-      if (!banner) return;
-
-      banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
-      banner.classList.add('poke-pokeball-banner');
-      banner.style.setProperty('background-color', '#0b1020', 'important');
-      banner.style.setProperty('min-height', '48px', 'important');
-      banner.style.setProperty('height', 'auto', 'important');
-      banner.style.setProperty('padding', '8px 12px', 'important');
-      banner.style.setProperty('display', 'flex', 'important');
-      banner.style.setProperty('align-items', 'center', 'important');
-      banner.style.setProperty('justify-content', 'space-between', 'important');
-      banner.style.setProperty('gap', '8px', 'important');
-      banner.style.setProperty('overflow', 'visible', 'important');
-
-      Array.from(banner.children).forEach(ch => {
-        if (ch.tagName === 'A' && ch.querySelector('svg')) return;
-        ch.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400');
-        ch.style.background = 'transparent';
-        ch.style.backgroundColor = 'transparent';
-        ch.style.maxWidth = 'calc(100% - 48px)';
-        ch.style.flex = '1 1 auto';
-        ch.style.display = 'flex';
-        ch.style.flexWrap = 'wrap';
-        ch.style.alignItems = 'center';
-        ch.style.gap = '5px';
-      });
-
-      if (prof) {
-        const pills = [];
-        if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
-          pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
-        }
-        if (prof.is_physical_store || prof.show_in_stores) {
-          pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
-        }
-        if (prof.has_vending_machine) {
-          pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
-        }
-        if (!pills.length) {
-          pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow">Tienda física</span>');
-        }
-        const leftBox = banner.firstElementChild;
-        if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
-          leftBox.innerHTML = pills.join('');
-        }
-      }
-    });
-  }
-
-  const storesEl = document.getElementById('storesGrid');
-  if (storesEl) {
-    let t = null;
-    const mo = new MutationObserver(() => {
-      clearTimeout(t);
-      t = setTimeout(repairStoreBanners, 90);
-    });
-    mo.observe(storesEl, { childList: true, subtree: true });
-  }
-
-  setTimeout(repairStoreBanners, 300);
 })();
 </script>
 
