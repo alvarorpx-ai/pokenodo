@@ -341,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.49</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.50</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -2148,7 +2148,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.49',
+      version: '4.50',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -2265,58 +2265,7 @@
       openModal('authModal');
     }
 
-    document.getElementById('authForm')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value;
-      const password = document.getElementById('authPassword').value;
-      const username = document.getElementById('authUsername').value.trim();
-      const province = document.getElementById('authProvince').value;
-      const inviteCode = document.getElementById('authInvite').value.trim().toUpperCase();
-
-      if (authMode === 'signup') {
-        const { data: valid, error: valErr } = await sb.rpc('validate_invite_code', { p_code: inviteCode });
-        if (valErr || !valid) return toast('Código de invitación inválido o ya usado.');
-
-        const { data: signData, error } = await sb.auth.signUp({
-          email, password,
-          options: { data: { username }, emailRedirectTo: window.location.origin + window.location.pathname }
-        });
-        if (error) return toast('Error: ' + error.message);
-        if (signData.session) {
-          await sb.rpc('redeem_invite_code', { p_code: inviteCode });
-          if (province) await sb.from('profiles').update({ province }).eq('id', signData.user.id);
-        } else {
-          try {
-            window.localStorage.setItem('pokenodo_pending_invite', JSON.stringify({ code: inviteCode, province }));
-          } catch (_) {}
-        }
-        toast('Registro completado. Si requiere confirmación de email, canjeará el código al entrar.');
-      } else {
-        const { data: loginData, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          showDiag('Login fallido: ' + error.message);
-          return toast('Error al entrar: ' + error.message);
-        }
-        if (loginData?.user) {
-          currentUser = loginData.user;
-          try {
-            const rawPend = window.localStorage.getItem('pokenodo_pending_invite');
-            if (rawPend) {
-              const pend = JSON.parse(rawPend);
-              if (pend?.code) await sb.rpc('redeem_invite_code', { p_code: pend.code });
-              if (pend?.province) await sb.from('profiles').update({ province: pend.province }).eq('id', loginData.user.id);
-              window.localStorage.removeItem('pokenodo_pending_invite');
-            }
-          } catch (_) {}
-          await hydrateUserProfile(loginData.user);
-          renderAuthArea();
-        }
-        toast('Sesión iniciada');
-      }
-      closeModal('authModal');
-      await initSession();
-      setTimeout(() => { renderAuthArea(); loadMarket().catch(() => {}); }, 400);
-    });
+    window.__NODOTCG_ORIGINAL_AUTH_BOUND__ = true;
 
     async function logout() {
       await sb.auth.signOut();
@@ -11703,13 +11652,13 @@ ${url}`);
 </script>
 
 
+
+
+
 <script>
 (function() {
-  if (window.__NODOTCG_V449_AUTH_FIX__) return;
-  window.__NODOTCG_V449_AUTH_FIX__ = true;
-
-  var form = document.getElementById('authForm');
-  if (!form) return;
+  if (window.__NODOTCG_V450_AUTH_FIX__) return;
+  window.__NODOTCG_V450_AUTH_FIX__ = true;
 
   function setAuthError(msg) {
     var box = document.getElementById('authErrorBox');
@@ -11723,12 +11672,8 @@ ${url}`);
     }
   }
 
-  // Replace submit handler with a clean, non-blocking, error-reporting version
-  var cloned = form.cloneNode(true);
-  form.parentNode.replaceChild(cloned, form);
-
-  cloned.addEventListener('submit', async function(e) {
-    e.preventDefault();
+  async function submitAuthFlow(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     setAuthError('');
 
     var btn = document.getElementById('authSubmitBtn');
@@ -11737,16 +11682,21 @@ ${url}`);
     var username = (document.getElementById('authUsername')?.value || '').trim();
     var province = document.getElementById('authProvince')?.value || '';
     var inviteCode = (document.getElementById('authInvite')?.value || '').trim().toUpperCase();
+    var mode = (typeof authMode !== 'undefined' && authMode) ? authMode : 'login';
 
     if (!email || !password) {
       setAuthError('Introduce email y contraseña.');
       return;
     }
 
-    if (btn) { btn.disabled = true; btn.textContent = 'Conectando...'; }
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.origText = btn.dataset.origText || btn.textContent || 'Continuar';
+      btn.textContent = 'Conectando...';
+    }
 
     try {
-      if (authMode === 'signup') {
+      if (mode === 'signup') {
         var valRes = await sb.rpc('validate_invite_code', { p_code: inviteCode });
         if (valRes.error || !valRes.data) {
           setAuthError('Código de invitación inválido o ya usado.');
@@ -11769,55 +11719,80 @@ ${url}`);
           if (province) {
             await sb.from('profiles').update({ province: province }).eq('id', signRes.data.user.id).catch(function() {});
           }
-          await hydrateUserProfile(signRes.data.user);
-          renderAuthArea();
-          closeModal('authModal');
-          toast('Cuenta creada y sesión iniciada');
-          loadMarket().catch(function() {});
+          currentUser = signRes.data.user;
+          if (typeof hydrateUserProfile === 'function') await hydrateUserProfile(signRes.data.user);
+          if (typeof renderAuthArea === 'function') renderAuthArea();
+          if (typeof closeModal === 'function') closeModal('authModal');
+          if (typeof toast === 'function') toast('Cuenta creada y sesión iniciada');
+          if (typeof loadMarket === 'function') loadMarket().catch(function() {});
         } else {
           try {
             window.localStorage.setItem('pokenodo_pending_invite', JSON.stringify({ code: inviteCode, province: province }));
           } catch (_) {}
-          closeModal('authModal');
-          toast('Registro completado. Revisa tu correo para confirmar la cuenta.');
+          if (typeof closeModal === 'function') closeModal('authModal');
+          if (typeof toast === 'function') toast('Registro completado. Revisa tu correo para confirmar la cuenta.');
         }
-      } else {
-        var loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
-        if (loginRes.error) {
-          setAuthError('No se pudo iniciar sesión: ' + loginRes.error.message);
-          if (typeof showDiag === 'function') showDiag('Login fallido: ' + loginRes.error.message);
-          return;
-        }
-        var user = loginRes.data?.user || loginRes.data?.session?.user || null;
-        if (!user) {
-          setAuthError('Supabase no devolvió sesión activa. Comprueba tu email o credenciales.');
-          return;
-        }
-
-        try {
-          var rawPend = window.localStorage.getItem('pokenodo_pending_invite');
-          if (rawPend) {
-            var pend = JSON.parse(rawPend);
-            if (pend && pend.code) await sb.rpc('redeem_invite_code', { p_code: pend.code }).catch(function() {});
-            if (pend && pend.province) await sb.from('profiles').update({ province: pend.province }).eq('id', user.id).catch(function() {});
-            window.localStorage.removeItem('pokenodo_pending_invite');
-          }
-        } catch (_) {}
-
-        currentUser = user;
-        await hydrateUserProfile(user);
-        renderAuthArea();
-        closeModal('authModal');
-        toast('Sesión iniciada');
-        loadNotifications().catch(function() {});
-        loadMarket().catch(function() {});
+        return;
       }
+
+      // Login flow
+      var loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (loginRes.error) {
+        setAuthError('No se pudo iniciar sesión: ' + loginRes.error.message);
+        if (typeof showDiag === 'function') showDiag('Login fallido: ' + loginRes.error.message);
+        return;
+      }
+
+      var user = loginRes.data?.user || loginRes.data?.session?.user || null;
+      if (!user) {
+        setAuthError('Supabase no devolvió sesión activa. Comprueba tu correo o credenciales.');
+        return;
+      }
+
+      try {
+        var rawPend = window.localStorage.getItem('pokenodo_pending_invite');
+        if (rawPend) {
+          var pend = JSON.parse(rawPend);
+          if (pend && pend.code) await sb.rpc('redeem_invite_code', { p_code: pend.code }).catch(function() {});
+          if (pend && pend.province) await sb.from('profiles').update({ province: pend.province }).eq('id', user.id).catch(function() {});
+          window.localStorage.removeItem('pokenodo_pending_invite');
+        }
+      } catch (_) {}
+
+      currentUser = user;
+      if (typeof hydrateUserProfile === 'function') {
+        await hydrateUserProfile(user).catch(function() {});
+      }
+      if (typeof renderAuthArea === 'function') renderAuthArea();
+      if (typeof closeModal === 'function') closeModal('authModal');
+      if (typeof toast === 'function') toast('Sesión iniciada');
+      if (typeof loadNotifications === 'function') loadNotifications().catch(function() {});
+      if (typeof loadMarket === 'function') loadMarket().catch(function() {});
     } catch (err) {
-      setAuthError('Error de red o sesión: ' + (err?.message || String(err)));
+      setAuthError('Error al conectar: ' + (err && err.message ? err.message : String(err)));
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Continuar'; }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.origText || 'Continuar';
+      }
     }
-  });
+  }
+
+  var form = document.getElementById('authForm');
+  if (form) {
+    form.addEventListener('submit', submitAuthFlow);
+  }
+  var btn = document.getElementById('authSubmitBtn');
+  if (btn) {
+    btn.addEventListener('click', function(e) {
+      if (form && typeof form.requestSubmit === 'function') {
+        e.preventDefault();
+        form.requestSubmit();
+      } else {
+        submitAuthFlow(e);
+      }
+    });
+  }
 })();
 </script>
 
