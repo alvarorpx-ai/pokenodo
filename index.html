@@ -341,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.51</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.52</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -2148,7 +2148,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.51',
+      version: '4.52',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -12006,6 +12006,191 @@ ${url}`);
       }
     };
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V452_FIX__) return;
+  window.__NODOTCG_V452_FIX__ = true;
+
+  var OWNER_SECTIONS = [
+    'staffSalesControlSection',
+    'ownerProductsSection',
+    'modPendingListingsSection',
+    'modReportsSection',
+    'modReviewsSection',
+    'ownerUsersSection',
+    'ownerBannedUsersSection',
+    'ownerClosedTradesSection',
+    'staffInviteTreeSection',
+    'ownerAuditLogsSection',
+    'ownerHistoryLogsSection',
+    'ownerSuggestionsSection',
+    'ownerUserListingsSection',
+    'ownerStorefrontsSection',
+    'ownerBadgesSection',
+    'ownerCollectionsSection'
+  ];
+
+  function isolateOwnerSection(targetId) {
+    OWNER_SECTIONS.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBannedUsersSection' && (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner')) {
+        el.classList.add('hidden');
+        return;
+      }
+      if (id === targetId) {
+        el.classList.remove('hidden');
+        if (el.tagName === 'DETAILS') el.open = true;
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+    document.querySelectorAll('.owner-tile').forEach(function(t) {
+      var active = t.dataset.ownerTile === targetId;
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+    var target = document.getElementById(targetId);
+    if (target) {
+      setTimeout(function() {
+        try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+      }, 60);
+    }
+  }
+
+  window.ownerOpenModule = function(targetId) {
+    window._ownerActiveModule = targetId;
+    isolateOwnerSection(targetId);
+
+    if (targetId === 'ownerUsersSection' && typeof window.loadOwnerUsers === 'function') window.loadOwnerUsers();
+    if (targetId === 'ownerStorefrontsSection' && typeof window.loadOwnerStorefronts === 'function') window.loadOwnerStorefronts();
+    if (targetId === 'ownerUserListingsSection' && typeof window.loadOwnerUserListings === 'function') window.loadOwnerUserListings();
+    if (targetId === 'modPendingListingsSection' && typeof window.loadPendingListingsModeration === 'function') window.loadPendingListingsModeration();
+    if (targetId === 'ownerClosedTradesSection' && typeof window.loadOwnerClosedTrades === 'function') window.loadOwnerClosedTrades();
+    if (targetId === 'ownerBadgesSection' && typeof window.loadOwnerBadgesSection === 'function') window.loadOwnerBadgesSection();
+    if (targetId === 'ownerCollectionsSection' && typeof window.loadOwnerCollectionsRanking === 'function') window.loadOwnerCollectionsRanking();
+    if (targetId === 'staffSalesControlSection' && typeof window.loadStaffSalesControl === 'function') window.loadStaffSalesControl();
+  };
+
+  window.ownerOpenArea = function(area) {
+    if (area === 'users') return window.ownerOpenModule('ownerUsersSection');
+    if (area === 'catalog') return window.ownerOpenModule('ownerUserListingsSection');
+    if (area === 'moderation') return window.ownerOpenModule('modPendingListingsSection');
+    if (area === 'sales') return window.ownerOpenModule('ownerClosedTradesSection');
+    return window.ownerOpenModule('ownerUsersSection');
+  };
+
+  window.openOwnerCollectionsPanel = function() {
+    window.ownerOpenModule('ownerCollectionsSection');
+  };
+
+  // Add IG column header to #ownerUsersSection table once
+  function ensureIgColumnHeader() {
+    var sec = document.getElementById('ownerUsersSection');
+    if (!sec) return;
+    var tr = sec.querySelector('thead tr');
+    if (!tr || tr.querySelector('[data-ig-th="1"]')) return;
+    var th = document.createElement('th');
+    th.className = 'px-4 py-3';
+    th.setAttribute('data-ig-th', '1');
+    th.textContent = 'Instagram';
+    tr.appendChild(th);
+  }
+
+  // Render IG cell in every row of #ownerUsersBody + keep mobile quick bar inside #ownerUsersSection
+  function syncIgInputsInUsersTable() {
+    ensureIgColumnHeader();
+    var body = document.getElementById('ownerUsersBody');
+    if (!body) return;
+    var cache = Array.isArray(window._ownerUsersCache) ? window._ownerUsersCache : [];
+    var byId = new Map();
+    cache.forEach(function(u) { byId.set(String(u.id), u); });
+
+    body.querySelectorAll('tr').forEach(function(tr) {
+      if (tr.dataset.igColAdded === '1') return;
+      var saveBtn = tr.querySelector('button[onclick*="saveOwnerUserRow"]');
+      if (!saveBtn) return;
+      var m = (saveBtn.getAttribute('onclick') || '').match(/saveOwnerUserRow\('([^']+)'\)/);
+      if (!m) return;
+      var uid = m[1];
+      var u = byId.get(String(uid)) || {};
+      var curIg = u.instagram_handle || u.instagram || '';
+
+      var td = document.createElement('td');
+      td.className = 'px-4 py-2.5 whitespace-nowrap';
+      td.innerHTML =
+        '<div class="flex items-center gap-1">' +
+          '<input id="uIg_' + uid + '" type="text" value="' + String(curIg).replace(/"/g, '&quot;') + '" placeholder="@usuario" class="w-28 px-2 py-1 rounded border border-slate-300 text-xs" />' +
+          '<button type="button" onclick="window.saveOwnerInstagram(\'' + uid + '\')" class="px-2 py-1 rounded bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-semibold">Guardar IG</button>' +
+        '</div>';
+      tr.appendChild(td);
+      tr.dataset.igColAdded = '1';
+    });
+  }
+
+  var prevRenderUsers = window.renderOwnerUsersPage;
+  if (typeof prevRenderUsers === 'function') {
+    window.renderOwnerUsersPage = function() {
+      var res = prevRenderUsers.apply(this, arguments);
+      setTimeout(syncIgInputsInUsersTable, 25);
+      return res;
+    };
+  }
+
+  // Ensure #ownerUserListingsBody always loads real data from marketplace_listings
+  window.loadOwnerUserListings = async function() {
+    var body = document.getElementById('ownerUserListingsBody');
+    var sel = document.getElementById('ownerListingsUserFilter');
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-slate-500">Cargando anuncios...</td></tr>';
+    try {
+      var profsRes = await sb.from('profiles').select('id, username, province, whatsapp_phone').order('username', { ascending: true }).limit(300);
+      var profMap = new Map();
+      if (!profsRes.error && Array.isArray(profsRes.data)) {
+        profsRes.data.forEach(function(p) { profMap.set(String(p.id), p); });
+        if (sel && sel.options.length <= 1) {
+          profsRes.data.forEach(function(p) {
+            var opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = (p.username || p.id) + (p.province ? ' (' + p.province + ')' : '');
+            sel.appendChild(opt);
+          });
+        }
+      }
+      var q = sb.from('marketplace_listings').select('*').in('status', ['active', 'reserved']).order('created_at', { ascending: false }).limit(200);
+      if (sel && sel.value) q = q.eq('seller_id', sel.value);
+      var res = await q;
+      if (res.error) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-red-700">' + res.error.message + '</td></tr>';
+        return;
+      }
+      var rows = res.data || [];
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-slate-500">Sin anuncios en este filtro.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(function(l) {
+        var p = profMap.get(String(l.seller_id)) || {};
+        var ownerName = l.contact_name || p.username || String(l.seller_id || '').slice(0, 8);
+        var prov = l.contact_province || p.province || '—';
+        return '<tr>' +
+          '<td class="px-4 py-2.5 text-xs font-semibold text-slate-900">' + String(l.title || '').replace(/</g, '&lt;') + '</td>' +
+          '<td class="px-4 py-2.5 text-xs text-slate-600">' + String(ownerName).replace(/</g, '&lt;') + ' · ' + String(prov).replace(/</g, '&lt;') + '</td>' +
+          '<td class="px-4 py-2.5 text-xs font-bold text-red-600">' + Number(l.price || 0).toFixed(2) + ' €</td>' +
+          '<td class="px-4 py-2.5 text-xs">' + String(l.status || '') + '</td>' +
+          '<td class="px-4 py-2.5 text-right"><button type="button" onclick="openEditListingModal(\'' + l.id + '\')" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold">Editar</button></td>' +
+        '</tr>';
+      }).join('');
+    } catch (e) {
+      body.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-xs text-red-700">Error cargando anuncios.</td></tr>';
+    }
+  };
 })();
 </script>
 
