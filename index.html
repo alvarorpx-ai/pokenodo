@@ -10341,47 +10341,136 @@ ${url}`);
 </script>
 
 
-  <!-- MODAL AÑADIR A MI COLECCIÓN -->
+    <!-- MODAL AÑADIR A MI COLECCIÓN (v4.37 TÁCTIL) -->
   <div id="collectionAddModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto my-auto p-5 space-y-4">
+    <div class="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[92vh] overflow-y-auto my-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-indigo-700">Añadir a Mi Colección</h3>
-        <button type="button" onclick="closeModal('collectionAddModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-100">✕</button>
+        <h3 class="text-lg font-extrabold text-slate-900">Añadir a Mi Colección</h3>
+        <button type="button" onclick="closeModal('collectionAddModal')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-100 font-bold">✕</button>
       </div>
-      <form id="collectionAddForm" class="space-y-3 text-sm">
+      <form id="collectionAddForm" class="space-y-4 text-sm">
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-ccat="raw" onclick="setColModalCategory('raw')" class="col-mcat py-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold text-xs">Single</button>
-          <button type="button" data-ccat="graded" onclick="setColModalCategory('graded')" class="col-mcat py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Slab</button>
-          <button type="button" data-ccat="sealed" onclick="setColModalCategory('sealed')" class="col-mcat py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Sellado</button>
+          <button type="button" data-ccat="raw" onclick="setColModalCategory('raw')" class="col-mcat py-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-extrabold text-xs">Single</button>
+          <button type="button" data-ccat="graded" onclick="setColModalCategory('graded')" class="col-mcat py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Slab</button>
+          <button type="button" data-ccat="sealed" onclick="setColModalCategory('sealed')" class="col-mcat py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Sellado</button>
         </div>
         <input id="colCategory" type="hidden" value="raw" />
-        <input id="colTitle" required placeholder="Nombre (ej. Charizard ex #199, ETB 151)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
-        <input id="colSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
-        <div class="grid grid-cols-3 gap-2">
-          <select id="colLang" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
-            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH</option><option value="OTRO">Otro</option>
-          </select>
-          <select id="colCond" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
-            <option value="MT">MT</option><option value="NM" selected>NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="LP">LP</option><option value="PL">PL</option><option value="PO">PO</option>
-          </select>
-          <input id="colQty" type="number" min="1" value="1" placeholder="Copias" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
+
+        <div class="space-y-2">
+          <input id="colTitle" required placeholder="Nombre (ej. Charizard ex #199, ETB 151)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900" />
+          <input id="colSet" placeholder="Colección / Set (opcional)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900" />
         </div>
-        <div id="colGradedRow" class="hidden grid grid-cols-2 gap-2">
-          <select id="colGradeCompany" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
-            <option value="PSA">PSA</option><option value="BGS">BGS</option><option value="CGC">CGC</option><option value="ACE">ACE</option><option value="TAG">TAG</option><option value="Otra">Otra</option>
-          </select>
-          <input id="colGradeVal" placeholder="Nota (ej. 10, 9.5)" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
+
+        <!-- Selector táctil de IDIOMA con banderas -->
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Idioma</label>
+          <div id="colLangPills" class="flex flex-wrap gap-1.5">
+            <button type="button" data-clang="ES" onclick="setColLang('ES')" class="col-lang-pill px-3 py-1.5 rounded-full border-2 border-red-600 bg-red-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5"><span>🇪🇸</span><span>ES</span></button>
+            <button type="button" data-clang="EN" onclick="setColLang('EN')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇬🇧</span><span>EN</span></button>
+            <button type="button" data-clang="FR" onclick="setColLang('FR')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇫🇷</span><span>FR</span></button>
+            <button type="button" data-clang="DE" onclick="setColLang('DE')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇩🇪</span><span>DE</span></button>
+            <button type="button" data-clang="IT" onclick="setColLang('IT')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇮🇹</span><span>IT</span></button>
+            <button type="button" data-clang="JP" onclick="setColLang('JP')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇯🇵</span><span>JP</span></button>
+            <button type="button" data-clang="ZH" onclick="setColLang('ZH')" class="col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50"><span>🇨🇳</span><span>ZH</span></button>
+          </div>
+          <input id="colLang" type="hidden" value="ES" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
+
+        <!-- Selector táctil de ESTADO -->
+        <div id="colCondSection" class="space-y-1.5">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Estado</label>
+          <div id="colCondPills" class="grid grid-cols-7 gap-1 rounded-xl border border-slate-200 p-1 bg-slate-50">
+            <button type="button" data-ccond="MT" onclick="setColCond('MT')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">MT</button>
+            <button type="button" data-ccond="NM" onclick="setColCond('NM')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white">NM</button>
+            <button type="button" data-ccond="EX" onclick="setColCond('EX')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">EX</button>
+            <button type="button" data-ccond="GD" onclick="setColCond('GD')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">GD</button>
+            <button type="button" data-ccond="LP" onclick="setColCond('LP')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">LP</button>
+            <button type="button" data-ccond="PL" onclick="setColCond('PL')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">PL</button>
+            <button type="button" data-ccond="PO" onclick="setColCond('PO')" class="col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white">PO</button>
+          </div>
+          <input id="colCond" type="hidden" value="NM" />
+        </div>
+
+        <!-- Selector táctil para SLABS -->
+        <div id="colGradedRow" class="hidden space-y-2 rounded-2xl border border-amber-300 bg-amber-50/60 p-3">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Empresa de gradeo</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-ccomp="PSA" onclick="setColCompany('PSA')" class="col-comp-pill px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold">PSA</button>
+            <button type="button" data-ccomp="BGS" onclick="setColCompany('BGS')" class="col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold">BGS</button>
+            <button type="button" data-ccomp="CGC" onclick="setColCompany('CGC')" class="col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold">CGC</button>
+            <button type="button" data-ccomp="ACE" onclick="setColCompany('ACE')" class="col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold">ACE</button>
+            <button type="button" data-ccomp="TAG" onclick="setColCompany('TAG')" class="col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold">TAG</button>
+            <button type="button" data-ccomp="Otra" onclick="setColCompany('Otra')" class="col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold">Otra</button>
+          </div>
+          <input id="colGradeCompany" type="hidden" value="PSA" />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="document.getElementById('colGradeVal').value='10'" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold">10</button>
+            <button type="button" onclick="document.getElementById('colGradeVal').value='9.5'" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold">9.5</button>
+            <button type="button" onclick="document.getElementById('colGradeVal').value='9'" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold">9</button>
+            <input id="colGradeVal" placeholder="Nota (ej. 10, 9.5)" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+          </div>
+        </div>
+
+        <!-- Selector táctil para SELLADO -->
+        <div id="colSealedRow" class="hidden space-y-2 rounded-2xl border border-sky-300 bg-sky-50/60 p-3">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Formato de sellado</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-cseal="ETB" onclick="setColSealedFmt('ETB')" class="col-seal-pill px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-extrabold">ETB</button>
+            <button type="button" data-cseal="Booster Box" onclick="setColSealedFmt('Booster Box')" class="col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold">Booster Box</button>
+            <button type="button" data-cseal="Booster Bundle" onclick="setColSealedFmt('Booster Bundle')" class="col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold">Bundle</button>
+            <button type="button" data-cseal="Tin" onclick="setColSealedFmt('Tin')" class="col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold">Tin</button>
+            <button type="button" data-cseal="Collection Box" onclick="setColSealedFmt('Collection Box')" class="col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold">Box Set</button>
+            <button type="button" data-cseal="Sobre" onclick="setColSealedFmt('Sobre')" class="col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold">Sobre</button>
+          </div>
+          <input id="colSealedFormat" type="hidden" value="ETB" />
+        </div>
+
+        <!-- Contador - / + y Lo que pagaste -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
           <div>
-            <label class="block text-[11px] text-slate-500 mb-1">Valor estimado (€/ud.)</label>
-            <input id="colEstVal" type="number" step="0.01" min="0" value="0" placeholder="0.00" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Copias</label>
+            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-white overflow-hidden w-full">
+              <button type="button" onclick="stepColQty(-1)" class="px-4 py-2 font-extrabold text-slate-800 hover:bg-slate-100">−</button>
+              <input id="colQty" type="number" min="1" value="1" class="w-full text-center font-extrabold text-slate-900 py-2 focus:outline-none" />
+              <button type="button" onclick="stepColQty(1)" class="px-4 py-2 font-extrabold text-slate-800 hover:bg-slate-100">+</button>
+            </div>
           </div>
           <div>
-            <label class="block text-[11px] text-slate-500 mb-1">Coste pagado (opc.)</label>
-            <input id="colCostPaid" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Lo que pagaste (€/ud.)</label>
+            <input id="colCostPaid" type="number" step="0.01" min="0" placeholder="Lo que pagaste" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
           </div>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Valor estimado (€/ud.)</label>
+            <input id="colEstVal" type="number" step="0.01" min="0" value="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Foto (máx. 1)</label>
+            <input id="colPhotoFile" type="file" accept="image/*" onchange="handleCollectionSinglePhoto(this)" class="w-full text-xs text-slate-700 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white hover:file:bg-slate-800" />
+          </div>
+        </div>
+
+        <div id="colPhotoPreviewBox" class="hidden flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <img id="colPhotoPreviewImg" src="" alt="Vista previa" class="w-12 h-16 object-cover rounded-lg border border-slate-300 bg-white" />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-slate-800">1 foto seleccionada</p>
+            <p class="text-[10px] text-slate-500">Máximo 1 foto por artículo en Mi Colección.</p>
+          </div>
+          <button type="button" onclick="clearCollectionPhoto()" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">Quitar</button>
+        </div>
+
+        <input id="colImageUrl" type="hidden" />
+        <textarea id="colNotes" rows="2" placeholder="Notas privadas (opcional)" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs"></textarea>
+
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('collectionAddModal')" class="px-4 py-2.5 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-semibold">Cancelar</button>
+          <button id="colSubmitBtn" type="submit" class="flex-1 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-extrabold shadow-sm">Añadir 1 copia</button>
+        </div>
+      </form>
+    </div>
+  </div>
         <input id="colImageUrl" type="url" placeholder="URL de imagen (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
         <textarea id="colNotes" rows="2" placeholder="Notas privadas (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs"></textarea>
         <div class="flex gap-2">
@@ -10715,6 +10804,203 @@ ${url}`);
     window.showTab('home');
   }, 150);
   setTimeout(window.updateHubSummaries, 900);
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V437_TACTILE_COLLECTION__) return;
+  window.__NODOTCG_V437_TACTILE_COLLECTION__ = true;
+
+  var FLAG_MAP = { ES: '🇪🇸', EN: '🇬🇧', FR: '🇫🇷', DE: '🇩🇪', IT: '🇮🇹', JP: '🇯🇵', ZH: '🇨🇳' };
+  window._colSinglePhotoBlob = null;
+
+  function syncColSubmitLabel() {
+    var btn = document.getElementById('colSubmitBtn');
+    var q = Math.max(1, Number(document.getElementById('colQty')?.value || 1));
+    if (btn) btn.textContent = q === 1 ? 'Añadir 1 copia' : ('Añadir ' + q + ' copias');
+  }
+
+  window.setColLang = function(lang) {
+    var inp = document.getElementById('colLang');
+    if (inp) inp.value = lang || 'ES';
+    document.querySelectorAll('.col-lang-pill').forEach(function(b) {
+      var active = b.dataset.clang === (lang || 'ES');
+      b.className = active
+        ? 'col-lang-pill px-3 py-1.5 rounded-full border-2 border-red-600 bg-red-600 text-white text-xs font-extrabold inline-flex items-center gap-1.5'
+        : 'col-lang-pill px-3 py-1.5 rounded-full border border-slate-300 bg-white text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50';
+    });
+  };
+
+  window.setColCond = function(cond) {
+    var inp = document.getElementById('colCond');
+    if (inp) inp.value = cond || 'NM';
+    document.querySelectorAll('.col-cond-pill').forEach(function(b) {
+      var active = b.dataset.ccond === (cond || 'NM');
+      b.className = active
+        ? 'col-cond-pill py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white'
+        : 'col-cond-pill py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:bg-white';
+    });
+  };
+
+  window.setColCompany = function(comp) {
+    var inp = document.getElementById('colGradeCompany');
+    if (inp) inp.value = comp || 'PSA';
+    document.querySelectorAll('.col-comp-pill').forEach(function(b) {
+      var active = b.dataset.ccomp === (comp || 'PSA');
+      b.className = active
+        ? 'col-comp-pill px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold'
+        : 'col-comp-pill px-3 py-1 rounded-full bg-white border border-amber-300 text-slate-800 text-xs font-bold';
+    });
+  };
+
+  window.setColSealedFmt = function(fmt) {
+    var inp = document.getElementById('colSealedFormat');
+    if (inp) inp.value = fmt || 'ETB';
+    document.querySelectorAll('.col-seal-pill').forEach(function(b) {
+      var active = b.dataset.cseal === (fmt || 'ETB');
+      b.className = active
+        ? 'col-seal-pill px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-extrabold'
+        : 'col-seal-pill px-3 py-1 rounded-full bg-white border border-sky-300 text-slate-800 text-xs font-bold';
+    });
+  };
+
+  window.stepColQty = function(delta) {
+    var inp = document.getElementById('colQty');
+    if (!inp) return;
+    inp.value = String(Math.max(1, Number(inp.value || 1) + delta));
+    syncColSubmitLabel();
+  };
+
+  var origSetColCat437 = window.setColModalCategory;
+  window.setColModalCategory = function(cat) {
+    if (typeof origSetColCat437 === 'function') origSetColCat437(cat);
+    var sr = document.getElementById('colSealedRow');
+    var cs = document.getElementById('colCondSection');
+    if (sr) sr.classList.toggle('hidden', cat !== 'sealed');
+    if (cs) cs.classList.toggle('hidden', cat === 'sealed');
+  };
+
+  window.handleCollectionSinglePhoto = async function(input) {
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    var blob = file;
+    if (typeof compressImageFile === 'function') {
+      try { blob = await compressImageFile(file, 1024, 0.8); } catch (_) {}
+    }
+    window._colSinglePhotoBlob = blob;
+    var reader = new FileReader();
+    reader.onload = function() {
+      var dataUrl = reader.result || '';
+      var urlInp = document.getElementById('colImageUrl');
+      if (urlInp) urlInp.value = dataUrl;
+      var box = document.getElementById('colPhotoPreviewBox');
+      var img = document.getElementById('colPhotoPreviewImg');
+      if (img) img.src = dataUrl;
+      if (box) box.classList.remove('hidden');
+    };
+    reader.readAsDataURL(blob);
+    input.value = '';
+  };
+
+  window.clearCollectionPhoto = function() {
+    window._colSinglePhotoBlob = null;
+    var urlInp = document.getElementById('colImageUrl');
+    if (urlInp) urlInp.value = '';
+    var box = document.getElementById('colPhotoPreviewBox');
+    if (box) box.classList.add('hidden');
+  };
+
+  // Override collectionAddForm submit to support 1 photo upload to storage + sealed_format + flags
+  var colForm = document.getElementById('collectionAddForm');
+  if (colForm && !colForm.dataset.v437Bound) {
+    colForm.dataset.v437Bound = '1';
+    colForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      var cat = document.getElementById('colCategory')?.value || 'raw';
+      var photoUrl = (document.getElementById('colImageUrl')?.value || '').trim() || null;
+
+      if (window._colSinglePhotoBlob && typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+        try {
+          var path = 'collection/' + currentUser.id + '/' + Date.now() + '.jpg';
+          var upRes = await sb.storage.from('card-photos').upload(path, window._colSinglePhotoBlob, { upsert: false, contentType: 'image/jpeg' });
+          if (!upRes.error) {
+            var pub = sb.storage.from('card-photos').getPublicUrl(path);
+            if (pub && pub.data && pub.data.publicUrl) photoUrl = pub.data.publicUrl;
+          }
+        } catch (_) {}
+      }
+
+      var item = {
+        id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: cat,
+        title: (document.getElementById('colTitle')?.value || '').trim(),
+        set_name: (document.getElementById('colSet')?.value || '').trim() || null,
+        language: document.getElementById('colLang')?.value || 'ES',
+        condition: cat === 'sealed' ? 'SEALED' : (document.getElementById('colCond')?.value || 'NM'),
+        grading_company: cat === 'graded' ? (document.getElementById('colGradeCompany')?.value || 'PSA') : null,
+        grade: cat === 'graded' ? ((document.getElementById('colGradeVal')?.value || '').trim() || null) : null,
+        sealed_format: cat === 'sealed' ? (document.getElementById('colSealedFormat')?.value || 'ETB') : null,
+        quantity: Math.max(1, Number(document.getElementById('colQty')?.value || 1)),
+        estimated_value: Math.max(0, Number(document.getElementById('colEstVal')?.value || 0)),
+        cost_paid: document.getElementById('colCostPaid')?.value ? Number(document.getElementById('colCostPaid').value) : null,
+        image_url: photoUrl,
+        notes: (document.getElementById('colNotes')?.value || '').trim() || null,
+        created_at: new Date().toISOString()
+      };
+
+      if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+        try {
+          var dbPayload = Object.assign({}, item, { user_id: currentUser.id });
+          delete dbPayload.id;
+          var res = await sb.from('collection_items').insert(dbPayload).select('*').maybeSingle();
+          if (!res.error && res.data) item = res.data;
+        } catch (_) {}
+      }
+
+      window._collectionCache = [item].concat(window._collectionCache || []);
+      try {
+        var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
+        localStorage.setItem('nodotcg_collection_' + uid, JSON.stringify(window._collectionCache));
+      } catch (_) {}
+
+      colForm.reset();
+      window.clearCollectionPhoto();
+      window.setColLang('ES');
+      window.setColCond('NM');
+      window.setColCompany('PSA');
+      window.setColSealedFmt('ETB');
+      syncColSubmitLabel();
+      if (typeof closeModal === 'function') closeModal('collectionAddModal');
+      if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+      if (typeof window.updateHubSummaries === 'function') window.updateHubSummaries();
+      if (typeof toast === 'function') toast('Añadido a Mi Colección');
+    }, true);
+  }
+
+  // Show flag emoji on rendered collection cards
+  var origRenderCol437 = window.renderCollectionSection;
+  window.renderCollectionSection = function() {
+    if (typeof origRenderCol437 === 'function') origRenderCol437();
+    var grid = document.getElementById('collectionGrid');
+    if (!grid) return;
+    var all = window._collectionCache || [];
+    var flt = window._collectionFilter || 'all';
+    var list = flt === 'all' ? all : all.filter(function(it) { return it.category === flt; });
+    var cards = grid.querySelectorAll('.poke-card');
+    cards.forEach(function(card, idx) {
+      var it = list[idx];
+      if (!it) return;
+      var flag = FLAG_MAP[String(it.language || 'ES').toUpperCase()] || '';
+      var meta = card.querySelector('p.text-\\[11px\\]');
+      if (meta && flag && !meta.textContent.includes(flag)) {
+        meta.textContent = flag + ' ' + meta.textContent + (it.sealed_format ? ' · ' + it.sealed_format : '');
+      }
+    });
+  };
 })();
 </script>
 
