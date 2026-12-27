@@ -304,7 +304,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.43</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.44</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -316,13 +316,13 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-        <!-- MI COLECCIÓN -->
+        <!-- MI COLECCIÓN (Bulbasaur #1) -->
         <button type="button" onclick="showTab('collection')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-indigo-500 bg-white overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
           <div class="relative h-32 w-full bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-700 overflow-hidden flex items-center justify-between px-6">
-            <img src="cat_singles.jpeg" alt="Mi Colección" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/90 via-indigo-900/75 to-transparent"></div>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="Bulbasaur" onerror="this.style.display='none'" class="pointer-events-none absolute -right-2 -bottom-4 h-36 w-36 object-contain opacity-45 group-hover:scale-110 group-hover:-translate-y-1 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-r from-indigo-950/90 via-indigo-900/65 to-transparent"></div>
             <div class="relative z-10 flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
+              <div class="relative w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
               </div>
               <div>
@@ -337,13 +337,13 @@
           </div>
         </button>
 
-        <!-- MERCADILLO -->
+        <!-- MERCADILLO (Pikachu #25) -->
         <button type="button" onclick="showTab('market')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-red-600 bg-white overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
           <div class="relative h-32 w-full bg-gradient-to-br from-slate-950 via-red-900 to-red-600 overflow-hidden flex items-center justify-between px-6">
-            <img src="cat_slabs.avif" alt="Mercadillo" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-red-950/75 to-transparent"></div>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu" onerror="this.style.display='none'" class="pointer-events-none absolute -right-2 -bottom-4 h-36 w-36 object-contain opacity-50 group-hover:scale-110 group-hover:-translate-y-1 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-red-950/65 to-transparent"></div>
             <div class="relative z-10 flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
+              <div class="relative w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               </div>
               <div>
@@ -354,17 +354,17 @@
           </div>
           <div class="p-5 flex-1 flex flex-col justify-between gap-2">
             <p class="text-xs text-slate-600">Explora SLABS, SELLADO y SINGLES de la comunidad, o activa el modo Mercadillo Local de tu provincia.</p>
-            <p id="hubMarketSummary" class="text-xs font-bold text-red-600">Cargando anuncios...</p>
+            <p id="hubMarketSummary" class="text-xs font-bold text-red-600">0 productos en stock →</p>
           </div>
         </button>
 
-        <!-- TIENDAS ASOCIADAS -->
+        <!-- TIENDAS ASOCIADAS (Charmander #4) -->
         <button type="button" onclick="showTab('stores')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-amber-500 bg-white overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
           <div class="relative h-32 w-full bg-gradient-to-br from-slate-950 via-slate-800 to-amber-700 overflow-hidden flex items-center justify-between px-6">
-            <img src="cat_sealed.jpeg" alt="Tiendas Asociadas" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition duration-300" />
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-transparent"></div>
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Charmander" onerror="this.style.display='none'" class="pointer-events-none absolute -right-2 -bottom-4 h-36 w-36 object-contain opacity-45 group-hover:scale-110 group-hover:-translate-y-1 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-transparent"></div>
             <div class="relative z-10 flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-amber-300/20 backdrop-blur border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0">
+              <div class="relative w-12 h-12 rounded-2xl bg-amber-300/20 backdrop-blur border border-amber-300/40 text-amber-300 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
               </div>
               <div>
@@ -379,11 +379,13 @@
           </div>
         </button>
 
-        <!-- AJUSTES -->
+        <!-- AJUSTES (Squirtle #7) -->
         <button type="button" onclick="showTab('settings')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-slate-800 bg-white overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
-          <div class="relative h-32 w-full bg-gradient-to-br from-slate-950 via-slate-800 to-slate-600 overflow-hidden flex items-center justify-between px-6">
+          <div class="relative h-32 w-full bg-gradient-to-br from-slate-950 via-sky-900 to-cyan-700 overflow-hidden flex items-center justify-between px-6">
+            <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png" alt="Squirtle" onerror="this.style.display='none'" class="pointer-events-none absolute -right-2 -bottom-4 h-36 w-36 object-contain opacity-45 group-hover:scale-110 group-hover:-translate-y-1 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-transparent"></div>
             <div class="relative z-10 flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
+              <div class="relative w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-white flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </div>
               <div>
@@ -2108,7 +2110,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.43',
+      version: '4.44',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -11334,6 +11336,40 @@ ${url}`);
       );
     }).join('');
   };
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V444_HUB_STOCK__) return;
+  window.__NODOTCG_V444_HUB_STOCK__ = true;
+
+  function updateHubMarketSummary() {
+    var el = document.getElementById('hubMarketSummary');
+    if (!el) return;
+    var arr = Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [];
+    var total = arr.filter(function(l) { return l && (l.status === 'active' || l.status === 'reserved' || !l.status); }).length;
+    el.textContent = total + (total === 1 ? ' producto en stock →' : ' productos en stock →');
+  }
+
+  // Run immediately and also poll briefly on initial load in case Supabase takes a moment
+  updateHubMarketSummary();
+  var ticks = 0;
+  var timer = setInterval(function() {
+    updateHubMarketSummary();
+    ticks++;
+    if (ticks >= 12) clearInterval(timer);
+  }, 1000);
+
+  var origApply = window.applyMarketFilters;
+  if (typeof origApply === 'function') {
+    window.applyMarketFilters = function() {
+      var res = origApply.apply(this, arguments);
+      updateHubMarketSummary();
+      return res;
+    };
+  }
 })();
 </script>
 
