@@ -9764,5 +9764,161 @@ ${url}`);
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__NODOTCG_V424_PRIORITY_BADGES__) return;
+  window.__NODOTCG_V424_PRIORITY_BADGES__ = true;
+
+  const OWNER_PANELS = [
+    'ownerUsersSection',
+    'ownerStorefrontsSection',
+    'ownerBadgesSection',
+    'staffSalesControlSection',
+    'ownerClosedTradesSection',
+    'staffInviteTreeSection',
+    'modReportsSection',
+    'modReviewsSection',
+    'ownerBannedUsersSection',
+    'ownerProductsSection',
+    'ownerAuditLogsSection',
+    'ownerHistoryLogsSection',
+    'ownerSuggestionsSection',
+    'ownerUserListingsSection',
+    'modPendingListingsSection'
+  ];
+
+  window.ownerOpenModule = function(targetId) {
+    window._ownerActiveModule = targetId;
+    OWNER_PANELS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.toggle('hidden', id !== targetId);
+      if (id === targetId && el.tagName === 'DETAILS') el.open = true;
+    });
+    document.querySelectorAll('.owner-tile').forEach(t => {
+      const active = t.dataset.ownerTile === targetId;
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+    if (targetId === 'ownerBadgesSection' && typeof window.loadOwnerBadgesSection === 'function') {
+      window.loadOwnerBadgesSection();
+    } else if (targetId === 'ownerUsersSection' && typeof window.loadOwnerUsers === 'function') {
+      window.loadOwnerUsers();
+    } else if (targetId === 'ownerStorefrontsSection' && typeof window.loadOwnerStorefronts === 'function') {
+      window.loadOwnerStorefronts();
+    } else if (targetId === 'staffSalesControlSection' && typeof window.loadStaffSalesControl === 'function') {
+      window.loadStaffSalesControl();
+    } else if (targetId === 'ownerClosedTradesSection' && typeof window.loadOwnerClosedTrades === 'function') {
+      window.loadOwnerClosedTrades();
+    } else if (targetId === 'modReportsSection' && typeof window.loadModReports === 'function') {
+      window.loadModReports();
+    }
+    const targetEl = document.getElementById(targetId);
+    if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  function isOwnerPriorityProfile(p) {
+    const role = String(p?.role || '').toLowerCase();
+    const uname = String(p?.username || '').trim().toLowerCase();
+    return role === 'owner' || uname === 'nodotcg';
+  }
+
+  function buildStoreCardBadgePills(p) {
+    const pills = [];
+    if (p?.is_verified_seller || p?.safe_shipping || p?.role === 'verified_seller') {
+      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm">Vendedor verificado</span>');
+    }
+    if (p?.is_physical_store || p?.show_in_stores) {
+      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950 shadow-sm">Tienda física</span>');
+    }
+    if (p?.has_vending_machine) {
+      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm">Máquina Expendedora</span>');
+    }
+    if (!pills.length) {
+      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-slate-950 shadow-sm">Tienda física</span>');
+    }
+    return pills.join(' ');
+  }
+
+  function applyStoreCardsOnlyBadges() {
+    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    const byId = new Map(cache.map(u => [String(u.id), u]));
+    const grid = document.getElementById('storesGrid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.children).filter(card =>
+      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
+    );
+
+    cards.forEach(card => {
+      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      const topBar = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
+      if (!btn || !topBar) return;
+      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
+      const uid = m ? m[1] : '';
+      const prof = byId.get(uid);
+      if (!prof) return;
+      card.dataset.priorityOwner = isOwnerPriorityProfile(prof) ? '1' : '0';
+
+      const leftBox = topBar.firstElementChild;
+      if (leftBox) {
+        leftBox.innerHTML = buildStoreCardBadgePills(prof);
+      }
+    });
+
+    // Priorizar NodoTCG (owner) primero en el grid de tiendas
+    cards.sort((a, b) => Number(b.dataset.priorityOwner || 0) - Number(a.dataset.priorityOwner || 0));
+    cards.forEach(c => grid.appendChild(c));
+  }
+
+  function applySellersPrioritySort() {
+    const box = document.getElementById('verifiedSellersGrid');
+    if (!box) return;
+    const tbody = box.querySelector('tbody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    if (rows.length < 2) return;
+    rows.sort((a, b) => {
+      const aOwner = /nodotcg/i.test(a.textContent || '') && /dueño/i.test(a.textContent || '') ? 1 : 0;
+      const bOwner = /nodotcg/i.test(b.textContent || '') && /dueño/i.test(b.textContent || '') ? 1 : 0;
+      return bOwner - aOwner;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
+
+  const storesEl = document.getElementById('storesGrid');
+  if (storesEl) {
+    let tStore = null;
+    const moStore = new MutationObserver(() => {
+      clearTimeout(tStore);
+      tStore = setTimeout(applyStoreCardsOnlyBadges, 80);
+    });
+    moStore.observe(storesEl, { childList: true, subtree: true });
+  }
+
+  const sellersEl = document.getElementById('verifiedSellersGrid');
+  if (sellersEl) {
+    let tSell = null;
+    const moSell = new MutationObserver(() => {
+      clearTimeout(tSell);
+      tSell = setTimeout(applySellersPrioritySort, 80);
+    });
+    moSell.observe(sellersEl, { childList: true, subtree: true });
+  }
+
+  setTimeout(() => {
+    applyStoreCardsOnlyBadges();
+    applySellersPrioritySort();
+  }, 400);
+})();
+</script>
+
 </body>
 </html>
