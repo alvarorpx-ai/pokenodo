@@ -341,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.47</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.48</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -2147,7 +2147,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.47',
+      version: '4.48',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -11377,38 +11377,7 @@ ${url}`);
 </script>
 
 
-<script>
-(function() {
-  if (window.__NODOTCG_V444_HUB_STOCK__) return;
-  window.__NODOTCG_V444_HUB_STOCK__ = true;
 
-  function updateHubMarketSummary() {
-    var el = document.getElementById('hubMarketSummary');
-    if (!el) return;
-    var arr = Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [];
-    var total = arr.filter(function(l) { return l && (l.status === 'active' || l.status === 'reserved' || !l.status); }).length;
-    el.textContent = total + (total === 1 ? ' producto en stock →' : ' productos en stock →');
-  }
-
-  // Run immediately and also poll briefly on initial load in case Supabase takes a moment
-  updateHubMarketSummary();
-  var ticks = 0;
-  var timer = setInterval(function() {
-    updateHubMarketSummary();
-    ticks++;
-    if (ticks >= 12) clearInterval(timer);
-  }, 1000);
-
-  var origApply = window.applyMarketFilters;
-  if (typeof origApply === 'function') {
-    window.applyMarketFilters = function() {
-      var res = origApply.apply(this, arguments);
-      updateHubMarketSummary();
-      return res;
-    };
-  }
-})();
-</script>
 
 
 <script>
@@ -11512,6 +11481,223 @@ ${url}`);
       return out;
     };
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V448_FIX__) return;
+  window.__NODOTCG_V448_FIX__ = true;
+
+  var _bestKnownMarketStock = 0;
+  var _stockFetchInFlight = null;
+
+  function setHubMarketText(count) {
+    var el = document.getElementById('hubMarketSummary');
+    if (!el) return;
+    var n = Math.max(0, Number(count || 0));
+    if (n > 0) _bestKnownMarketStock = n;
+    var shown = n > 0 ? n : _bestKnownMarketStock;
+    el.textContent = shown + (shown === 1 ? ' producto en stock →' : ' productos en stock →');
+  }
+
+  function readCachedStock() {
+    var arr = Array.isArray(window.marketListingsCache) ? window.marketListingsCache : [];
+    return arr.filter(function(l) {
+      return l && (l.status === 'active' || l.status === 'reserved' || !l.status);
+    }).length;
+  }
+
+  async function syncMarketStockOnce() {
+    var cached = readCachedStock();
+    if (cached > 0) {
+      setHubMarketText(cached);
+      return cached;
+    }
+    if (_stockFetchInFlight) return _stockFetchInFlight;
+
+    _stockFetchInFlight = (async function() {
+      try {
+        if (typeof sb !== 'undefined' && sb && typeof sb.from === 'function') {
+          var res = await sb
+            .from('marketplace_listings')
+            .select('id', { count: 'exact', head: true })
+            .in('status', ['active', 'reserved']);
+          if (!res.error && typeof res.count === 'number' && res.count > 0) {
+            setHubMarketText(res.count);
+            return res.count;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        if (typeof SUPABASE_URL === 'string' && typeof SUPABASE_ANON_KEY === 'string') {
+          var url = SUPABASE_URL + '/rest/v1/marketplace_listings?select=id&status=in.(active,reserved)';
+          var r = await fetch(url, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: 'Bearer ' + SUPABASE_ANON_KEY,
+              Prefer: 'count=exact',
+              Range: '0-0'
+            }
+          });
+          if (r.ok) {
+            var cr = r.headers.get('content-range') || '';
+            var m = cr.match(/\/(\d+)$/);
+            if (m && Number(m[1]) > 0) {
+              var total = Number(m[1]);
+              setHubMarketText(total);
+              return total;
+            }
+          }
+        }
+      } catch (_) {}
+
+      setHubMarketText(0);
+      return 0;
+    })();
+
+    try {
+      return await _stockFetchInFlight;
+    } finally {
+      _stockFetchInFlight = null;
+    }
+  }
+
+  // Hook applyMarketFilters without clobbering with 0
+  var prevApply = window.applyMarketFilters;
+  window.applyMarketFilters = function() {
+    var res = typeof prevApply === 'function' ? prevApply.apply(this, arguments) : undefined;
+    var cached = readCachedStock();
+    if (cached > 0) {
+      setHubMarketText(cached);
+    } else {
+      syncMarketStockOnce();
+    }
+    return res;
+  };
+
+  syncMarketStockOnce();
+  setTimeout(syncMarketStockOnce, 900);
+  setTimeout(syncMarketStockOnce, 2500);
+
+  // --- Owner Collections Ranking resilient loader ---
+  window._ownerCollectionsCache = [];
+
+  function classifyColItem(it) {
+    var cat = String(it?.category || it?.kind || it?.type || '').toLowerCase();
+    if (cat.indexOf('grad') !== -1 || cat.indexOf('slab') !== -1 || it?.is_graded) return 'graded';
+    if (cat.indexOf('seal') !== -1 || cat.indexOf('box') !== -1 || it?.is_sealed) return 'sealed';
+    return 'raw';
+  }
+
+  window.renderOwnerCollectionsRanking = function() {
+    var body = document.getElementById('ownerCollectionsBody');
+    if (!body) return;
+    var sortBy = (document.getElementById('ownerColSort') && document.getElementById('ownerColSort').value) || 'total';
+    var rows = (window._ownerCollectionsCache || []).slice();
+
+    rows.sort(function(a, b) {
+      if (sortBy === 'raw') return (b.raw - a.raw) || (b.total - a.total);
+      if (sortBy === 'graded') return (b.graded - a.graded) || (b.total - a.total);
+      if (sortBy === 'sealed') return (b.sealed - a.sealed) || (b.total - a.total);
+      if (sortBy === 'value') return (b.value - a.value) || (b.total - a.total);
+      return (b.total - a.total) || (b.value - a.value);
+    });
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-xs text-slate-500">No hay colecciones visibles para Owner todavía. Revisa los permisos (RLS) de <code>collection_items</code> en Supabase.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(function(r, idx) {
+      var name = String(r.username || r.user_id || 'Usuario')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<tr>' +
+        '<td class="px-4 py-2.5 font-extrabold text-slate-900">#' + (idx + 1) + '</td>' +
+        '<td class="px-4 py-2.5 font-semibold text-slate-900">' + name + '</td>' +
+        '<td class="px-4 py-2.5 text-xs font-bold text-slate-700">' + r.raw + '</td>' +
+        '<td class="px-4 py-2.5 text-xs font-bold text-amber-700">' + r.graded + '</td>' +
+        '<td class="px-4 py-2.5 text-xs font-bold text-sky-700">' + r.sealed + '</td>' +
+        '<td class="px-4 py-2.5 text-xs font-extrabold text-slate-900">' + r.total + '</td>' +
+        '<td class="px-4 py-2.5 text-xs font-bold text-emerald-700">' + Number(r.value || 0).toFixed(2) + ' €</td>' +
+      '</tr>';
+    }).join('');
+  };
+
+  window.loadOwnerCollectionsRanking = async function() {
+    var body = document.getElementById('ownerCollectionsBody');
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-xs text-slate-500">Cargando ranking de colecciones...</td></tr>';
+
+    var map = new Map();
+    function ensureUser(uid, uname) {
+      var k = String(uid || 'unknown');
+      if (!map.has(k)) {
+        map.set(k, { user_id: k, username: uname || ('Usuario ' + k.slice(0, 6)), raw: 0, graded: 0, sealed: 0, total: 0, value: 0 });
+      }
+      var cur = map.get(k);
+      if (uname && (!cur.username || cur.username.indexOf('Usuario ') === 0)) cur.username = uname;
+      return cur;
+    }
+
+    // 1) Try RPC if present
+    try {
+      var rpcRes = await sb.rpc('get_owner_collections_ranking');
+      if (!rpcRes.error && Array.isArray(rpcRes.data) && rpcRes.data.length) {
+        rpcRes.data.forEach(function(r) {
+          var u = ensureUser(r.user_id || r.id, r.username);
+          u.raw = Number(r.raw_count ?? r.raw ?? 0);
+          u.graded = Number(r.graded_count ?? r.graded ?? 0);
+          u.sealed = Number(r.sealed_count ?? r.sealed ?? 0);
+          u.total = Number(r.total_count ?? r.total ?? (u.raw + u.graded + u.sealed));
+          u.value = Number(r.estimated_value ?? r.value ?? 0);
+        });
+      }
+    } catch (_) {}
+
+    // 2) Direct collection_items query fallback
+    if (map.size === 0) {
+      try {
+        var q = await sb.from('collection_items').select('*').limit(3000);
+        if (!q.error && Array.isArray(q.data) && q.data.length) {
+          var userIds = [];
+          q.data.forEach(function(it) {
+            var uid = it.user_id || it.owner_id || it.profile_id;
+            if (!uid) return;
+            if (userIds.indexOf(uid) === -1) userIds.push(uid);
+            var u = ensureUser(uid, '');
+            var qty = Math.max(1, Number(it.quantity || it.qty || 1));
+            var price = Number(it.estimated_value || it.value || it.price || 0) * qty;
+            var bucket = classifyColItem(it);
+            u[bucket] += qty;
+            u.total += qty;
+            u.value += price;
+          });
+          if (userIds.length) {
+            var profs = await sb.from('profiles').select('id, username').in('id', userIds.slice(0, 200));
+            if (!profs.error && Array.isArray(profs.data)) {
+              profs.data.forEach(function(p) { ensureUser(p.id, p.username); });
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    window._ownerCollectionsCache = Array.from(map.values());
+    window.renderOwnerCollectionsRanking();
+  };
+
+  window.openOwnerCollectionsPanel = function() {
+    if (typeof window.ownerOpenModule === 'function') {
+      window.ownerOpenModule('ownerCollectionsSection');
+    } else {
+      var sec = document.getElementById('ownerCollectionsSection');
+      if (sec) sec.classList.remove('hidden');
+    }
+    window.loadOwnerCollectionsRanking();
+  };
 })();
 </script>
 
