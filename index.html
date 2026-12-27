@@ -893,7 +893,7 @@
       </div>
       <p class="text-[11px] text-slate-500">Control de ventas, tratos y descargas</p>
     </button>
-    <button id="ownerBadgesTileBtn" type="button" data-owner-tile="ownerBadgesSection" onclick="window.openOwnerBadgesPanel ? window.openOwnerBadgesPanel() : ownerOpenModule(\'ownerBadgesSection\')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
+    <button id="ownerBadgesTileBtn" type="button" data-owner-tile="ownerBadgesSection" onclick="window.openOwnerBadgesPanel()" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Insignias</span>
         <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Badges</span>
@@ -6864,428 +6864,7 @@
 </script>
 
 
-<script>
-(function() {
-  if (window.__POKENODO_V398_PATCH__) return;
-  window.__POKENODO_V398_PATCH__ = true;
 
-  const esc = (s) => (typeof escapeHtmlSug === 'function'
-    ? escapeHtmlSug(s)
-    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
-
-  const PRESET_AVATARS = {
-    pokeball: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M2 32 A30 30 0 0 1 62 32 Z' fill='%23dc2626'/%3E%3Cline x1='2' y1='32' x2='62' y2='32' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3C/svg%3E",
-    greatball: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M2 32 A30 30 0 0 1 62 32 Z' fill='%232563eb'/%3E%3Cline x1='2' y1='32' x2='62' y2='32' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3C/svg%3E",
-    ultraball: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M2 32 A30 30 0 0 1 62 32 Z' fill='%230f172a'/%3E%3Cpath d='M16 12 L24 12 L24 28 L16 28 Z M40 12 L48 12 L48 28 L40 28 Z' fill='%23facc15'/%3E%3Cline x1='2' y1='32' x2='62' y2='32' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3C/svg%3E",
-    masterball: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3Cpath d='M2 32 A30 30 0 0 1 62 32 Z' fill='%237e22ce'/%3E%3Cline x1='2' y1='32' x2='62' y2='32' stroke='%23111827' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffffff' stroke='%23111827' stroke-width='4'/%3E%3C/svg%3E"
-  };
-
-  window.getAvatarHtml = function(profile, sizeCls = 'w-10 h-10 text-sm') {
-    const url = String(profile?.avatar_url || '').trim();
-    const name = String(profile?.username || 'U').trim();
-    const initial = (name[0] || 'U').toUpperCase();
-    if (url) {
-      return `<img src="${esc(url)}" alt="${esc(name)}" class="${sizeCls} rounded-full object-cover border-2 border-slate-900 bg-white shrink-0 shadow-sm" />`;
-    }
-    return `<div class="${sizeCls} rounded-full bg-slate-900 text-amber-300 font-extrabold flex items-center justify-center border-2 border-amber-300 shrink-0 shadow-sm">${esc(initial)}</div>`;
-  };
-
-  window.syncProfileAvatarUI = function() {
-    const img = document.getElementById('profAvatarPreview');
-    const fb = document.getElementById('profAvatarFallback');
-    if (!img || !fb) return;
-    const url = String(currentProfile?.avatar_url || '').trim();
-    const initial = (String(currentProfile?.username || 'U')[0] || 'U').toUpperCase();
-    fb.textContent = initial;
-    if (url) {
-      img.src = url;
-      img.classList.remove('hidden');
-      fb.classList.add('hidden');
-    } else {
-      img.classList.add('hidden');
-      fb.classList.remove('hidden');
-    }
-  };
-
-  window.setPresetAvatar = async function(key) {
-    if (!currentUser || !PRESET_AVATARS[key]) return;
-    const url = PRESET_AVATARS[key];
-    const { error } = await sb.from('profiles').update({ avatar_url: url }).eq('id', currentUser.id);
-    if (error) return toast('Ejecuta pokenodo_v3_98_avatar.sql en Supabase: ' + error.message);
-    currentProfile = { ...currentProfile, avatar_url: url };
-    window.syncProfileAvatarUI();
-    if (typeof renderAuthArea === 'function') renderAuthArea();
-    toast('Foto de perfil actualizada');
-  };
-
-  window.removeProfileAvatar = async function() {
-    if (!currentUser) return;
-    const { error } = await sb.from('profiles').update({ avatar_url: null }).eq('id', currentUser.id);
-    if (error) return toast('Error al quitar foto: ' + error.message);
-    currentProfile = { ...currentProfile, avatar_url: null };
-    window.syncProfileAvatarUI();
-    if (typeof renderAuthArea === 'function') renderAuthArea();
-    toast('Foto de perfil eliminada');
-  };
-
-  window.uploadProfileAvatar = async function(input) {
-    if (!currentUser) return openAuthModal('login');
-    const rawFile = input?.files?.[0];
-    if (!rawFile) return;
-    const compressed = typeof compressImageFile === 'function' ? await compressImageFile(rawFile, 320, 0.85) : rawFile;
-    let avatarUrl = null;
-    try {
-      const path = `${currentUser.id}/avatar-${Date.now()}.jpg`;
-      const { error: upErr } = await sb.storage.from('card-photos').upload(path, compressed, { upsert: true, contentType: 'image/jpeg' });
-      if (!upErr) {
-        const { data } = sb.storage.from('card-photos').getPublicUrl(path);
-        if (data?.publicUrl) avatarUrl = data.publicUrl;
-      }
-    } catch (_) {}
-    if (!avatarUrl) {
-      avatarUrl = await new Promise((resolve) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result || null);
-        r.onerror = () => resolve(null);
-        r.readAsDataURL(compressed);
-      });
-    }
-    if (!avatarUrl) return toast('No se pudo procesar la imagen.');
-    const { error } = await sb.from('profiles').update({ avatar_url: avatarUrl }).eq('id', currentUser.id);
-    input.value = '';
-    if (error) return toast('Ejecuta pokenodo_v3_98_avatar.sql en Supabase: ' + error.message);
-    currentProfile = { ...currentProfile, avatar_url: avatarUrl };
-    window.syncProfileAvatarUI();
-    if (typeof renderAuthArea === 'function') renderAuthArea();
-    toast('Foto de perfil guardada');
-  };
-
-  const origLoadSettings = window.loadSettings;
-  if (typeof origLoadSettings === 'function') {
-    window.loadSettings = async function() {
-      await origLoadSettings();
-      window.syncProfileAvatarUI();
-    };
-  }
-
-  // Edit Listing Photos (Owner / Mod / Seller)
-  window._editListingPhotos = [];
-
-  window.renderEditListingPhotos = function() {
-    const box = document.getElementById('eExistingPhotos');
-    const cnt = document.getElementById('ePhotosCount');
-    if (!box) return;
-    const imgs = window._editListingPhotos || [];
-    if (cnt) cnt.textContent = `${imgs.length}/8`;
-    box.innerHTML = imgs.length ? imgs.map((u, idx) => `
-      <div class="relative w-16 h-22 rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-red-600 ring-1 ring-red-300' : 'border-slate-300'} bg-white shrink-0">
-        <img src="${esc(u)}" class="w-full h-20 object-cover" alt="Foto ${idx + 1}" />
-        <button type="button" onclick="setEditPhotoCover(${idx})" class="w-full bg-slate-900 text-white text-[9px] font-bold py-0.5">${idx === 0 ? 'Portada' : 'Portada'}</button>
-        <button type="button" onclick="removeEditPhoto(${idx})" title="Quitar" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-bold flex items-center justify-center">✕</button>
-      </div>
-    `).join('') : '<p class="text-[11px] text-slate-500">Sin fotos actuales.</p>';
-  };
-
-  window.setEditPhotoCover = function(idx) {
-    const imgs = window._editListingPhotos || [];
-    if (idx <= 0 || idx >= imgs.length) return;
-    const [picked] = imgs.splice(idx, 1);
-    imgs.unshift(picked);
-    window._editListingPhotos = imgs;
-    window.renderEditListingPhotos();
-  };
-
-  window.removeEditPhoto = function(idx) {
-    window._editListingPhotos = (window._editListingPhotos || []).filter((_, i) => i !== idx);
-    window.renderEditListingPhotos();
-  };
-
-  window.handleEditListingPhotosAdd = async function(input) {
-    const files = Array.from(input?.files || []);
-    if (!files.length || !currentUser) return;
-    const cur = window._editListingPhotos || [];
-    const slots = Math.max(0, 8 - cur.length);
-    if (!slots) { input.value = ''; return toast('Máximo 8 fotos por anuncio.'); }
-    const chosen = files.slice(0, slots);
-    for (const f of chosen) {
-      const comp = typeof compressImageFile === 'function' ? await compressImageFile(f) : f;
-      let url = null;
-      try {
-        const path = `${currentUser.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-        const { error } = await sb.storage.from('card-photos').upload(path, comp, { upsert: false, contentType: 'image/jpeg' });
-        if (!error) {
-          const { data } = sb.storage.from('card-photos').getPublicUrl(path);
-          if (data?.publicUrl) url = data.publicUrl;
-        }
-      } catch (_) {}
-      if (url) cur.push(url);
-    }
-    window._editListingPhotos = cur;
-    input.value = '';
-    window.renderEditListingPhotos();
-  };
-
-  const origOpenEdit = window.openEditListingModal;
-  if (typeof origOpenEdit === 'function') {
-    window.openEditListingModal = function(id) {
-      origOpenEdit(id);
-      const l = (window._mySalesCache || []).find(x => String(x.id) === String(id)) || (marketListingsCache || []).find(x => String(x.id) === String(id));
-      window._editListingPhotos = typeof getListingImages === 'function' ? [...getListingImages(l)] : (l?.image_url ? [l.image_url] : []);
-      window.renderEditListingPhotos();
-    };
-  }
-
-  // Persist edited photos when submitting editListingForm
-  const editForm = document.getElementById('editListingForm');
-  if (editForm) {
-    editForm.addEventListener('submit', async () => {
-      const id = document.getElementById('eId')?.value;
-      if (!id) return;
-      const imgs = window._editListingPhotos || [];
-      await sb.from('marketplace_listings').update({
-        image_url: imgs[0] || null,
-        images: imgs
-      }).eq('id', id).catch(() => {});
-    });
-  }
-
-  // Allow Mods as well as Owner to see the Editar button in detail modal & market list
-  const origOpenDetail = window.openListingDetail;
-  if (typeof origOpenDetail === 'function') {
-    window.openListingDetail = function(id) {
-      origOpenDetail(id);
-      const editBtn = document.getElementById('ldEditBtn');
-      const isStaff = ['owner', 'mod'].includes(currentProfile?.role);
-      if (editBtn && isStaff) {
-        editBtn.classList.remove('hidden');
-        editBtn.onclick = () => {
-          closeModal('listingDetailModal');
-          window.openEditListingModal(id);
-        };
-      }
-    };
-  }
-
-  // Owner Users Management: default sorted by most recently registered + search & role filter
-  window.loadOwnerUsers = async function() {
-    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') return;
-    let { data, error } = await sb
-      .from('profiles')
-      .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, store_maps_url, show_in_stores, show_in_verified, show_in_top, tier_override, avatar_url, created_at')
-      .order('created_at', { ascending: false, nullsFirst: false })
-      .limit(300);
-    if (error) {
-      const fb = await sb
-        .from('profiles')
-        .select('id, username, whatsapp_phone, province, total_trades, role, is_banned, ban_reason, store_maps_url, show_in_stores, show_in_verified, show_in_top, tier_override')
-        .limit(300);
-      data = fb.data;
-    }
-    const all = data || [];
-    window._ownerUsersCache = all.filter(u => u.is_banned !== true);
-    const bannedUsers = all.filter(u => u.is_banned === true);
-    const bannedBody = document.getElementById('ownerBannedUsersBody');
-    if (bannedBody) {
-      bannedBody.innerHTML = bannedUsers.length ? bannedUsers.map(u => `
-        <tr>
-          <td class="px-4 py-2.5 font-medium text-red-700">${esc(u.username || u.id)}</td>
-          <td class="px-4 py-2.5 text-xs text-slate-600">${esc(u.province || '—')}</td>
-          <td class="px-4 py-2.5 text-xs text-slate-700">${esc(u.ban_reason || 'Suspendida')}</td>
-          <td class="px-4 py-2.5 text-right"><button type="button" onclick="unbanUser('${u.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">Desbanear</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="4" class="px-4 py-3 text-xs text-slate-500 text-center">No hay usuarios baneados.</td></tr>';
-    }
-    if (typeof fetchSellerVolumeMap === 'function') window._ownerVolMap = await fetchSellerVolumeMap();
-    window.renderOwnerUsersPage();
-  };
-
-  window.renderOwnerUsersPage = function() {
-    const body = document.getElementById('ownerUsersBody');
-    if (!body) return;
-    const raw = window._ownerUsersCache || [];
-    const q = (document.getElementById('ownerUsersSearch')?.value || '').trim().toLowerCase();
-    const roleFlt = document.getElementById('ownerUsersRoleFilter')?.value || 'all';
-    const sortBy = document.getElementById('ownerUsersSort')?.value || 'recent';
-    const volMap = window._ownerVolMap || new Map();
-
-    let filtered = raw.filter(u => {
-      if (roleFlt !== 'all' && u.role !== roleFlt) return false;
-      if (q) {
-        const hay = `${u.username || ''} ${u.province || ''} ${u.whatsapp_phone || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (sortBy === 'username') {
-      filtered.sort((a, b) => String(a.username || '').localeCompare(String(b.username || '')));
-    } else if (sortBy === 'trades') {
-      filtered.sort((a, b) => Number(b.total_trades || 0) - Number(a.total_trades || 0));
-    } else {
-      filtered.sort((a, b) => (Date.parse(b.created_at || 0) || 0) - (Date.parse(a.created_at || 0) || 0));
-    }
-
-    const pageSize = window._ownerUsersPageSize || 12;
-    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-    window._ownerUsersPage = Math.min(totalPages, Math.max(1, window._ownerUsersPage || 1));
-    const rows = filtered.slice((window._ownerUsersPage - 1) * pageSize, window._ownerUsersPage * pageSize);
-
-    body.innerHTML = rows.map(u => {
-      const st = volMap.get(String(u.id)) || {};
-      const trades = Math.max(Number(u.total_trades ?? 0), Number(st.confirmed_trades || 0));
-      const tier = typeof window.computeSellerTier === 'function'
-        ? window.computeSellerTier(st.volume_eur || 0, trades, st.rating_avg || 0, st.approved_reviews || 0, u.tier_override)
-        : { label: 'Nivel 0', badgeClass: 'bg-slate-100 text-slate-600' };
-      const cleanWa = String(u.whatsapp_phone || '').replace(/[^0-9]/g, '');
-      const displayWa = cleanWa ? cleanWa.replace(/^34(?=[0-9]{9}$)/, '') : '';
-      const phoneCell = cleanWa
-        ? `<span class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${esc(displayWa)}</span>`
-        : `<span class="text-xs text-slate-400">No verificado</span>`;
-      const isNewUser = (!u.role || u.role === 'user' || u.role === 'new_user') && !cleanWa;
-      const disAttr = isNewUser ? 'disabled' : '';
-      const lblCls = isNewUser ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer';
-      const joined = u.created_at ? new Date(u.created_at).toLocaleDateString('es-ES') : '';
-      return `
-        <tr>
-          <td class="px-4 py-2.5">
-            <div class="flex items-center gap-2">
-              ${window.getAvatarHtml(u, 'w-8 h-8 text-xs')}
-              <div>
-                <p class="font-medium text-slate-900">${esc(u.username || u.id)}</p>
-                ${joined ? `<p class="text-[10px] text-slate-400">Alta: ${joined}</p>` : ''}
-              </div>
-            </div>
-          </td>
-          <td class="px-4 py-2.5 whitespace-nowrap">${phoneCell}</td>
-          <td class="px-4 py-2.5 text-xs text-slate-600">${esc(u.province || '—')}</td>
-          <td class="px-4 py-2.5 text-xs">${trades}</td>
-          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded text-[11px] font-bold ${tier.badgeClass}">${esc(tier.label)}</span></td>
-          <td class="px-4 py-2.5 text-xs space-y-1.5">
-            <div class="flex flex-wrap gap-2.5 text-[11px]">
-              <label class="inline-flex items-center gap-1 ${lblCls}"><input id="uShowStore_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.show_in_stores === true ? 'checked' : ''} /><span>Tiendas</span></label>
-              <label class="inline-flex items-center gap-1 ${lblCls}"><input id="uShowVer_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.show_in_verified === true ? 'checked' : ''} /><span>Vendedores</span></label>
-              <label class="inline-flex items-center gap-1 ${lblCls}"><input id="uShowTop_${u.id}" type="checkbox" ${disAttr} ${!isNewUser && u.show_in_top !== false ? 'checked' : ''} /><span>Top</span></label>
-            </div>
-            <input id="uMaps_${u.id}" type="text" value="${esc(u.store_maps_url || '')}" placeholder="URL Google Maps (opc.)" class="w-48 px-2 py-0.5 rounded border border-slate-300 text-[11px]" />
-          </td>
-          <td class="px-4 py-2.5 text-right space-y-1">
-            <div class="flex items-center justify-end gap-1">
-              <select id="uTierOvr_${u.id}" class="px-2 py-1 rounded border border-slate-300 text-xs">
-                <option value="" ${!u.tier_override ? 'selected' : ''}>Nivel: Auto</option>
-                <option value="bronze" ${u.tier_override === 'bronze' ? 'selected' : ''}>Bronce</option>
-                <option value="silver" ${u.tier_override === 'silver' ? 'selected' : ''}>Plata</option>
-                <option value="gold" ${u.tier_override === 'gold' ? 'selected' : ''}>Oro</option>
-                <option value="platinum" ${u.tier_override === 'platinum' ? 'selected' : ''}>Platino</option>
-              </select>
-              <button type="button" onclick="saveOwnerUserRow('${u.id}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Guardar</button>
-            </div>
-            <div>
-              <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs">
-                <option value="user" ${u.role === 'user' ? 'selected' : ''}>user</option>
-                <option value="phone_verified" ${u.role === 'phone_verified' ? 'selected' : ''}>phone_verified</option>
-                <option value="seller" ${u.role === 'seller' ? 'selected' : ''}>seller</option>
-                <option value="mod" ${u.role === 'mod' ? 'selected' : ''}>mod</option>
-                <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>owner</option>
-              </select>
-              ${u.role !== 'owner' ? `<button type="button" onclick="cascadeBanUser('${u.id}', '${esc(u.username || u.id)}')" class="ml-1 px-2 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold">Banear</button>` : ''}
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-
-    const pager = document.getElementById('ownerUsersPager');
-    if (pager) {
-      pager.innerHTML = `
-        <span>Página ${window._ownerUsersPage} de ${totalPages} (${filtered.length} usuarios)</span>
-        <div class="flex gap-1.5">
-          <button type="button" ${window._ownerUsersPage <= 1 ? 'disabled' : ''} onclick="window._ownerUsersPage--; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Anterior</button>
-          <button type="button" ${window._ownerUsersPage >= totalPages ? 'disabled' : ''} onclick="window._ownerUsersPage++; window.renderOwnerUsersPage();" class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Siguiente</button>
-        </div>
-      `;
-    }
-  };
-
-  // More visual Stores showcase (banner, avatar, stats, Maps & Profile buttons)
-  const origLoadStores398 = window.loadStoresAndVerifiedSellers;
-  if (typeof origLoadStores398 === 'function') {
-    window.loadStoresAndVerifiedSellers = async function() {
-      await origLoadStores398();
-      const storesGrid = document.getElementById('storesGrid');
-      if (!storesGrid) return;
-      const [{ data: profs }, { data: listings }] = await Promise.all([
-        sb.from('profiles')
-          .select('id, username, province, role, total_trades, rating_avg, rating_count, store_maps_url, show_in_stores, tier_override, is_banned, avatar_url')
-          .limit(300),
-        sb.from('marketplace_listings')
-          .select('seller_id, status')
-          .in('status', ['active', 'reserved'])
-          .limit(1500)
-      ]);
-      const pubCounts = new Map();
-      (listings || []).forEach(l => {
-        if (l.seller_id) pubCounts.set(String(l.seller_id), (pubCounts.get(String(l.seller_id)) || 0) + 1);
-      });
-      const stores = (profs || []).filter(p => p.is_banned !== true && p.show_in_stores === true);
-      const inviteCard = `
-        <div class="rounded-2xl border-2 border-dashed border-amber-400 bg-gradient-to-br from-amber-50 via-white to-red-50 overflow-hidden flex flex-col justify-between shadow-sm">
-          <div class="h-16 bg-gradient-to-r from-red-600 via-red-500 to-slate-900 px-4 flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950">Espacio para tiendas</span>
-            <span class="text-white/90 text-xs font-bold">PokéNodo</span>
-          </div>
-          <div class="p-4 space-y-2">
-            <h3 class="text-lg font-extrabold text-slate-900">¿Tienes tienda física de TCG?</h3>
-            <p class="text-xs text-slate-600">Destaca tu escaparate con ubicación en Google Maps, foto de perfil, stock visible y trato directo por WhatsApp sin comisiones.</p>
-          </div>
-          <div class="px-4 pb-4">
-            <button type="button" onclick="showTab('contact')" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold transition">Solicitar alta de tienda</button>
-          </div>
-        </div>
-      `;
-      storesGrid.innerHTML = inviteCard + stores.map(p => {
-        const pubCnt = pubCounts.get(String(p.id)) || 0;
-        const avgTxt = (p.rating_count || 0) > 0 ? `${Number(p.rating_avg || 0).toFixed(1)} ★` : 'Nueva';
-        return `
-          <div class="rounded-2xl border-2 border-slate-900 bg-white overflow-hidden shadow-md flex flex-col justify-between transition hover:-translate-y-0.5 hover:border-red-600">
-            <div class="h-16 bg-gradient-to-r from-slate-950 via-slate-800 to-red-700 relative">
-              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[10px] font-extrabold">Tienda verificada</span>
-            </div>
-            <div class="px-4 pb-4 -mt-7 space-y-3 flex-1 flex flex-col justify-between">
-              <div class="space-y-2">
-                <div class="flex items-end gap-3">
-                  ${window.getAvatarHtml(p, 'w-14 h-14 text-lg')}
-                  <div class="min-w-0 pb-0.5">
-                    <h3 class="text-lg font-extrabold text-slate-900 truncate">${esc(p.username || 'Tienda')}</h3>
-                    <p class="text-xs font-medium text-slate-500">${esc(p.province || 'Provincia sin indicar')}</p>
-                  </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 pt-2 text-center">
-                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
-                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Stock</p>
-                    <p class="text-sm font-extrabold text-red-600">${pubCnt}</p>
-                  </div>
-                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
-                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Tratos</p>
-                    <p class="text-sm font-extrabold text-slate-900">${p.total_trades || 0}</p>
-                  </div>
-                  <div class="rounded-xl bg-slate-50 border border-slate-200 py-1.5">
-                    <p class="text-[10px] text-slate-500 uppercase font-semibold">Nota</p>
-                    <p class="text-sm font-extrabold text-amber-600">${avgTxt}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="flex gap-2 pt-2 border-t border-slate-200">
-                <button type="button" onclick="openSellerProfile('${p.id}')" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Ver escaparate</button>
-                ${p.store_maps_url ? `<a href="${esc(p.store_maps_url)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition">Maps ↗</a>` : ''}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    };
-  }
-})();
-</script>
 
 
 <script>
@@ -9777,12 +9356,15 @@ ${url}`);
 
 
 
+
+
+
 <script>
 (function() {
-  if (window.__NODOTCG_V428_BADGES_OPEN__) return;
-  window.__NODOTCG_V428_BADGES_OPEN__ = true;
+  if (window.__NODOTCG_V429_CLEAN__) return;
+  window.__NODOTCG_V429_CLEAN__ = true;
 
-  const PANEL_IDS = [
+  const OWNER_PANELS = [
     'ownerUsersSection',
     'ownerStorefrontsSection',
     'ownerBadgesSection',
@@ -9800,87 +9382,118 @@ ${url}`);
     'modPendingListingsSection'
   ];
 
-  // Fallback local de loadOwnerBadgesSection si algún script previo no lo definió
-  if (typeof window.loadOwnerBadgesSection !== 'function') {
-    window.loadOwnerBadgesSection = async function() {
-      const body = document.getElementById('ownerBadgesBody');
-      if (!body || typeof sb === 'undefined') return;
-      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500">Cargando usuarios...</td></tr>';
-      try {
-        const { data, error } = await sb
-          .from('profiles')
-          .select('id, username, avatar_url, province, role, is_banned, is_physical_store, is_verified_seller, safe_shipping, show_in_stores, has_vending_machine')
-          .order('username', { ascending: true })
-          .limit(500);
-        const rows = (!error && Array.isArray(data)) ? data.filter(u => u.is_banned !== true) : [];
-        window._ownerBadgesUsersCache = rows;
-        window._verifiedSellersCache = rows;
-        if (typeof window.renderOwnerBadgesSection === 'function') {
-          window.renderOwnerBadgesSection();
-        } else {
-          body.innerHTML = rows.map(u => `
-            <tr>
-              <td class="px-4 py-2.5 font-bold text-slate-900">${String(u.username || u.id)}</td>
-              <td class="px-4 py-2.5 text-xs text-slate-500">${String(u.role || 'user')}</td>
-              <td class="px-4 py-2.5"><input id="badgeVer_${u.id}" type="checkbox" ${u.is_verified_seller || u.safe_shipping ? 'checked' : ''} /></td>
-              <td class="px-4 py-2.5"><input id="badgeStore_${u.id}" type="checkbox" ${u.is_physical_store ? 'checked' : ''} /></td>
-              <td class="px-4 py-2.5"><input id="badgeVend_${u.id}" type="checkbox" ${u.has_vending_machine ? 'checked' : ''} /></td>
-              <td class="px-4 py-2.5 text-right"><button type="button" onclick="window.saveUserBadges && window.saveUserBadges('${u.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Guardar</button></td>
-            </tr>
-          `).join('');
-        }
-      } catch (err) {
-        body.innerHTML = `<tr><td colspan="6" class="px-4 py-4 text-xs text-red-700">Error cargando insignias: ${String(err?.message || err)}</td></tr>`;
-      }
-    };
+  function escHtml(v) {
+    return String(v || '').replace(/[&<>"']/g, function(m) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+    });
   }
 
+  function getBadgeFlags(u) {
+    const isVer = Boolean(u && (u.is_verified_seller || u.safe_shipping || u.role === 'verified_seller'));
+    const isStore = Boolean(u && u.is_physical_store);
+    const isVend = Boolean(u && u.has_vending_machine);
+    return { isVer: isVer, isStore: isStore, isVend: isVend };
+  }
+
+  window.renderOwnerBadgesSection = function() {
+    const body = document.getElementById('ownerBadgesBody');
+    if (!body) return;
+    const all = Array.isArray(window._ownerBadgesUsersCache) ? window._ownerBadgesUsersCache : [];
+    const q = String(document.getElementById('ownerBadgesSearch')?.value || '').trim().toLowerCase();
+    const flt = String(document.getElementById('ownerBadgesFilter')?.value || 'all');
+    const roleFlt = String(document.getElementById('ownerBadgesRoleFilter')?.value || 'all');
+
+    const rows = all.filter(function(u) {
+      const flags = getBadgeFlags(u);
+      const cnt = (flags.isVer ? 1 : 0) + (flags.isStore ? 1 : 0) + (flags.isVend ? 1 : 0);
+      if (roleFlt !== 'all' && String(u.role || 'user') !== roleFlt) return false;
+      if (flt === 'verified' && !flags.isVer) return false;
+      if (flt === 'store' && !flags.isStore) return false;
+      if (flt === 'vending' && !flags.isVend) return false;
+      if (flt === 'multi' && cnt < 2) return false;
+      if (flt === 'none' && cnt > 0) return false;
+      if (q) {
+        const hay = [u.username, u.province, u.role].filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort(function(a, b) {
+      const fa = getBadgeFlags(a), fb = getBadgeFlags(b);
+      const ca = (fa.isVer ? 1 : 0) + (fa.isStore ? 1 : 0) + (fa.isVend ? 1 : 0);
+      const cb = (fb.isVer ? 1 : 0) + (fb.isStore ? 1 : 0) + (fb.isVend ? 1 : 0);
+      return (cb - ca) || String(a.username || '').localeCompare(String(b.username || ''));
+    });
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500 text-center">No hay usuarios en este filtro.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows.map(function(u) {
+      const flags = getBadgeFlags(u);
+      const pills = [];
+      if (u.role === 'owner') pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-300 text-slate-950">Dueño</span>');
+      if (flags.isVer) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">Vendedor verificado</span>');
+      if (flags.isStore) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Tienda física</span>');
+      if (flags.isVend) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Máquina Expendedora</span>');
+      if (!pills.length) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Usuario registrado</span>');
+
+      return (
+        '<tr>' +
+          '<td class="px-4 py-2.5"><div class="font-bold text-slate-900">' + escHtml(u.username || u.id) + '</div><div class="text-[11px] text-slate-500">' + esc(u.province || '—') + ' · ' + esc(u.role || 'user') + '</div></td>' +
+          '<td class="px-4 py-2.5"><div class="flex flex-wrap gap-1">' + pills.join('') + '</div></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVer_' + u.id + '" type="checkbox" class="accent-emerald-600" ' + (flags.isVer ? 'checked' : '') + ' /><span>Verificado</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeStore_' + u.id + '" type="checkbox" class="accent-amber-500" ' + (flags.isStore ? 'checked' : '') + ' /><span>Tienda física</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVend_' + u.id + '" type="checkbox" class="accent-indigo-600" ' + (flags.isVend ? 'checked' : '') + ' /><span>Máquina Expendedora</span></label></td>' +
+          '<td class="px-4 py-2.5 text-right"><button type="button" onclick="window.saveUserBadges('' + u.id + '')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Guardar</button></td>' +
+        '</tr>'
+      );
+    }).join('');
+  };
+
+  window.loadOwnerBadgesSection = async function() {
+    const body = document.getElementById('ownerBadgesBody');
+    if (!body || typeof sb === 'undefined') return;
+    body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500">Cargando usuarios...</td></tr>';
+    try {
+      const { data, error } = await sb
+        .from('profiles')
+        .select('id, username, avatar_url, province, role, is_banned, is_physical_store, is_verified_seller, safe_shipping, show_in_stores, has_vending_machine')
+        .order('username', { ascending: true })
+        .limit(500);
+      if (error) {
+        body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-red-700">Error: ' + escHtml(error.message) + '</td></tr>';
+        return;
+      }
+      const rows = (data || []).filter(function(u) { return u.is_banned !== true; });
+      window._ownerBadgesUsersCache = rows;
+      window._verifiedSellersCache = rows;
+      window.renderOwnerBadgesSection();
+    } catch (err) {
+      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-red-700">Error cargando insignias: ' + escHtml(err && err.message ? err.message : err) + '</td></tr>';
+    }
+  };
+
   window.openOwnerBadgesPanel = function() {
-    // Asegurar pestaña Owner visible
-    document.querySelectorAll('section.tab-section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('section.tab-section').forEach(function(s) { s.classList.add('hidden'); });
     const ownerTab = document.getElementById('tab-owner');
     if (ownerTab) ownerTab.classList.remove('hidden');
     if (typeof syncNavActive === 'function') syncNavActive('owner');
 
-    // Ocultar otros paneles de Owner y mostrar #ownerBadgesSection
-    PANEL_IDS.forEach(id => {
+    OWNER_PANELS.forEach(function(id) {
       const el = document.getElementById(id);
       if (!el) return;
       if (id === 'ownerBadgesSection') {
         el.classList.remove('hidden');
         el.style.display = '';
-        if (el.tagName === 'DETAILS') el.open = true;
       } else {
         el.classList.add('hidden');
       }
     });
-
-    document.querySelectorAll('.owner-tile').forEach(t => {
-      const active = t.dataset.ownerTile === 'ownerBadgesSection';
-      t.classList.toggle('border-amber-400', active);
-      t.classList.toggle('ring-2', active);
-      t.classList.toggle('ring-amber-300', active);
-      t.classList.toggle('bg-amber-50/50', active);
-    });
-
     window._ownerActiveModule = 'ownerBadgesSection';
-    if (typeof window.loadOwnerBadgesSection === 'function') {
-      window.loadOwnerBadgesSection();
-    }
-    const sec = document.getElementById('ownerBadgesSection');
-    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    window.loadOwnerBadgesSection();
   };
 
-  // Delegación de clic en el launcher por si algún listener previo intercepta el botón
-  document.addEventListener('click', function(ev) {
-    const tile = ev.target && ev.target.closest ? ev.target.closest('[data-owner-tile="ownerBadgesSection"]') : null;
-    if (!tile) return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    window.openOwnerBadgesPanel();
-  }, true);
-
-  // Guardar insignias sin tocar show_in_stores
   window.saveUserBadges = async function(userId) {
     if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
       if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
@@ -9890,6 +9503,7 @@ ${url}`);
     const isStore = Boolean(document.getElementById('badgeStore_' + userId)?.checked);
     const isVend = Boolean(document.getElementById('badgeVend_' + userId)?.checked);
 
+    // NO modificar show_in_stores aquí para no borrar tiendas del escaparate
     const payload = {
       is_verified_seller: isVer,
       safe_shipping: isVer,
@@ -9897,42 +9511,107 @@ ${url}`);
       has_vending_machine: isVend
     };
 
-    let { error } = await sb.from('profiles').update(payload).eq('id', userId);
-    if (error) {
-      const fb = await sb.from('profiles').update({
+    let res = await sb.from('profiles').update(payload).eq('id', userId).select('*').maybeSingle();
+    if (res.error) {
+      res = await sb.from('profiles').update({
         is_physical_store: isStore,
         safe_shipping: isVer
-      }).eq('id', userId);
-      error = fb.error;
+      }).eq('id', userId).select('*').maybeSingle();
     }
-    if (error) {
-      if (typeof toast === 'function') toast('Error al guardar insignias: ' + error.message);
+    if (res.error) {
+      if (typeof toast === 'function') toast('Error al guardar insignias: ' + res.error.message);
       return;
     }
 
-    const prevList = window._ownerBadgesUsersCache || [];
-    const updatedList = prevList.map(u => {
-      if (String(u.id) !== String(userId)) return u;
-      const next = Object.assign({}, u, payload);
-      if (!isVer) {
-        next.is_verified_seller = false;
-        next.safe_shipping = false;
-        if (next.role === 'verified_seller') next.role = 'seller';
-      }
-      if (!isStore) next.is_physical_store = false;
-      if (!isVend) next.has_vending_machine = false;
-      return next;
-    });
+    const updatedRow = res.data || {};
+    const applyState = function(list) {
+      return (list || []).map(function(u) {
+        if (String(u.id) !== String(userId)) return u;
+        return Object.assign({}, u, payload, updatedRow, {
+          is_verified_seller: isVer,
+          safe_shipping: isVer,
+          is_physical_store: isStore,
+          has_vending_machine: isVend,
+          role: (!isVer && u.role === 'verified_seller') ? 'seller' : u.role
+        });
+      });
+    };
 
-    window._ownerBadgesUsersCache = updatedList;
-    window._verifiedSellersCache = updatedList;
+    window._ownerBadgesUsersCache = applyState(window._ownerBadgesUsersCache);
+    window._verifiedSellersCache = applyState(window._verifiedSellersCache);
+    window._ownerUsersCache = applyState(window._ownerUsersCache);
 
-    if (typeof window.renderOwnerBadgesSection === 'function') window.renderOwnerBadgesSection();
+    window.renderOwnerBadgesSection();
     if (typeof window.loadStoresAndVerifiedSellers === 'function') {
       window.loadStoresAndVerifiedSellers().catch(function() {});
     }
+    setTimeout(paintStoreCardsPokeballBanner, 120);
     if (typeof toast === 'function') toast('Insignias guardadas');
   };
+
+  function paintStoreCardsPokeballBanner() {
+    const grid = document.getElementById('storesGrid');
+    if (!grid) return;
+    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    const byId = new Map(cache.map(function(u) { return [String(u.id), u]; }));
+
+    Array.from(grid.children).forEach(function(card) {
+      if (card.classList.contains('border-dashed') || (card.textContent || '').includes('Solicitar alta')) return;
+      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      if (!btn) return;
+      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
+      const uid = m ? m[1] : '';
+      const prof = byId.get(uid);
+      const banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
+      if (!banner) return;
+
+      banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
+      banner.classList.add('poke-pokeball-banner');
+      banner.style.setProperty('background-color', '#0b1020', 'important');
+      banner.style.setProperty('min-height', '48px', 'important');
+      banner.style.setProperty('height', 'auto', 'important');
+      banner.style.setProperty('padding', '8px 12px', 'important');
+      banner.style.setProperty('display', 'flex', 'important');
+      banner.style.setProperty('align-items', 'center', 'important');
+      banner.style.setProperty('justify-content', 'space-between', 'important');
+      banner.style.setProperty('gap', '8px', 'important');
+      banner.style.setProperty('overflow', 'visible', 'important');
+
+      if (!prof) return;
+      const pills = [];
+      if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
+        pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
+      }
+      if (prof.is_physical_store) {
+        pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
+      }
+      if (prof.has_vending_machine) {
+        pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
+      }
+      if (!pills.length) {
+        pills.push('<span style="background:#e2e8f0;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow">Escaparate</span>');
+      }
+
+      const leftBox = banner.firstElementChild;
+      if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
+        leftBox.className = 'flex flex-wrap items-center gap-1.5 min-w-0 flex-1';
+        leftBox.style.background = 'transparent';
+        leftBox.innerHTML = pills.join('');
+      }
+    });
+  }
+
+  const storesEl = document.getElementById('storesGrid');
+  if (storesEl) {
+    let timer = null;
+    const obs = new MutationObserver(function() {
+      clearTimeout(timer);
+      timer = setTimeout(paintStoreCardsPokeballBanner, 90);
+    });
+    obs.observe(storesEl, { childList: true, subtree: true });
+  }
+
+  setTimeout(paintStoreCardsPokeballBanner, 300);
 })();
 </script>
 
