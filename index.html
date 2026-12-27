@@ -229,6 +229,8 @@
         <span>Nodo<span class="text-amber-300 drop-shadow-[0_1px_1px_rgba(0,0,0,0.65)]"> TCG</span></span>
       </div>
       <nav class="hidden md:flex items-center gap-1 text-sm text-white">
+        <button type="button" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="home">Inicio</button>
+        <button type="button" onclick="showTab('collection')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="collection">Mi Colección</button>
         <button type="button" onclick="showTab('market')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="market">Mercadillo</button>
         <button type="button" onclick="showTab('my_sales')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="my_sales">Mis Cartas en Venta</button>
         <button type="button" onclick="showTab('contact')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-black/20 font-medium" data-tab="contact">Contacto</button>
@@ -259,7 +261,124 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="toast" class="hidden fixed bottom-32 md:bottom-6 right-5 z-[70] px-4 py-3 rounded-xl bg-slate-100 border border-zinc-700 text-sm shadow-xl"></div>
-    <section id="tab-market" class="tab-section space-y-5">
+    <!-- NODOTCG_V436_START -->
+    <section id="tab-home" class="tab-section space-y-6">
+      <div class="poke-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 border-2 border-slate-900 bg-white">
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900">Nodo TCG · v4.36</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Tu hub Pokémon TCG en España</h1>
+          <p class="text-slate-600 text-sm max-w-2xl">Elige qué quieres hacer hoy: gestionar tu colección privada o pública, explorar el mercadillo local, descubrir tiendas y máquinas vending o configurar tu cuenta.</p>
+        </div>
+        <button type="button" onclick="showTab('map')" class="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-300 border border-amber-300/70 text-xs font-extrabold shadow-sm transition inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          <span>Abrir Mapa de Stock</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <button type="button" onclick="showTab('collection')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-indigo-500 bg-white p-6 shadow-sm hover:shadow-xl transition flex items-start gap-5">
+          <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          </div>
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold text-slate-900">Mi Colección</h2>
+              <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">Privada / Pública</span>
+            </div>
+            <p class="text-xs text-slate-600">Registra tus singles, slabs y sellado. Controla el valor total y el valor medio sin mezclarlos con el mercadillo.</p>
+            <p id="hubCollectionSummary" class="text-xs font-bold text-indigo-700 pt-1">Empieza tu seguimiento</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="showTab('market')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-red-600 bg-white p-6 shadow-sm hover:shadow-xl transition flex items-start gap-5">
+          <div class="w-16 h-16 rounded-2xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold text-slate-900">Mercadillo</h2>
+              <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">C2C + Local</span>
+            </div>
+            <p class="text-xs text-slate-600">Explora SLABS, SELLADO y SINGLES de la comunidad, o activa el modo Mercadillo Local de tu provincia.</p>
+            <p id="hubMarketSummary" class="text-xs font-bold text-red-600 pt-1">Cargando anuncios...</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="showTab('stores')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-amber-500 bg-white p-6 shadow-sm hover:shadow-xl transition flex items-start gap-5">
+          <div class="w-16 h-16 rounded-2xl bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition border border-amber-300/60">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold text-slate-900">Tiendas Asociadas</h2>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Físicas & Vending</span>
+            </div>
+            <p class="text-xs text-slate-600">Descubre tiendas físicas verificadas, máquinas expendedoras, ubicaciones en Maps y sus escaparates.</p>
+            <p class="text-xs font-bold text-amber-700 pt-1">Ver tiendas y máquinas →</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="showTab('settings')" class="group text-left rounded-3xl border-2 border-slate-200 hover:border-slate-800 bg-white p-6 shadow-sm hover:shadow-xl transition flex items-start gap-5">
+          <div class="w-16 h-16 rounded-2xl bg-slate-800 text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold text-slate-900">Ajustes</h2>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">Perfil</span>
+            </div>
+            <p class="text-xs text-slate-600">Configura tu foto de perfil, provincia, WhatsApp, Instagram, contraseña e invitaciones.</p>
+            <p class="text-xs font-bold text-slate-700 pt-1">Gestionar mi cuenta →</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section id="tab-collection" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Mi Colección</h2>
+          <p class="text-slate-600 text-sm">Lleva el seguimiento de tus singles, slabs y sellado. No se publican en el mercadillo.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openCollectionAddModal()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm">+ Añadir a colección</button>
+          <button type="button" onclick="showTab('home')" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">Inicio</button>
+        </div>
+      </div>
+
+      <div class="poke-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-900">
+            <input id="colPublicToggle" type="checkbox" onchange="saveCollectionPrivacy()" class="accent-indigo-600 w-4 h-4" />
+            <span>Hacer mi colección pública en el perfil</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input id="colHideValuesToggle" type="checkbox" onchange="saveCollectionPrivacy()" class="accent-slate-800 w-4 h-4" />
+            <span>Ocultar precios / valor a otros</span>
+          </label>
+        </div>
+        <span id="colStorageHint" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Sincronizado</span>
+      </div>
+
+      <div id="collectionStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-bold uppercase text-slate-500">Artículos</p><p id="colStatCount" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-bold uppercase text-slate-500">Valor total est.</p><p id="colStatTotal" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0.00 €</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-bold uppercase text-slate-500">Valor medio</p><p id="colStatAvg" class="text-2xl font-extrabold text-indigo-700 mt-0.5">0.00 €</p></div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-[11px] font-bold uppercase text-slate-500">Desglose</p><p id="colStatBreak" class="text-xs font-bold text-slate-700 mt-1.5">0 singles · 0 slabs · 0 sellado</p></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" data-colcat="all" onclick="setCollectionFilter('all')" class="col-flt-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Todos</button>
+        <button type="button" data-colcat="raw" onclick="setCollectionFilter('raw')" class="col-flt-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Singles</button>
+        <button type="button" data-colcat="graded" onclick="setCollectionFilter('graded')" class="col-flt-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Slabs</button>
+        <button type="button" data-colcat="sealed" onclick="setCollectionFilter('sealed')" class="col-flt-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Sellado</button>
+      </div>
+
+      <div id="collectionGrid" class="binder-grid-3x3"></div>
+    </section>
+<!-- NODOTCG_V436_END -->
+
+    <section id="tab-market" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold">Mercadillo de la Comunidad</h1>
@@ -267,6 +386,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="marketViewBtn" onclick="toggleMarketView()" class="px-3 py-2 rounded-lg bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 text-sm font-semibold shadow-sm">Vista: 3x3</button>
+          <button id="localMarketQuickBtn" type="button" onclick="toggleLocalMarketMode()" class="px-3 py-2 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 hover:bg-amber-200 text-sm font-bold shadow-sm">Mercadillo Local</button>
           <button id="storesBtn" type="button" onclick="showTab('stores')" class="nav-btn px-3 py-2 rounded-lg bg-slate-900 text-amber-300 border border-amber-300/70 hover:bg-slate-800 text-sm font-semibold shadow-sm" data-tab="stores">Tiendas físicas</button>
           <button id="verifiedSellersBtn" type="button" onclick="showTab('verified_sellers')" class="nav-btn px-3 py-2 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 text-sm font-semibold shadow-sm" data-tab="verified_sellers">Vendedores</button>
           <div class="relative">
@@ -454,6 +574,11 @@
           <p class="text-slate-600 text-sm">Escaparate de tiendas con ubicación, valoraciones, insignia de envío seguro y acceso a su stock.</p>
         </div>
         <button type="button" onclick="showTab('market')" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-100">Volver al Mercadillo</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" data-storeflt="all" onclick="setStoresAssociatedFilter('all')" class="store-flt-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Todas</button>
+        <button type="button" data-storeflt="physical" onclick="setStoresAssociatedFilter('physical')" class="store-flt-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-semibold hover:bg-amber-200">Tiendas físicas</button>
+        <button type="button" data-storeflt="vending" onclick="setStoresAssociatedFilter('vending')" class="store-flt-btn px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-900 font-semibold hover:bg-indigo-200">Máquinas Vending</button>
       </div>
       <div id="storesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -10212,6 +10337,384 @@ ${url}`);
     });
     mo.observe(storesEl, { childList: true, subtree: true });
   }
+})();
+</script>
+
+
+  <!-- MODAL AÑADIR A MI COLECCIÓN -->
+  <div id="collectionAddModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto my-auto p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-indigo-700">Añadir a Mi Colección</h3>
+        <button type="button" onclick="closeModal('collectionAddModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="collectionAddForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-ccat="raw" onclick="setColModalCategory('raw')" class="col-mcat py-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold text-xs">Single</button>
+          <button type="button" data-ccat="graded" onclick="setColModalCategory('graded')" class="col-mcat py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Slab</button>
+          <button type="button" data-ccat="sealed" onclick="setColModalCategory('sealed')" class="col-mcat py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-xs">Sellado</button>
+        </div>
+        <input id="colCategory" type="hidden" value="raw" />
+        <input id="colTitle" required placeholder="Nombre (ej. Charizard ex #199, ETB 151)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        <input id="colSet" placeholder="Colección / Set (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="colLang" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH</option><option value="OTRO">Otro</option>
+          </select>
+          <select id="colCond" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
+            <option value="MT">MT</option><option value="NM" selected>NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="LP">LP</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="colQty" type="number" min="1" value="1" placeholder="Copias" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
+        </div>
+        <div id="colGradedRow" class="hidden grid grid-cols-2 gap-2">
+          <select id="colGradeCompany" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs">
+            <option value="PSA">PSA</option><option value="BGS">BGS</option><option value="CGC">CGC</option><option value="ACE">ACE</option><option value="TAG">TAG</option><option value="Otra">Otra</option>
+          </select>
+          <input id="colGradeVal" placeholder="Nota (ej. 10, 9.5)" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1">Valor estimado (€/ud.)</label>
+            <input id="colEstVal" type="number" step="0.01" min="0" value="0" placeholder="0.00" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-500 mb-1">Coste pagado (opc.)</label>
+            <input id="colCostPaid" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+          </div>
+        </div>
+        <input id="colImageUrl" type="url" placeholder="URL de imagen (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
+        <textarea id="colNotes" rows="2" placeholder="Notas privadas (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('collectionAddModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Guardar en Colección</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V436_HUB_COLLECTION__) return;
+  window.__NODOTCG_V436_HUB_COLLECTION__ = true;
+
+  window._collectionCache = [];
+  window._collectionFilter = 'all';
+  window._storesAssocFilter = 'all';
+  window._localMarketOnly = false;
+
+  function escHtml(v) {
+    return String(v || '').replace(/[&<>"']/g, function(m) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+    });
+  }
+
+  function colStorageKey() {
+    var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
+    return 'nodotcg_collection_' + uid;
+  }
+
+  window.setColModalCategory = function(cat) {
+    var inp = document.getElementById('colCategory');
+    if (inp) inp.value = cat;
+    document.querySelectorAll('.col-mcat').forEach(function(b) {
+      var active = b.dataset.ccat === cat;
+      b.className = active
+        ? 'col-mcat py-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-indigo-900 font-bold text-xs'
+        : 'col-mcat py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-xs';
+    });
+    var gr = document.getElementById('colGradedRow');
+    if (gr) gr.classList.toggle('hidden', cat !== 'graded');
+  };
+
+  window.openCollectionAddModal = function() {
+    window.setColModalCategory('raw');
+    if (typeof openModal === 'function') openModal('collectionAddModal');
+  };
+
+  window.setCollectionFilter = function(cat) {
+    window._collectionFilter = cat || 'all';
+    document.querySelectorAll('.col-flt-btn').forEach(function(b) {
+      var active = b.dataset.colcat === window._collectionFilter;
+      b.className = active
+        ? 'col-flt-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'col-flt-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200';
+    });
+    window.renderCollectionSection();
+  };
+
+  window.loadCollectionSection = async function() {
+    var hint = document.getElementById('colStorageHint');
+    var pubEl = document.getElementById('colPublicToggle');
+    var hideEl = document.getElementById('colHideValuesToggle');
+    if (pubEl && typeof currentProfile !== 'undefined' && currentProfile) {
+      pubEl.checked = Boolean(currentProfile.collection_is_public);
+    }
+    if (hideEl && typeof currentProfile !== 'undefined' && currentProfile) {
+      hideEl.checked = currentProfile.collection_hide_values !== false;
+    }
+
+    var rows = [];
+    var usedLocal = false;
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+      try {
+        var res = await sb.from('collection_items').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+        if (!res.error && Array.isArray(res.data)) {
+          rows = res.data;
+          if (hint) hint.textContent = 'En la nube (Supabase)';
+        } else {
+          usedLocal = true;
+        }
+      } catch (_) {
+        usedLocal = true;
+      }
+    } else {
+      usedLocal = true;
+    }
+
+    if (usedLocal) {
+      try {
+        rows = JSON.parse(localStorage.getItem(colStorageKey()) || '[]');
+      } catch (_) {
+        rows = [];
+      }
+      if (hint) hint.textContent = 'Guardado local';
+    }
+
+    window._collectionCache = Array.isArray(rows) ? rows : [];
+    window.renderCollectionSection();
+    window.updateHubSummaries();
+  };
+
+  window.renderCollectionSection = function() {
+    var all = window._collectionCache || [];
+    var totalUnits = 0, totalVal = 0, cRaw = 0, cGrad = 0, cSeal = 0;
+    all.forEach(function(it) {
+      var q = Math.max(1, Number(it.quantity || 1));
+      totalUnits += q;
+      totalVal += Number(it.estimated_value || 0) * q;
+      if (it.category === 'graded') cGrad += q;
+      else if (it.category === 'sealed') cSeal += q;
+      else cRaw += q;
+    });
+    var avgVal = totalUnits > 0 ? (totalVal / totalUnits) : 0;
+
+    var elC = document.getElementById('colStatCount');
+    var elT = document.getElementById('colStatTotal');
+    var elA = document.getElementById('colStatAvg');
+    var elB = document.getElementById('colStatBreak');
+    if (elC) elC.textContent = String(totalUnits);
+    if (elT) elT.textContent = totalVal.toFixed(2) + ' €';
+    if (elA) elA.textContent = avgVal.toFixed(2) + ' €';
+    if (elB) elB.textContent = cRaw + ' singles · ' + cGrad + ' slabs · ' + cSeal + ' sellado';
+
+    var grid = document.getElementById('collectionGrid');
+    if (!grid) return;
+    var flt = window._collectionFilter || 'all';
+    var list = flt === 'all' ? all : all.filter(function(it) { return it.category === flt; });
+
+    if (!list.length) {
+      grid.innerHTML = '<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Todavía no tienes artículos en esta categoría. Pulsa <strong>+ Añadir a colección</strong> para empezar.</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(it) {
+      var q = Math.max(1, Number(it.quantity || 1));
+      var val = Number(it.estimated_value || 0);
+      var catBadge = it.category === 'graded'
+        ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-bold">Slab</span>'
+        : (it.category === 'sealed'
+          ? '<span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 text-[10px] font-bold">Sellado</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Single</span>');
+      return (
+        '<div class="poke-card rounded-2xl p-3 flex flex-col justify-between gap-2.5">' +
+          '<div class="space-y-2">' +
+            (it.image_url ? '<img src="' + escHtml(it.image_url) + '" alt="' + escHtml(it.title) + '" class="w-full aspect-[2.5/3.5] object-cover rounded-lg bg-slate-100" />' : '') +
+            '<div class="flex items-center justify-between gap-1">' + catBadge + '<span class="text-[11px] font-extrabold text-slate-700">x' + q + '</span></div>' +
+            '<p class="text-xs font-bold text-slate-900 truncate">' + escHtml(it.title) + '</p>' +
+            '<p class="text-[11px] text-slate-500 truncate">' + escHtml(it.set_name || '—') + ' · ' + escHtml(it.language || 'ES') + ' · ' + escHtml(it.condition || 'NM') + (it.grading_company ? ' · ' + escHtml(it.grading_company + ' ' + (it.grade || '')) : '') + '</p>' +
+            '<p class="text-xs font-extrabold text-emerald-700">' + val.toFixed(2) + ' € / ud. (' + (val * q).toFixed(2) + ' €)</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 pt-2 border-t border-slate-100">' +
+            '<button type="button" onclick="updateCollectionQty(\'' + escHtml(it.id) + '\', -1)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>' +
+            '<button type="button" onclick="updateCollectionQty(\'' + escHtml(it.id) + '\', 1)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>' +
+            '<button type="button" onclick="removeCollectionItem(\'' + escHtml(it.id) + '\')" class="ml-auto px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-semibold">Quitar</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  };
+
+  window.saveCollectionPrivacy = async function() {
+    var isPub = Boolean(document.getElementById('colPublicToggle')?.checked);
+    var hideVal = Boolean(document.getElementById('colHideValuesToggle')?.checked);
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+      var res = await sb.from('profiles').update({ collection_is_public: isPub, collection_hide_values: hideVal }).eq('id', currentUser.id);
+      if (!res.error && typeof currentProfile !== 'undefined' && currentProfile) {
+        currentProfile.collection_is_public = isPub;
+        currentProfile.collection_hide_values = hideVal;
+        if (typeof toast === 'function') toast('Privacidad de colección guardada');
+      } else if (typeof toast === 'function') {
+        toast('Preferencia guardada localmente (ejecuta el SQL de collection_items)');
+      }
+    }
+  };
+
+  window.updateCollectionQty = async function(id, delta) {
+    var items = window._collectionCache || [];
+    var it = items.find(function(x) { return String(x.id) === String(id); });
+    if (!it) return;
+    var nextQty = Math.max(1, Number(it.quantity || 1) + delta);
+    it.quantity = nextQty;
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined' && !String(id).startsWith('local_')) {
+      await sb.from('collection_items').update({ quantity: nextQty }).eq('id', id).catch(function() {});
+    }
+    try { localStorage.setItem(colStorageKey(), JSON.stringify(items)); } catch (_) {}
+    window.renderCollectionSection();
+    window.updateHubSummaries();
+  };
+
+  window.removeCollectionItem = async function(id) {
+    var items = (window._collectionCache || []).filter(function(x) { return String(x.id) !== String(id); });
+    window._collectionCache = items;
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined' && !String(id).startsWith('local_')) {
+      await sb.from('collection_items').delete().eq('id', id).catch(function() {});
+    }
+    try { localStorage.setItem(colStorageKey(), JSON.stringify(items)); } catch (_) {}
+    window.renderCollectionSection();
+    window.updateHubSummaries();
+    if (typeof toast === 'function') toast('Eliminado de Mi Colección');
+  };
+
+  var colForm = document.getElementById('collectionAddForm');
+  if (colForm) {
+    colForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var item = {
+        id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category: document.getElementById('colCategory')?.value || 'raw',
+        title: (document.getElementById('colTitle')?.value || '').trim(),
+        set_name: (document.getElementById('colSet')?.value || '').trim() || null,
+        language: document.getElementById('colLang')?.value || 'ES',
+        condition: document.getElementById('colCond')?.value || 'NM',
+        grading_company: (document.getElementById('colCategory')?.value === 'graded') ? (document.getElementById('colGradeCompany')?.value || null) : null,
+        grade: (document.getElementById('colCategory')?.value === 'graded') ? ((document.getElementById('colGradeVal')?.value || '').trim() || null) : null,
+        quantity: Math.max(1, Number(document.getElementById('colQty')?.value || 1)),
+        estimated_value: Math.max(0, Number(document.getElementById('colEstVal')?.value || 0)),
+        cost_paid: document.getElementById('colCostPaid')?.value ? Number(document.getElementById('colCostPaid').value) : null,
+        image_url: (document.getElementById('colImageUrl')?.value || '').trim() || null,
+        notes: (document.getElementById('colNotes')?.value || '').trim() || null,
+        created_at: new Date().toISOString()
+      };
+
+      if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+        try {
+          var dbPayload = Object.assign({}, item, { user_id: currentUser.id });
+          delete dbPayload.id;
+          var res = await sb.from('collection_items').insert(dbPayload).select('*').maybeSingle();
+          if (!res.error && res.data) item = res.data;
+        } catch (_) {}
+      }
+
+      window._collectionCache = [item].concat(window._collectionCache || []);
+      try { localStorage.setItem(colStorageKey(), JSON.stringify(window._collectionCache)); } catch (_) {}
+      colForm.reset();
+      if (typeof closeModal === 'function') closeModal('collectionAddModal');
+      window.renderCollectionSection();
+      window.updateHubSummaries();
+      if (typeof toast === 'function') toast('Añadido a Mi Colección');
+    });
+  }
+
+  window.toggleLocalMarketMode = function() {
+    var prov = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.province) ? String(currentProfile.province).trim() : '';
+    var btn = document.getElementById('localMarketQuickBtn');
+    var fProv = document.getElementById('fProvince');
+    var ht = document.getElementById('fHandTradeOnly');
+    if (!prov) {
+      if (typeof toast === 'function') toast('Configura tu provincia en Ajustes para usar Mercadillo Local.');
+      window.showTab('settings');
+      return;
+    }
+    window._localMarketOnly = !window._localMarketOnly;
+    if (fProv) fProv.value = window._localMarketOnly ? prov : '';
+    if (ht) ht.checked = window._localMarketOnly;
+    if (btn) {
+      btn.textContent = window._localMarketOnly ? ('Local: ' + prov) : 'Mercadillo Local';
+      btn.className = window._localMarketOnly
+        ? 'px-3 py-2 rounded-lg bg-emerald-600 text-white border border-emerald-700 text-sm font-bold shadow-sm'
+        : 'px-3 py-2 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 hover:bg-amber-200 text-sm font-bold shadow-sm';
+    }
+    if (typeof applyMarketFilters === 'function') applyMarketFilters();
+  };
+
+  window.setStoresAssociatedFilter = function(flt) {
+    window._storesAssocFilter = flt || 'all';
+    document.querySelectorAll('.store-flt-btn').forEach(function(b) {
+      var active = b.dataset.storeflt === window._storesAssocFilter;
+      b.className = active
+        ? 'store-flt-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold'
+        : (b.dataset.storeflt === 'vending'
+          ? 'store-flt-btn px-3 py-1.5 rounded-lg bg-indigo-100 text-indigo-900 font-semibold hover:bg-indigo-200'
+          : 'store-flt-btn px-3 py-1.5 rounded-lg bg-amber-100 text-amber-950 font-semibold hover:bg-amber-200');
+    });
+    var grid = document.getElementById('storesGrid');
+    if (!grid) return;
+    var cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    var byId = new Map(cache.map(function(u) { return [String(u.id), u]; }));
+    Array.from(grid.children).forEach(function(card) {
+      if (card.classList.contains('border-dashed') || (card.textContent || '').includes('Solicitar alta')) {
+        card.style.display = '';
+        return;
+      }
+      var btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      var m = btn ? String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/) : null;
+      var prof = m ? byId.get(m[1]) : null;
+      if (window._storesAssocFilter === 'all') card.style.display = '';
+      else if (window._storesAssocFilter === 'physical') card.style.display = (prof && prof.is_physical_store) ? '' : 'none';
+      else if (window._storesAssocFilter === 'vending') card.style.display = (prof && prof.has_vending_machine) ? '' : 'none';
+    });
+  };
+
+  window.updateHubSummaries = function() {
+    var mEl = document.getElementById('hubMarketSummary');
+    if (mEl && Array.isArray(window.marketListingsCache)) {
+      mEl.textContent = window.marketListingsCache.length + ' anuncios activos →';
+    }
+    var cEl = document.getElementById('hubCollectionSummary');
+    if (cEl) {
+      var all = window._collectionCache || [];
+      var units = 0, total = 0;
+      all.forEach(function(it) {
+        var q = Math.max(1, Number(it.quantity || 1));
+        units += q;
+        total += Number(it.estimated_value || 0) * q;
+      });
+      cEl.textContent = units > 0 ? (units + ' artículos · Valor est. ' + total.toFixed(2) + ' €') : 'Empieza tu seguimiento →';
+    }
+  };
+
+  // Hook showTab so 'home' and 'collection' work cleanly
+  var origShowTab436 = window.showTab;
+  window.showTab = function(tab) {
+    if (tab === 'home' || tab === 'collection') {
+      document.querySelectorAll('section.tab-section').forEach(function(s) {
+        s.classList.toggle('hidden', s.id !== ('tab-' + tab));
+      });
+      if (typeof syncNavActive === 'function') syncNavActive(tab);
+      if (tab === 'collection') window.loadCollectionSection();
+      if (tab === 'home') window.updateHubSummaries();
+      return;
+    }
+    if (typeof origShowTab436 === 'function') origShowTab436(tab);
+  };
+
+  // Default landing tab = home
+  setTimeout(function() {
+    window.loadCollectionSection();
+    window.showTab('home');
+  }, 150);
+  setTimeout(window.updateHubSummaries, 900);
 })();
 </script>
 
