@@ -9920,5 +9920,157 @@ ${url}`);
 })();
 </script>
 
+
+<script>
+(function() {
+  if (window.__NODOTCG_V425_UNCHECK_POKEBALL__) return;
+  window.__NODOTCG_V425_UNCHECK_POKEBALL__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  // 1) Permitir destildar insignias de verdad y persistir en Supabase
+  window.saveUserBadges = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
+      return;
+    }
+    const isVer = Boolean(document.getElementById(`badgeVer_${userId}`)?.checked);
+    const isStore = Boolean(document.getElementById(`badgeStore_${userId}`)?.checked);
+    const isVend = Boolean(document.getElementById(`badgeVend_${userId}`)?.checked);
+
+    const payload = {
+      is_verified_seller: isVer,
+      safe_shipping: isVer,
+      is_physical_store: isStore,
+      has_vending_machine: isVend
+    };
+
+    // Si desmarcas Tienda física, también desactivamos show_in_stores para que no quede forzada por fallback
+    if (!isStore) {
+      payload.show_in_stores = false;
+    }
+
+    let { error } = await sb.from('profiles').update(payload).eq('id', userId);
+    if (error) {
+      // Reintentar sin columnas opcionales si alguna aún no existe en Supabase
+      const fallback = {
+        is_physical_store: isStore,
+        safe_shipping: isVer
+      };
+      if (!isStore) fallback.show_in_stores = false;
+      const fb = await sb.from('profiles').update(fallback).eq('id', userId);
+      error = fb.error;
+    }
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar insignias: ' + error.message);
+      return;
+    }
+
+    // Actualizar caché local respetando exactamente lo que se acaba de guardar (sin re-activar por flags viejos)
+    const prevList = window._ownerBadgesUsersCache || [];
+    const updatedList = prevList.map(u => {
+      if (String(u.id) !== String(userId)) return u;
+      const next = { ...u, ...payload };
+      if (!isVer) {
+        next.is_verified_seller = false;
+        next.safe_shipping = false;
+        if (next.role === 'verified_seller') next.role = 'seller';
+      }
+      if (!isStore) {
+        next.is_physical_store = false;
+        next.show_in_stores = false;
+      }
+      if (!isVend) {
+        next.has_vending_machine = false;
+      }
+      return next;
+    });
+
+    window._ownerBadgesUsersCache = updatedList;
+    window._verifiedSellersCache = updatedList;
+
+    if (typeof window.renderOwnerBadgesSection === 'function') {
+      window.renderOwnerBadgesSection();
+    }
+    if (typeof window.loadStoresAndVerifiedSellers === 'function') {
+      window.loadStoresAndVerifiedSellers().catch(() => {});
+    }
+    setTimeout(fixStorePokeballBannersAndBadges, 120);
+    if (typeof toast === 'function') toast('Insignias actualizadas');
+  };
+
+  // 2) Mantener el banner oscuro de Pokéballs en TODAS las tarjetas de Tiendas (incluido NodoTCG)
+  //    y mostrar las insignias en una fila compacta sin recortar "Máquina Expendedora"
+  function fixStorePokeballBannersAndBadges() {
+    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
+    const byId = new Map(cache.map(u => [String(u.id), u]));
+    const grid = document.getElementById('storesGrid');
+    if (!grid) return;
+
+    const cards = Array.from(grid.children).filter(card =>
+      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
+    );
+
+    cards.forEach(card => {
+      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
+      const hdr = card.firstElementChild;
+      const topBar = card.querySelector('.poke-pokeball-banner') || (hdr ? hdr.firstElementChild : null);
+      if (!btn || !topBar) return;
+
+      topBar.classList.remove('bg-slate-950', 'border-b-2', 'border-amber-300/80', 'bg-amber-300', 'bg-white');
+      topBar.classList.add('poke-pokeball-banner', 'text-white');
+      topBar.style.minHeight = '44px';
+      topBar.style.height = 'auto';
+      topBar.style.display = 'flex';
+      topBar.style.alignItems = 'center';
+      topBar.style.justifyContent = 'space-between';
+      topBar.style.gap = '6px';
+      topBar.style.padding = '6px 10px';
+      topBar.style.overflow = 'visible';
+
+      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
+      const uid = m ? m[1] : '';
+      const prof = byId.get(uid);
+      if (!prof) return;
+
+      const pills = [];
+      if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
+        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white whitespace-nowrap shadow">Vendedor verificado</span>');
+      }
+      if (prof.is_physical_store || prof.show_in_stores) {
+        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950 whitespace-nowrap shadow">Tienda física</span>');
+      }
+      if (prof.has_vending_machine) {
+        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white whitespace-nowrap shadow">Máquina Expendedora</span>');
+      }
+      if (!pills.length) {
+        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-slate-950 whitespace-nowrap shadow">Tienda física</span>');
+      }
+
+      const leftBox = topBar.firstElementChild;
+      if (leftBox) {
+        leftBox.className = 'flex flex-wrap items-center gap-1 min-w-0 flex-1';
+        leftBox.innerHTML = pills.join('');
+      }
+    });
+  }
+
+  const storesEl = document.getElementById('storesGrid');
+  if (storesEl) {
+    let t = null;
+    const mo = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(fixStorePokeballBannersAndBadges, 90);
+    });
+    mo.observe(storesEl, { childList: true, subtree: true });
+  }
+
+  setTimeout(fixStorePokeballBannersAndBadges, 350);
+})();
+</script>
+
 </body>
 </html>
+
