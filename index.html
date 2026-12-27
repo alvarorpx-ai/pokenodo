@@ -266,7 +266,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.40</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.41</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -1283,6 +1283,108 @@
           </table>
         </div>
       </div>
+      <div id="ownerCollectionsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Ranking de Colecciones (Owner)</h3>
+            <p class="text-xs text-slate-500">Ordenado por quién tiene más cartas (singles), slabs o sellado registrados en Mi Colección.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="ownerColSort" onchange="window.renderOwnerCollectionsRanking()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+              <option value="total">Ordenar: Total artículos</option>
+              <option value="raw">Más Singles</option>
+              <option value="graded">Más Slabs</option>
+              <option value="sealed">Más Sellado</option>
+              <option value="value">Mayor valor est.</option>
+            </select>
+            <button type="button" onclick="window.loadOwnerCollectionsRanking()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th class="px-4 py-3">#</th>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Singles</th>
+                <th class="px-4 py-3">Slabs</th>
+                <th class="px-4 py-3">Sellado</th>
+                <th class="px-4 py-3">Total</th>
+                <th class="px-4 py-3">Valor est.</th>
+              </tr>
+            </thead>
+            <tbody id="ownerCollectionsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+
+  <!-- MODAL PUBLICAR CARTA SELECCIONADA -->
+  <div id="cardConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto my-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-4">
+          <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-white border border-slate-300 text-slate-900" />
+          <div class="space-y-1 text-sm">
+            <h4 id="ccName" class="font-bold text-base"></h4>
+            <p id="ccSet" class="text-xs text-slate-600"></p>
+            <p id="ccMarketHint" class="text-xs text-emerald-700"></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('cardConfirmModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
+      </div>
+      <form id="cardConfirmForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="ccLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
+            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
+          </select>
+          <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
+            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
+          </select>
+          <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-emerald-950">
+            <input id="ccUseCmMin" type="checkbox" onchange="applyConditionPrice()" class="accent-emerald-600" />
+            <span>Usar ref. Cardmarket</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span id="ccCmMinLabel" class="text-emerald-800 font-mono">Mín. global: —</span>
+            <a id="ccCmLink" href="#" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-semibold">Comprobar en Cardmarket ↗</a>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 -mt-1.5 px-1">La API muestra un valor global (cualquier idioma/estado). Pulsa <strong>Comprobar en Cardmarket</strong> para ver el precio exacto de tu idioma y estado.</p>
+        <div id="marketFieldsWrap" class="space-y-3">
+          <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
+            <option value="sale">En Venta</option>
+            <option value="trade">Para Cambio</option>
+            <option value="both">Venta / Cambio</option>
+          </select>
+          <div class="space-y-1.5">
+            <label class="block text-xs text-slate-600">Fotos de la carta (hasta 8: portada, trasera, esquinas, detalles)</label>
+            <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
+            <div id="ccPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
+              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
+              <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
+            </div>
+          </div>
+                              <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
+            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
+            <input id="ccContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
+                <select id="ccContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
+                  <option value="">Provincia del perfil...</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
+                <input id="ccContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
+              </div>
+            </div>
+          </div>
       <div id="ownerBannedUsersSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
         <div class="flex items-center justify-between">
           <div>
@@ -1530,108 +1632,7 @@
     </div>
   </div>
 
-      <div id="ownerCollectionsSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">Ranking de Colecciones (Owner)</h3>
-            <p class="text-xs text-slate-500">Ordenado por quién tiene más cartas (singles), slabs o sellado registrados en Mi Colección.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <select id="ownerColSort" onchange="window.renderOwnerCollectionsRanking()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
-              <option value="total">Ordenar: Total artículos</option>
-              <option value="raw">Más Singles</option>
-              <option value="graded">Más Slabs</option>
-              <option value="sealed">Más Sellado</option>
-              <option value="value">Mayor valor est.</option>
-            </select>
-            <button type="button" onclick="window.loadOwnerCollectionsRanking()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Actualizar</button>
-          </div>
-        </div>
-        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
-              <tr>
-                <th class="px-4 py-3">#</th>
-                <th class="px-4 py-3">Usuario</th>
-                <th class="px-4 py-3">Singles</th>
-                <th class="px-4 py-3">Slabs</th>
-                <th class="px-4 py-3">Sellado</th>
-                <th class="px-4 py-3">Total</th>
-                <th class="px-4 py-3">Valor est.</th>
-              </tr>
-            </thead>
-            <tbody id="ownerCollectionsBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-
-
-  <!-- MODAL PUBLICAR CARTA SELECCIONADA -->
-  <div id="cardConfirmModal" class="hidden fixed inset-0 z-50 bg-black/80 overflow-y-auto overscroll-contain flex items-start md:items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto my-auto p-5 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-4">
-          <img id="ccImg" src="" alt="" class="w-20 h-28 object-cover rounded-lg bg-white border border-slate-300 text-slate-900" />
-          <div class="space-y-1 text-sm">
-            <h4 id="ccName" class="font-bold text-base"></h4>
-            <p id="ccSet" class="text-xs text-slate-600"></p>
-            <p id="ccMarketHint" class="text-xs text-emerald-700"></p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('cardConfirmModal')" class="px-2 py-1 rounded-lg text-slate-600 hover:text-white hover:bg-slate-100">✕</button>
-      </div>
-      <form id="cardConfirmForm" class="space-y-3 text-sm">
-        <div class="grid grid-cols-3 gap-2">
-          <select id="ccLang" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option value="ES">ES</option><option value="EN">EN</option><option value="JP">JP</option><option value="ZH">ZH (Chino)</option><option value="OTRO">Otro</option>
-          </select>
-          <select id="ccCond" onchange="applyConditionPrice()" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option value="NM">NM</option><option value="EX">EX</option><option value="GD">GD</option><option value="PL">PL</option><option value="PO">PO</option>
-          </select>
-          <input id="ccPrice" type="number" step="0.01" placeholder="Precio €" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900" />
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
-          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-emerald-950">
-            <input id="ccUseCmMin" type="checkbox" onchange="applyConditionPrice()" class="accent-emerald-600" />
-            <span>Usar ref. Cardmarket</span>
-          </label>
-          <div class="flex items-center gap-2">
-            <span id="ccCmMinLabel" class="text-emerald-800 font-mono">Mín. global: —</span>
-            <a id="ccCmLink" href="#" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-semibold">Comprobar en Cardmarket ↗</a>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-500 -mt-1.5 px-1">La API muestra un valor global (cualquier idioma/estado). Pulsa <strong>Comprobar en Cardmarket</strong> para ver el precio exacto de tu idioma y estado.</p>
-        <div id="marketFieldsWrap" class="space-y-3">
-          <select id="ccType" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900">
-            <option value="sale">En Venta</option>
-            <option value="trade">Para Cambio</option>
-            <option value="both">Venta / Cambio</option>
-          </select>
-          <div class="space-y-1.5">
-            <label class="block text-xs text-slate-600">Fotos de la carta (hasta 8: portada, trasera, esquinas, detalles)</label>
-            <input id="ccPhotoFile" type="file" accept="image/*" multiple onchange="handleMultiPhotoSelect('ccPhotoFile', 'ccPhotoPreview')" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-900 hover:file:bg-slate-200" />
-            <div id="ccPhotoPreview" class="flex flex-wrap gap-2 pt-1"></div>
-            <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5 mt-1.5">
-              <p class="font-semibold text-slate-800">Guía rápida de fotos (hasta 8)</p>
-              <p>Portada completa, trasera, esquinas/bordes y detalle de superficie/holo para evitar disputas.</p>
-            </div>
-          </div>
-                              <div id="ccStaffWhatsappWrap" class="hidden space-y-2 rounded-xl border border-amber-300 bg-amber-50/50 p-3">
-            <label class="block text-xs text-amber-800 font-semibold">WhatsApp de contacto del anuncio (Mod/Owner, opcional)</label>
-            <input id="ccContactWhatsapp" placeholder="Ej. 34600111222 (si vacío, usa el perfil)" class="w-full px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-300 text-slate-900" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-xs text-amber-900 font-semibold">Provincia del anuncio</label>
-                <select id="ccContactProvince" class="staff-province-select w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs">
-                  <option value="">Provincia del perfil...</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs text-amber-900 font-semibold">Publicado para (opcional)</label>
-                <input id="ccContactName" placeholder="Ej. Carlos (tienda/socio)" class="w-full px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-slate-900 text-xs" />
-              </div>
-            </div>
-          </div>
+      
           <textarea id="ccDesc" rows="2" placeholder="Contacto (Telegram/WhatsApp) o notas de estado..." class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900"></textarea>
         </div>
         <div class="flex gap-2">
@@ -2080,7 +2081,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.40',
+      version: '4.41',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -5965,6 +5966,7 @@
 
   const OWNER_MODULE_IDS = [
     'ownerUsersSection',
+    'ownerCollectionsSection',
     'staffSalesControlSection',
     'ownerClosedTradesSection',
     'staffInviteTreeSection',
@@ -11186,8 +11188,35 @@ ${url}`);
   window._ownerColRows = [];
 
   window.openOwnerCollectionsPanel = function() {
-    if (typeof ownerOpenModule === 'function') ownerOpenModule('ownerCollectionsSection');
-    document.getElementById('ownerCollectionsSection')?.classList.remove('hidden');
+    var allOwnerSections = [
+      'ownerUsersSection',
+      'staffSalesControlSection',
+      'ownerClosedTradesSection',
+      'staffInviteTreeSection',
+      'modReportsSection',
+      'modReviewsSection',
+      'ownerBannedUsersSection',
+      'ownerProductsSection',
+      'ownerAuditLogsSection',
+      'ownerHistoryLogsSection',
+      'ownerSuggestionsSection',
+      'ownerStorefrontsSection',
+      'ownerBadgesSection',
+      'ownerUserListingsSection',
+      'modPendingListingsSection',
+      'ownerCollectionsSection'
+    ];
+    allOwnerSections.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== 'ownerCollectionsSection');
+    });
+    document.querySelectorAll('.owner-tile').forEach(function(t) {
+      var active = t.dataset.ownerTile === 'ownerCollectionsSection';
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
     window.loadOwnerCollectionsRanking();
   };
 
