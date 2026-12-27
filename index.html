@@ -265,7 +265,7 @@
     <section id="tab-home" class="tab-section space-y-6">
       <div class="poke-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 border-2 border-slate-900 bg-white">
         <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900">Nodo TCG · v4.36</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900">Nodo TCG · v4.39</span>
           <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Tu hub Pokémon TCG en España</h1>
           <p class="text-slate-600 text-sm max-w-2xl">Elige qué quieres hacer hoy: gestionar tu colección privada o pública, explorar el mercadillo local, descubrir tiendas y máquinas vending o configurar tu cuenta.</p>
         </div>
@@ -2008,7 +2008,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '3.79',
+      version: '4.39',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -10471,15 +10471,6 @@ ${url}`);
       </form>
     </div>
   </div>
-        <input id="colImageUrl" type="url" placeholder="URL de imagen (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs" />
-        <textarea id="colNotes" rows="2" placeholder="Notas privadas (opcional)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs"></textarea>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('collectionAddModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">Cancelar</button>
-          <button type="submit" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Guardar en Colección</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
 
 <script>
@@ -11102,6 +11093,15 @@ ${url}`);
 
   setTimeout(initMarketTactile, 350);
   setTimeout(initMarketTactile, 1200);
+})();
+</script>
+
+
+<script>
+(function() {
+  var v = (typeof POKENODO_CONFIG !== 'undefined' && POKENODO_CONFIG.version) ? POKENODO_CONFIG.version : '4.39';
+  var el = document.querySelector('#tab-home span.rounded-full.bg-amber-300');
+  if (el) el.textContent = 'Nodo TCG · v' + v;
 })();
 </script>
 
