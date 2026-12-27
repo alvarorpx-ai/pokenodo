@@ -852,7 +852,7 @@
       <button type="button" onclick="ownerToggleAllSections(true)" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700">Ver todo</button>
     </div>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
     <button type="button" data-owner-tile="ownerUsersSection" onclick="ownerOpenArea('users')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-red-600 hover:bg-red-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Usuarios y Acceso</span>
@@ -892,6 +892,13 @@
         <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Export</span>
       </div>
       <p class="text-[11px] text-slate-500">Control de ventas, tratos y descargas</p>
+    </button>
+    <button type="button" data-owner-tile="ownerBadgesSection" onclick="ownerOpenModule('ownerBadgesSection')" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold text-slate-900">Insignias</span>
+        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Badges</span>
+      </div>
+      <p class="text-[11px] text-slate-500">Verificado, tienda física y máquina expendedora</p>
     </button>
 </div>
 </div>
@@ -1068,6 +1075,42 @@
               </tr>
             </thead>
             <tbody id="ownerStorefrontsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      
+      <div id="ownerBadgesSection" class="hidden space-y-3 pt-4 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Gestión de Insignias (Owner)</h3>
+            <p class="text-xs text-slate-500">Filtra todos los usuarios y asigna insignias combinables: Vendedor verificado, Tienda física y Máquina Expendedora.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="ownerBadgesSearch" type="text" oninput="window.renderOwnerBadgesSection()" placeholder="Buscar usuario o provincia..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white min-w-[210px]" />
+            <select id="ownerBadgesFilter" onchange="window.renderOwnerBadgesSection()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="all">Todos los usuarios</option>
+              <option value="verified">Con Vendedor verificado</option>
+              <option value="store">Con Tienda física</option>
+              <option value="vending">Con Máquina Expendedora</option>
+              <option value="none">Sin insignias especiales</option>
+            </select>
+            <button type="button" onclick="window.loadOwnerBadgesSection()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Actualizar</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-600 border-b border-slate-200 bg-slate-50">
+              <tr>
+                <th class="px-4 py-3">Usuario</th>
+                <th class="px-4 py-3">Insignias actuales</th>
+                <th class="px-4 py-3">Vendedor verificado</th>
+                <th class="px-4 py-3">Tienda física</th>
+                <th class="px-4 py-3">Máquina Expendedora</th>
+                <th class="px-4 py-3 text-right">Guardar</th>
+              </tr>
+            </thead>
+            <tbody id="ownerBadgesBody" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -9439,6 +9482,191 @@ ${url}`);
   }
 
   setTimeout(applySafeUI, 300);
+})();
+</script>
+
+
+<script>
+(function() {
+  if (window.__NODOTCG_V422_BADGES_PANEL__) return;
+  window.__NODOTCG_V422_BADGES_PANEL__ = true;
+
+  const esc = (s) => (typeof escapeHtmlSug === 'function'
+    ? escapeHtmlSug(s)
+    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
+
+  // Registrar ownerBadgesSection en el selector de áreas del panel simplificado
+  const origOpenMod = window.ownerOpenModule;
+  window.ownerOpenModule = function(targetId) {
+    const allIds = [
+      'ownerUsersSection',
+      'ownerStorefrontsSection',
+      'ownerBadgesSection',
+      'staffSalesControlSection',
+      'ownerClosedTradesSection',
+      'staffInviteTreeSection',
+      'modReportsSection',
+      'modReviewsSection',
+      'ownerBannedUsersSection',
+      'ownerProductsSection',
+      'ownerAuditLogsSection',
+      'ownerHistoryLogsSection',
+      'ownerSuggestionsSection',
+      'ownerUserListingsSection',
+      'modPendingListingsSection'
+    ];
+    window._ownerActiveModule = targetId;
+    allIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.toggle('hidden', id !== targetId);
+      if (id === targetId && el.tagName === 'DETAILS') el.open = true;
+    });
+    document.querySelectorAll('.owner-tile').forEach(t => {
+      const active = t.dataset.ownerTile === targetId;
+      t.classList.toggle('border-amber-400', active);
+      t.classList.toggle('ring-2', active);
+      t.classList.toggle('ring-amber-300', active);
+      t.classList.toggle('bg-amber-50/50', active);
+    });
+    if (targetId === 'ownerBadgesSection') {
+      window.loadOwnerBadgesSection();
+    } else if (typeof origOpenMod === 'function') {
+      origOpenMod(targetId);
+    }
+  };
+
+  window.loadOwnerBadgesSection = async function() {
+    const body = document.getElementById('ownerBadgesBody');
+    if (!body) return;
+    body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500">Cargando usuarios...</td></tr>';
+    let { data, error } = await sb
+      .from('profiles')
+      .select('id, username, province, role, is_banned, is_physical_store, is_verified_seller, safe_shipping, show_in_stores, has_vending_machine')
+      .order('username', { ascending: true })
+      .limit(300);
+    if (error && /has_vending_machine|is_verified_seller/i.test(error.message || '')) {
+      const fb = await sb
+        .from('profiles')
+        .select('id, username, province, role, is_banned, is_physical_store, safe_shipping, show_in_stores')
+        .order('username', { ascending: true })
+        .limit(300);
+      data = fb.data || [];
+    }
+    const users = (data || []).filter(u => u.is_banned !== true);
+    window._ownerBadgesUsersCache = users;
+    window._verifiedSellersCache = users;
+    window.renderOwnerBadgesSection();
+  };
+
+  window.renderOwnerBadgesSection = function() {
+    const body = document.getElementById('ownerBadgesBody');
+    if (!body) return;
+    const q = String(document.getElementById('ownerBadgesSearch')?.value || '').trim().toLowerCase();
+    const flt = document.getElementById('ownerBadgesFilter')?.value || 'all';
+    const users = (window._ownerBadgesUsersCache || []).filter(u => {
+      const isVer = Boolean(u.is_verified_seller || u.safe_shipping);
+      const isStore = Boolean(u.is_physical_store || u.show_in_stores);
+      const isVend = Boolean(u.has_vending_machine);
+      if (flt === 'verified' && !isVer) return false;
+      if (flt === 'store' && !isStore) return false;
+      if (flt === 'vending' && !isVend) return false;
+      if (flt === 'none' && (isVer || isStore || isVend)) return false;
+      if (q) {
+        const hay = `${u.username || ''} ${u.province || ''} ${u.role || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!users.length) {
+      body.innerHTML = '<tr><td colspan="6" class="px-4 py-4 text-xs text-slate-500 text-center">No hay usuarios con ese filtro.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = users.map(u => {
+      const isVer = Boolean(u.is_verified_seller || u.safe_shipping);
+      const isStore = Boolean(u.is_physical_store || u.show_in_stores);
+      const isVend = Boolean(u.has_vending_machine);
+      const currentBadges = typeof window.buildCombinedUserBadges === 'function'
+        ? window.buildCombinedUserBadges(u)
+        : '';
+      return `
+        <tr>
+          <td class="px-4 py-2.5">
+            <p class="font-bold text-slate-900">${esc(u.username || u.id)}</p>
+            <p class="text-[11px] text-slate-500">${esc(u.province || '—')} · ${esc(u.role || 'user')}</p>
+          </td>
+          <td class="px-4 py-2.5">${currentBadges}</td>
+          <td class="px-4 py-2.5">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 cursor-pointer">
+              <input id="badgeVer_${u.id}" type="checkbox" class="accent-emerald-600" ${isVer ? 'checked' : ''} />
+              <span>Verificado</span>
+            </label>
+          </td>
+          <td class="px-4 py-2.5">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 cursor-pointer">
+              <input id="badgeStore_${u.id}" type="checkbox" class="accent-amber-500" ${isStore ? 'checked' : ''} />
+              <span>Tienda física</span>
+            </label>
+          </td>
+          <td class="px-4 py-2.5">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-900 cursor-pointer">
+              <input id="badgeVend_${u.id}" type="checkbox" class="accent-indigo-600" ${isVend ? 'checked' : ''} />
+              <span>Máquina Expendedora</span>
+            </label>
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <button type="button" onclick="window.saveUserBadges('${u.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Guardar</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  };
+
+  window.saveUserBadges = async function(userId) {
+    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
+      if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
+      return;
+    }
+    const isVer = Boolean(document.getElementById(`badgeVer_${userId}`)?.checked);
+    const isStore = Boolean(document.getElementById(`badgeStore_${userId}`)?.checked);
+    const isVend = Boolean(document.getElementById(`badgeVend_${userId}`)?.checked);
+
+    const payload = {
+      is_verified_seller: isVer,
+      is_physical_store: isStore,
+      has_vending_machine: isVend
+    };
+
+    let { error } = await sb.from('profiles').update(payload).eq('id', userId);
+    if (error && /has_vending_machine|is_verified_seller/i.test(error.message || '')) {
+      const fbPayload = { is_physical_store: isStore, safe_shipping: isVer };
+      const fb = await sb.from('profiles').update(fbPayload).eq('id', userId);
+      error = fb.error;
+      if (!error && typeof toast === 'function') {
+        toast('Guardado parcial. Ejecuta el ALTER TABLE de has_vending_machine e is_verified_seller en Supabase.');
+      }
+    }
+    if (error) {
+      if (typeof toast === 'function') toast('Error al guardar insignias: ' + error.message);
+      return;
+    }
+
+    window._ownerBadgesUsersCache = (window._ownerBadgesUsersCache || []).map(u =>
+      String(u.id) === String(userId) ? { ...u, ...payload } : u
+    );
+    window._verifiedSellersCache = window._ownerBadgesUsersCache;
+    window.renderOwnerBadgesSection();
+    if (typeof window.loadStoresAndVerifiedSellers === 'function') {
+      window.loadStoresAndVerifiedSellers().catch(() => {});
+    }
+    if (typeof toast === 'function') toast('Insignias actualizadas en perfil, vendedores y tiendas');
+  };
 })();
 </script>
 
