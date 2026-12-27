@@ -9765,328 +9765,29 @@ ${url}`);
 </script>
 
 
-<script>
-(function() {
-  if (window.__NODOTCG_V424_PRIORITY_BADGES__) return;
-  window.__NODOTCG_V424_PRIORITY_BADGES__ = true;
 
-  const OWNER_PANELS = [
-    'ownerUsersSection',
-    'ownerStorefrontsSection',
-    'ownerBadgesSection',
-    'staffSalesControlSection',
-    'ownerClosedTradesSection',
-    'staffInviteTreeSection',
-    'modReportsSection',
-    'modReviewsSection',
-    'ownerBannedUsersSection',
-    'ownerProductsSection',
-    'ownerAuditLogsSection',
-    'ownerHistoryLogsSection',
-    'ownerSuggestionsSection',
-    'ownerUserListingsSection',
-    'modPendingListingsSection'
-  ];
 
-  window.ownerOpenModule = function(targetId) {
-    window._ownerActiveModule = targetId;
-    OWNER_PANELS.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (id === 'ownerBannedUsersSection' && currentProfile?.role !== 'owner') {
-        el.classList.add('hidden');
-        return;
-      }
-      el.classList.toggle('hidden', id !== targetId);
-      if (id === targetId && el.tagName === 'DETAILS') el.open = true;
-    });
-    document.querySelectorAll('.owner-tile').forEach(t => {
-      const active = t.dataset.ownerTile === targetId;
-      t.classList.toggle('border-amber-400', active);
-      t.classList.toggle('ring-2', active);
-      t.classList.toggle('ring-amber-300', active);
-      t.classList.toggle('bg-amber-50/50', active);
-    });
-    if (targetId === 'ownerBadgesSection' && typeof window.loadOwnerBadgesSection === 'function') {
-      window.loadOwnerBadgesSection();
-    } else if (targetId === 'ownerUsersSection' && typeof window.loadOwnerUsers === 'function') {
-      window.loadOwnerUsers();
-    } else if (targetId === 'ownerStorefrontsSection' && typeof window.loadOwnerStorefronts === 'function') {
-      window.loadOwnerStorefronts();
-    } else if (targetId === 'staffSalesControlSection' && typeof window.loadStaffSalesControl === 'function') {
-      window.loadStaffSalesControl();
-    } else if (targetId === 'ownerClosedTradesSection' && typeof window.loadOwnerClosedTrades === 'function') {
-      window.loadOwnerClosedTrades();
-    } else if (targetId === 'modReportsSection' && typeof window.loadModReports === 'function') {
-      window.loadModReports();
-    }
-    const targetEl = document.getElementById(targetId);
-    if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
 
-  function isOwnerPriorityProfile(p) {
-    const role = String(p?.role || '').toLowerCase();
-    const uname = String(p?.username || '').trim().toLowerCase();
-    return role === 'owner' || uname === 'nodotcg';
-  }
 
-  function buildStoreCardBadgePills(p) {
-    const pills = [];
-    if (p?.is_verified_seller || p?.safe_shipping || p?.role === 'verified_seller') {
-      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm">Vendedor verificado</span>');
-    }
-    if (p?.is_physical_store || p?.show_in_stores) {
-      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950 shadow-sm">Tienda física</span>');
-    }
-    if (p?.has_vending_machine) {
-      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm">Máquina Expendedora</span>');
-    }
-    if (!pills.length) {
-      pills.push('<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-slate-950 shadow-sm">Tienda física</span>');
-    }
-    return pills.join(' ');
-  }
 
-  function applyStoreCardsOnlyBadges() {
-    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
-    const byId = new Map(cache.map(u => [String(u.id), u]));
-    const grid = document.getElementById('storesGrid');
-    if (!grid) return;
 
-    const cards = Array.from(grid.children).filter(card =>
-      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
-    );
 
-    cards.forEach(card => {
-      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
-      const topBar = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
-      if (!btn || !topBar) return;
-      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      const prof = byId.get(uid);
-      if (!prof) return;
-      card.dataset.priorityOwner = isOwnerPriorityProfile(prof) ? '1' : '0';
-
-      const leftBox = topBar.firstElementChild;
-      if (leftBox) {
-        leftBox.innerHTML = buildStoreCardBadgePills(prof);
-      }
-    });
-
-    // Priorizar NodoTCG (owner) primero en el grid de tiendas
-    cards.sort((a, b) => Number(b.dataset.priorityOwner || 0) - Number(a.dataset.priorityOwner || 0));
-    cards.forEach(c => grid.appendChild(c));
-  }
-
-  function applySellersPrioritySort() {
-    const box = document.getElementById('verifiedSellersGrid');
-    if (!box) return;
-    const tbody = box.querySelector('tbody');
-    if (!tbody) return;
-    const rows = Array.from(tbody.querySelectorAll('tr'));
-    if (rows.length < 2) return;
-    rows.sort((a, b) => {
-      const aOwner = /nodotcg/i.test(a.textContent || '') && /dueño/i.test(a.textContent || '') ? 1 : 0;
-      const bOwner = /nodotcg/i.test(b.textContent || '') && /dueño/i.test(b.textContent || '') ? 1 : 0;
-      return bOwner - aOwner;
-    });
-    rows.forEach(r => tbody.appendChild(r));
-  }
-
-  const storesEl = document.getElementById('storesGrid');
-  if (storesEl) {
-    let tStore = null;
-    const moStore = new MutationObserver(() => {
-      clearTimeout(tStore);
-      tStore = setTimeout(applyStoreCardsOnlyBadges, 80);
-    });
-    moStore.observe(storesEl, { childList: true, subtree: true });
-  }
-
-  const sellersEl = document.getElementById('verifiedSellersGrid');
-  if (sellersEl) {
-    let tSell = null;
-    const moSell = new MutationObserver(() => {
-      clearTimeout(tSell);
-      tSell = setTimeout(applySellersPrioritySort, 80);
-    });
-    moSell.observe(sellersEl, { childList: true, subtree: true });
-  }
-
-  setTimeout(() => {
-    applyStoreCardsOnlyBadges();
-    applySellersPrioritySort();
-  }, 400);
-})();
-</script>
 
 
 <script>
 (function() {
-  if (window.__NODOTCG_V425_UNCHECK_POKEBALL__) return;
-  window.__NODOTCG_V425_UNCHECK_POKEBALL__ = true;
+  if (window.__NODOTCG_V427_CLEAN_FIX__) return;
+  window.__NODOTCG_V427_CLEAN_FIX__ = true;
 
-  const esc = (s) => (typeof escapeHtmlSug === 'function'
-    ? escapeHtmlSug(s)
-    : String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])));
-
-  // 1) Permitir destildar insignias de verdad y persistir en Supabase
+  // 1) Destildar insignias NO toca show_in_stores (para que no desaparezcan de Tiendas)
   window.saveUserBadges = async function(userId) {
     if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
       if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
       return;
     }
-    const isVer = Boolean(document.getElementById(`badgeVer_${userId}`)?.checked);
-    const isStore = Boolean(document.getElementById(`badgeStore_${userId}`)?.checked);
-    const isVend = Boolean(document.getElementById(`badgeVend_${userId}`)?.checked);
-
-    const payload = {
-      is_verified_seller: isVer,
-      safe_shipping: isVer,
-      is_physical_store: isStore,
-      has_vending_machine: isVend
-    };
-
-    // Si desmarcas Tienda física, también desactivamos show_in_stores para que no quede forzada por fallback
-    if (!isStore) {
-      payload.show_in_stores = false;
-    }
-
-    let { error } = await sb.from('profiles').update(payload).eq('id', userId);
-    if (error) {
-      // Reintentar sin columnas opcionales si alguna aún no existe en Supabase
-      const fallback = {
-        is_physical_store: isStore,
-        safe_shipping: isVer
-      };
-      if (!isStore) fallback.show_in_stores = false;
-      const fb = await sb.from('profiles').update(fallback).eq('id', userId);
-      error = fb.error;
-    }
-    if (error) {
-      if (typeof toast === 'function') toast('Error al guardar insignias: ' + error.message);
-      return;
-    }
-
-    // Actualizar caché local respetando exactamente lo que se acaba de guardar (sin re-activar por flags viejos)
-    const prevList = window._ownerBadgesUsersCache || [];
-    const updatedList = prevList.map(u => {
-      if (String(u.id) !== String(userId)) return u;
-      const next = { ...u, ...payload };
-      if (!isVer) {
-        next.is_verified_seller = false;
-        next.safe_shipping = false;
-        if (next.role === 'verified_seller') next.role = 'seller';
-      }
-      if (!isStore) {
-        next.is_physical_store = false;
-        next.show_in_stores = false;
-      }
-      if (!isVend) {
-        next.has_vending_machine = false;
-      }
-      return next;
-    });
-
-    window._ownerBadgesUsersCache = updatedList;
-    window._verifiedSellersCache = updatedList;
-
-    if (typeof window.renderOwnerBadgesSection === 'function') {
-      window.renderOwnerBadgesSection();
-    }
-    if (typeof window.loadStoresAndVerifiedSellers === 'function') {
-      window.loadStoresAndVerifiedSellers().catch(() => {});
-    }
-    setTimeout(fixStorePokeballBannersAndBadges, 120);
-    if (typeof toast === 'function') toast('Insignias actualizadas');
-  };
-
-  // 2) Mantener el banner oscuro de Pokéballs en TODAS las tarjetas de Tiendas (incluido NodoTCG)
-  //    y mostrar las insignias en una fila compacta sin recortar "Máquina Expendedora"
-  function fixStorePokeballBannersAndBadges() {
-    const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
-    const byId = new Map(cache.map(u => [String(u.id), u]));
-    const grid = document.getElementById('storesGrid');
-    if (!grid) return;
-
-    const cards = Array.from(grid.children).filter(card =>
-      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
-    );
-
-    cards.forEach(card => {
-      const btn = card.querySelector('button[onclick*="openSellerProfile"]');
-      const hdr = card.firstElementChild;
-      const topBar = card.querySelector('.poke-pokeball-banner') || (hdr ? hdr.firstElementChild : null);
-      if (!btn || !topBar) return;
-
-      topBar.classList.remove('bg-slate-950', 'border-b-2', 'border-amber-300/80', 'bg-amber-300', 'bg-white');
-      topBar.classList.add('poke-pokeball-banner', 'text-white');
-      topBar.style.minHeight = '44px';
-      topBar.style.height = 'auto';
-      topBar.style.display = 'flex';
-      topBar.style.alignItems = 'center';
-      topBar.style.justifyContent = 'space-between';
-      topBar.style.gap = '6px';
-      topBar.style.padding = '6px 10px';
-      topBar.style.overflow = 'visible';
-
-      const m = String(btn.getAttribute('onclick') || '').match(/openSellerProfile\('([^']+)'/);
-      const uid = m ? m[1] : '';
-      const prof = byId.get(uid);
-      if (!prof) return;
-
-      const pills = [];
-      if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white whitespace-nowrap shadow">Vendedor verificado</span>');
-      }
-      if (prof.is_physical_store || prof.show_in_stores) {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-slate-950 whitespace-nowrap shadow">Tienda física</span>');
-      }
-      if (prof.has_vending_machine) {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white whitespace-nowrap shadow">Máquina Expendedora</span>');
-      }
-      if (!pills.length) {
-        pills.push('<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-slate-950 whitespace-nowrap shadow">Tienda física</span>');
-      }
-
-      const leftBox = topBar.firstElementChild;
-      if (leftBox) {
-        leftBox.className = 'flex flex-wrap items-center gap-1 min-w-0 flex-1';
-        leftBox.innerHTML = pills.join('');
-      }
-    });
-  }
-
-  const storesEl = document.getElementById('storesGrid');
-  if (storesEl) {
-    let t = null;
-    const mo = new MutationObserver(() => {
-      clearTimeout(t);
-      t = setTimeout(fixStorePokeballBannersAndBadges, 90);
-    });
-    mo.observe(storesEl, { childList: true, subtree: true });
-  }
-
-  setTimeout(fixStorePokeballBannersAndBadges, 350);
-})();
-</script>
-
-
-<script>
-(function() {
-  if (window.__NODOTCG_V426_SEPARATE_BADGES_BANNER__) return;
-  window.__NODOTCG_V426_SEPARATE_BADGES_BANNER__ = true;
-
-  // 1) Desacoplar insignia "Tienda física" de la visibilidad en el escaparate ("show_in_stores")
-  //    Al destildar Tienda física en Gestión de Insignias, NO se toca show_in_stores.
-  window.saveUserBadges = async function(userId) {
-    if (typeof currentProfile === 'undefined' || currentProfile?.role !== 'owner') {
-      if (typeof toast === 'function') toast('Solo el dueño puede asignar insignias.');
-      return;
-    }
-    const isVer = Boolean(document.getElementById(`badgeVer_${userId}`)?.checked);
-    const isStore = Boolean(document.getElementById(`badgeStore_${userId}`)?.checked);
-    const isVend = Boolean(document.getElementById(`badgeVend_${userId}`)?.checked);
+    const isVer = Boolean(document.getElementById('badgeVer_' + userId)?.checked);
+    const isStore = Boolean(document.getElementById('badgeStore_' + userId)?.checked);
+    const isVend = Boolean(document.getElementById('badgeVend_' + userId)?.checked);
 
     const payload = {
       is_verified_seller: isVer,
@@ -10097,11 +9798,10 @@ ${url}`);
 
     let { error } = await sb.from('profiles').update(payload).eq('id', userId);
     if (error) {
-      const fallback = {
+      const fb = await sb.from('profiles').update({
         is_physical_store: isStore,
         safe_shipping: isVer
-      };
-      const fb = await sb.from('profiles').update(fallback).eq('id', userId);
+      }).eq('id', userId);
       error = fb.error;
     }
     if (error) {
@@ -10112,46 +9812,38 @@ ${url}`);
     const prevList = window._ownerBadgesUsersCache || [];
     const updatedList = prevList.map(u => {
       if (String(u.id) !== String(userId)) return u;
-      const next = { ...u, ...payload };
+      const next = Object.assign({}, u, payload);
       if (!isVer) {
         next.is_verified_seller = false;
         next.safe_shipping = false;
         if (next.role === 'verified_seller') next.role = 'seller';
       }
-      if (!isStore) {
-        next.is_physical_store = false;
-      }
-      if (!isVend) {
-        next.has_vending_machine = false;
-      }
+      if (!isStore) next.is_physical_store = false;
+      if (!isVend) next.has_vending_machine = false;
       return next;
     });
 
     window._ownerBadgesUsersCache = updatedList;
     window._verifiedSellersCache = updatedList;
 
-    if (typeof window.renderOwnerBadgesSection === 'function') {
-      window.renderOwnerBadgesSection();
-    }
+    if (typeof window.renderOwnerBadgesSection === 'function') window.renderOwnerBadgesSection();
     if (typeof window.loadStoresAndVerifiedSellers === 'function') {
-      window.loadStoresAndVerifiedSellers().catch(() => {});
+      window.loadStoresAndVerifiedSellers().catch(function() {});
     }
-    setTimeout(repairStorePokeballBanner, 120);
-    if (typeof toast === 'function') toast('Insignias guardadas (visibilidad de tiendas intacta)');
+    setTimeout(repairStoreBanners, 120);
+    if (typeof toast === 'function') toast('Insignias guardadas');
   };
 
-  // 2) Reparar el banner de las tarjetas de Tiendas:
-  //    - Quitar el fondo amarillo sólido que tapa las Pokéballs
-  //    - Mantener el fondo oscuro con Pokéballs (.poke-pokeball-banner)
-  //    - Mostrar solo las insignias en una fila limpia sin desbordar ni cortarse
-  function repairStorePokeballBanner() {
+  // 2) Mantener el banner oscuro de Pokéballs en todas las tarjetas de Tiendas
+  //    y mostrar insignias limpias sin recortar "Máquina Expendedora"
+  function repairStoreBanners() {
     const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
     const byId = new Map(cache.map(u => [String(u.id), u]));
     const grid = document.getElementById('storesGrid');
     if (!grid) return;
 
     const cards = Array.from(grid.children).filter(card =>
-      !card.classList.contains('border-dashed') && !card.textContent.includes('Solicitar alta')
+      !card.classList.contains('border-dashed') && !(card.textContent || '').includes('Solicitar alta')
     );
 
     cards.forEach(card => {
@@ -10162,54 +9854,50 @@ ${url}`);
       const prof = byId.get(uid);
 
       const banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
-      if (banner) {
-        banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
-        banner.classList.add('poke-pokeball-banner');
-        banner.style.setProperty('background-color', '#0b1020', 'important');
-        banner.style.setProperty('background-image', 'url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ef4444' stroke-opacity='0.34' stroke-width='2.2'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Cline x1='12' y1='32' x2='52' y2='32'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%230b1020'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(115deg, rgba(11,16,32,0.92) 0%, rgba(17,24,39,0.88) 55%, rgba(127,29,29,0.92) 100%)', 'important');
-        banner.style.setProperty('background-size', '56px 56px, cover', 'important');
-        banner.style.setProperty('background-position', '8px -6px, center', 'important');
-        banner.style.minHeight = '48px';
-        banner.style.height = 'auto';
-        banner.style.padding = '8px 12px';
-        banner.style.display = 'flex';
-        banner.style.alignItems = 'center';
-        banner.style.justifyContent = 'space-between';
-        banner.style.gap = '8px';
-        banner.style.overflow = 'visible';
+      if (!banner) return;
 
-        // Limpiar fondos amarillos heredados en hijos directos salvo el icono de IG
-        Array.from(banner.children).forEach(ch => {
-          if (ch.tagName === 'A' && ch.querySelector('svg')) return;
-          ch.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400');
-          ch.style.background = 'transparent';
-          ch.style.backgroundColor = 'transparent';
-          ch.style.maxWidth = 'calc(100% - 48px)';
-          ch.style.flex = '1 1 auto';
-          ch.style.display = 'flex';
-          ch.style.flexWrap = 'wrap';
-          ch.style.alignItems = 'center';
-          ch.style.gap = '5px';
-        });
+      banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
+      banner.classList.add('poke-pokeball-banner');
+      banner.style.setProperty('background-color', '#0b1020', 'important');
+      banner.style.setProperty('min-height', '48px', 'important');
+      banner.style.setProperty('height', 'auto', 'important');
+      banner.style.setProperty('padding', '8px 12px', 'important');
+      banner.style.setProperty('display', 'flex', 'important');
+      banner.style.setProperty('align-items', 'center', 'important');
+      banner.style.setProperty('justify-content', 'space-between', 'important');
+      banner.style.setProperty('gap', '8px', 'important');
+      banner.style.setProperty('overflow', 'visible', 'important');
 
-        if (prof) {
-          const pills = [];
-          if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
-            pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
-          }
-          if (prof.is_physical_store || prof.show_in_stores) {
-            pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
-          }
-          if (prof.has_vending_machine) {
-            pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
-          }
-          if (!pills.length) {
-            pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow">Tienda física</span>');
-          }
-          const leftBox = banner.firstElementChild;
-          if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
-            leftBox.innerHTML = pills.join('');
-          }
+      Array.from(banner.children).forEach(ch => {
+        if (ch.tagName === 'A' && ch.querySelector('svg')) return;
+        ch.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400');
+        ch.style.background = 'transparent';
+        ch.style.backgroundColor = 'transparent';
+        ch.style.maxWidth = 'calc(100% - 48px)';
+        ch.style.flex = '1 1 auto';
+        ch.style.display = 'flex';
+        ch.style.flexWrap = 'wrap';
+        ch.style.alignItems = 'center';
+        ch.style.gap = '5px';
+      });
+
+      if (prof) {
+        const pills = [];
+        if (prof.is_verified_seller || prof.safe_shipping || prof.role === 'verified_seller') {
+          pills.push('<span style="background:#10b981;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Vendedor verificado</span>');
+        }
+        if (prof.is_physical_store || prof.show_in_stores) {
+          pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Tienda física</span>');
+        }
+        if (prof.has_vending_machine) {
+          pills.push('<span style="background:#4f46e5;color:#ffffff" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap shadow">Máquina Expendedora</span>');
+        }
+        if (!pills.length) {
+          pills.push('<span style="background:#fcd34d;color:#0f172a" class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow">Tienda física</span>');
+        }
+        const leftBox = banner.firstElementChild;
+        if (leftBox && !(leftBox.tagName === 'A' && leftBox.querySelector('svg'))) {
+          leftBox.innerHTML = pills.join('');
         }
       }
     });
@@ -10220,12 +9908,12 @@ ${url}`);
     let t = null;
     const mo = new MutationObserver(() => {
       clearTimeout(t);
-      t = setTimeout(repairStorePokeballBanner, 90);
+      t = setTimeout(repairStoreBanners, 90);
     });
     mo.observe(storesEl, { childList: true, subtree: true });
   }
 
-  setTimeout(repairStorePokeballBanner, 300);
+  setTimeout(repairStoreBanners, 300);
 })();
 </script>
 
