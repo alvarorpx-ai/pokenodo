@@ -893,7 +893,7 @@
       </div>
       <p class="text-[11px] text-slate-500">Control de ventas, tratos y descargas</p>
     </button>
-    <button id="ownerBadgesTileBtn" type="button" data-owner-tile="ownerBadgesSection" onclick="window.openOwnerBadgesPanel()" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
+    <button id="ownerBadgesTileBtn" type="button" data-owner-tile="ownerBadgesSection" onclick="window.openOwnerBadgesPanel && window.openOwnerBadgesPanel()" class="owner-tile rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-600 hover:bg-emerald-50/40 p-3.5 text-left space-y-1 transition">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-900">Insignias</span>
         <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Badges</span>
@@ -9359,10 +9359,13 @@ ${url}`);
 
 
 
+
+
+
 <script>
 (function() {
-  if (window.__NODOTCG_V429_CLEAN__) return;
-  window.__NODOTCG_V429_CLEAN__ = true;
+  if (window.__NODOTCG_V430_FINAL__) return;
+  window.__NODOTCG_V430_FINAL__ = true;
 
   const OWNER_PANELS = [
     'ownerUsersSection',
@@ -9382,6 +9385,10 @@ ${url}`);
     'modPendingListingsSection'
   ];
 
+  const POKEBALL_BG =
+    'url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ef4444' stroke-opacity='0.34' stroke-width='2.2'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Cline x1='12' y1='32' x2='52' y2='32'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%230b1020'/%3E%3C/g%3E%3C/svg%3E"), ' +
+    'linear-gradient(115deg, rgba(11,16,32,0.92) 0%, rgba(17,24,39,0.88) 55%, rgba(127,29,29,0.92) 100%)';
+
   function escHtml(v) {
     return String(v || '').replace(/[&<>"']/g, function(m) {
       return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
@@ -9389,10 +9396,11 @@ ${url}`);
   }
 
   function getBadgeFlags(u) {
-    const isVer = Boolean(u && (u.is_verified_seller || u.safe_shipping || u.role === 'verified_seller'));
-    const isStore = Boolean(u && u.is_physical_store);
-    const isVend = Boolean(u && u.has_vending_machine);
-    return { isVer: isVer, isStore: isStore, isVend: isVend };
+    return {
+      isVer: Boolean(u && (u.is_verified_seller || u.safe_shipping || u.role === 'verified_seller')),
+      isStore: Boolean(u && u.is_physical_store),
+      isVend: Boolean(u && u.has_vending_machine)
+    };
   }
 
   window.renderOwnerBadgesSection = function() {
@@ -9404,12 +9412,12 @@ ${url}`);
     const roleFlt = String(document.getElementById('ownerBadgesRoleFilter')?.value || 'all');
 
     const rows = all.filter(function(u) {
-      const flags = getBadgeFlags(u);
-      const cnt = (flags.isVer ? 1 : 0) + (flags.isStore ? 1 : 0) + (flags.isVend ? 1 : 0);
+      const f = getBadgeFlags(u);
+      const cnt = (f.isVer ? 1 : 0) + (f.isStore ? 1 : 0) + (f.isVend ? 1 : 0);
       if (roleFlt !== 'all' && String(u.role || 'user') !== roleFlt) return false;
-      if (flt === 'verified' && !flags.isVer) return false;
-      if (flt === 'store' && !flags.isStore) return false;
-      if (flt === 'vending' && !flags.isVend) return false;
+      if (flt === 'verified' && !f.isVer) return false;
+      if (flt === 'store' && !f.isStore) return false;
+      if (flt === 'vending' && !f.isVend) return false;
       if (flt === 'multi' && cnt < 2) return false;
       if (flt === 'none' && cnt > 0) return false;
       if (q) {
@@ -9430,21 +9438,21 @@ ${url}`);
     }
 
     body.innerHTML = rows.map(function(u) {
-      const flags = getBadgeFlags(u);
+      const f = getBadgeFlags(u);
       const pills = [];
       if (u.role === 'owner') pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-300 text-slate-950">Dueño</span>');
-      if (flags.isVer) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">Vendedor verificado</span>');
-      if (flags.isStore) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Tienda física</span>');
-      if (flags.isVend) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Máquina Expendedora</span>');
+      if (f.isVer) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">Vendedor verificado</span>');
+      if (f.isStore) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Tienda física</span>');
+      if (f.isVend) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Máquina Expendedora</span>');
       if (!pills.length) pills.push('<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Usuario registrado</span>');
 
       return (
         '<tr>' +
-          '<td class="px-4 py-2.5"><div class="font-bold text-slate-900">' + escHtml(u.username || u.id) + '</div><div class="text-[11px] text-slate-500">' + esc(u.province || '—') + ' · ' + esc(u.role || 'user') + '</div></td>' +
+          '<td class="px-4 py-2.5"><div class="font-bold text-slate-900">' + escHtml(u.username || u.id) + '</div><div class="text-[11px] text-slate-500">' + escHtml(u.province || '—') + ' · ' + escHtml(u.role || 'user') + '</div></td>' +
           '<td class="px-4 py-2.5"><div class="flex flex-wrap gap-1">' + pills.join('') + '</div></td>' +
-          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVer_' + u.id + '" type="checkbox" class="accent-emerald-600" ' + (flags.isVer ? 'checked' : '') + ' /><span>Verificado</span></label></td>' +
-          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeStore_' + u.id + '" type="checkbox" class="accent-amber-500" ' + (flags.isStore ? 'checked' : '') + ' /><span>Tienda física</span></label></td>' +
-          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVend_' + u.id + '" type="checkbox" class="accent-indigo-600" ' + (flags.isVend ? 'checked' : '') + ' /><span>Máquina Expendedora</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVer_' + u.id + '" type="checkbox" class="accent-emerald-600" ' + (f.isVer ? 'checked' : '') + ' /><span>Verificado</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeStore_' + u.id + '" type="checkbox" class="accent-amber-500" ' + (f.isStore ? 'checked' : '') + ' /><span>Tienda física</span></label></td>' +
+          '<td class="px-4 py-2.5"><label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input id="badgeVend_' + u.id + '" type="checkbox" class="accent-indigo-600" ' + (f.isVend ? 'checked' : '') + ' /><span>Máquina Expendedora</span></label></td>' +
           '<td class="px-4 py-2.5 text-right"><button type="button" onclick="window.saveUserBadges('' + u.id + '')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Guardar</button></td>' +
         '</tr>'
       );
@@ -9503,7 +9511,6 @@ ${url}`);
     const isStore = Boolean(document.getElementById('badgeStore_' + userId)?.checked);
     const isVend = Boolean(document.getElementById('badgeVend_' + userId)?.checked);
 
-    // NO modificar show_in_stores aquí para no borrar tiendas del escaparate
     const payload = {
       is_verified_seller: isVer,
       safe_shipping: isVer,
@@ -9523,11 +9530,10 @@ ${url}`);
       return;
     }
 
-    const updatedRow = res.data || {};
     const applyState = function(list) {
       return (list || []).map(function(u) {
         if (String(u.id) !== String(userId)) return u;
-        return Object.assign({}, u, payload, updatedRow, {
+        return Object.assign({}, u, payload, res.data || {}, {
           is_verified_seller: isVer,
           safe_shipping: isVer,
           is_physical_store: isStore,
@@ -9545,11 +9551,11 @@ ${url}`);
     if (typeof window.loadStoresAndVerifiedSellers === 'function') {
       window.loadStoresAndVerifiedSellers().catch(function() {});
     }
-    setTimeout(paintStoreCardsPokeballBanner, 120);
+    setTimeout(paintStoreBanners, 120);
     if (typeof toast === 'function') toast('Insignias guardadas');
   };
 
-  function paintStoreCardsPokeballBanner() {
+  function paintStoreBanners() {
     const grid = document.getElementById('storesGrid');
     if (!grid) return;
     const cache = window._verifiedSellersCache || window._ownerBadgesUsersCache || window._ownerUsersCache || [];
@@ -9565,9 +9571,11 @@ ${url}`);
       const banner = card.querySelector('.poke-pokeball-banner') || card.firstElementChild?.firstElementChild;
       if (!banner) return;
 
-      banner.classList.remove('bg-amber-300', 'bg-amber-400', 'bg-yellow-300', 'bg-yellow-400', 'bg-white');
       banner.classList.add('poke-pokeball-banner');
       banner.style.setProperty('background-color', '#0b1020', 'important');
+      banner.style.setProperty('background-image', POKEBALL_BG, 'important');
+      banner.style.setProperty('background-size', '56px 56px, cover', 'important');
+      banner.style.setProperty('background-position', '8px -6px, center', 'important');
       banner.style.setProperty('min-height', '48px', 'important');
       banner.style.setProperty('height', 'auto', 'important');
       banner.style.setProperty('padding', '8px 12px', 'important');
@@ -9603,15 +9611,15 @@ ${url}`);
 
   const storesEl = document.getElementById('storesGrid');
   if (storesEl) {
-    let timer = null;
-    const obs = new MutationObserver(function() {
-      clearTimeout(timer);
-      timer = setTimeout(paintStoreCardsPokeballBanner, 90);
+    let t = null;
+    const mo = new MutationObserver(function() {
+      clearTimeout(t);
+      t = setTimeout(paintStoreBanners, 90);
     });
-    obs.observe(storesEl, { childList: true, subtree: true });
+    mo.observe(storesEl, { childList: true, subtree: true });
   }
 
-  setTimeout(paintStoreCardsPokeballBanner, 300);
+  setTimeout(paintStoreBanners, 300);
 })();
 </script>
 
