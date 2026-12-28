@@ -479,6 +479,50 @@
         <button type="button" data-colcat="sealed" onclick="setCollectionFilter('sealed')" class="col-flt-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200">Sellado</button>
       </div>
 
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" id="colViewItemsBtn" onclick="window.setCollectionViewMode('items')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold shadow-sm">Mis artículos</button>
+          <button type="button" id="colViewSetsBtn" onclick="window.setCollectionViewMode('sets')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Expansiones (EUR)</button>
+        </div>
+        <span class="text-[11px] text-slate-500">Añade una expansión completa en 1 clic y desmarca las que te falten</span>
+      </div>
+
+      <!-- Vista: Explorador de Expansiones EUR -->
+      <div id="colSetsPanel" class="hidden space-y-4">
+        <div class="poke-panel rounded-2xl p-3.5 flex flex-wrap items-center gap-2.5 text-xs">
+          <input id="colSetsSearch" type="text" oninput="window.renderCollectionSetsGrid()" placeholder="Buscar expansión EUR (ej. 151, Destinos de Paldea, Prismatic, Surging...)" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm" />
+          <button type="button" onclick="window.loadCollectionEurSets(true)" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Actualizar catálogo</button>
+        </div>
+        <div id="colSetsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+
+      <!-- Vista: Checklist de una Expansión (para quitar las que no tienes) -->
+      <div id="colSetDetailPanel" class="hidden space-y-4">
+        <div class="poke-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="window.closeCollectionSetDetail()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold shrink-0">← Expansiones</button>
+            <div class="min-w-0">
+              <h3 id="colSetDetailTitle" class="text-lg font-extrabold text-slate-900 truncate">Expansión</h3>
+              <p id="colSetDetailMeta" class="text-xs text-slate-500">0 / 0 cartas en tu colección</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input id="colSetCardsSearch" type="text" oninput="window.renderCollectionSetCards()" placeholder="Buscar carta o nº..." class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 w-40" />
+            <select id="colSetCardsFilter" onchange="window.renderCollectionSetCards()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold">
+              <option value="all">Todas</option>
+              <option value="missing">Solo faltantes</option>
+              <option value="owned">Solo en mi colección</option>
+            </select>
+            <button type="button" id="colSetAddAllBtn" onclick="window.addCurrentSetAllCards()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">+ Añadir toda la expansión</button>
+            <button type="button" id="colSetClearBtn" onclick="window.removeCurrentSetAllCards()" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold">Quitar todas</button>
+          </div>
+        </div>
+        <div id="colSetDetailProgressWrap" class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+          <div id="colSetDetailProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="colSetDetailGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+      </div>
+
       <div id="collectionGrid" class="binder-grid-3x3"></div>
     </section>
 <!-- NODOTCG_V436_END -->
@@ -12340,6 +12384,394 @@ ${url}`);
 })();
 </script>
 <!-- NODOTCG_V453_PATCH_END -->
+
+
+<!-- NODOTCG_V454_COLLECTION_SETS_START -->
+<script>
+(function() {
+  if (window.__NODOTCG_V454_COL_SETS__) return;
+  window.__NODOTCG_V454_COL_SETS__ = true;
+
+  window._colViewMode = 'items';
+  window._colEurSetsCache = [];
+  window._colActiveSet = null;
+  window._colActiveSetCards = [];
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function(m) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m];
+    });
+  }
+
+  function getLocalColKey() {
+    var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
+    return 'nodotcg_collection_' + uid;
+  }
+
+  function saveLocalColCache() {
+    try {
+      localStorage.setItem(getLocalColKey(), JSON.stringify(window._collectionCache || []));
+    } catch (_) {}
+  }
+
+  function getOwnedCardIdSet() {
+    var s = new Set();
+    (window._collectionCache || []).forEach(function(it) {
+      if (it.card_id) s.add(String(it.card_id));
+    });
+    return s;
+  }
+
+  window.setCollectionViewMode = function(mode) {
+    window._colViewMode = mode === 'sets' ? 'sets' : 'items';
+    var itemsBtn = document.getElementById('colViewItemsBtn');
+    var setsBtn = document.getElementById('colViewSetsBtn');
+    var grid = document.getElementById('collectionGrid');
+    var setsPanel = document.getElementById('colSetsPanel');
+    var detailPanel = document.getElementById('colSetDetailPanel');
+
+    var isSets = window._colViewMode === 'sets';
+    if (itemsBtn) {
+      itemsBtn.className = !isSets
+        ? 'px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold shadow-sm'
+        : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold';
+    }
+    if (setsBtn) {
+      setsBtn.className = isSets
+        ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold shadow-sm'
+        : 'px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold';
+    }
+    if (grid) grid.classList.toggle('hidden', isSets);
+    if (setsPanel) setsPanel.classList.toggle('hidden', !isSets);
+    if (detailPanel) detailPanel.classList.add('hidden');
+
+    if (isSets && (!window._colEurSetsCache || !window._colEurSetsCache.length)) {
+      window.loadCollectionEurSets(false);
+    } else if (isSets) {
+      window.renderCollectionSetsGrid();
+    }
+  };
+
+  window.loadCollectionEurSets = async function(force) {
+    var grid = document.getElementById('colSetsGrid');
+    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando expansiones EUR desde TCGdex...</p>';
+    if (!force && window._colEurSetsCache && window._colEurSetsCache.length) {
+      window.renderCollectionSetsGrid();
+      return;
+    }
+    try {
+      var res = await fetch('https://api.tcgdex.net/v2/en/sets');
+      var raw = await res.json();
+      var sets = (Array.isArray(raw) ? raw : []).filter(function(s) {
+        return typeof isPhysicalTcgSet === 'function' ? isPhysicalTcgSet(s) : true;
+      });
+      // Más recientes primero
+      sets.reverse();
+      window._colEurSetsCache = sets;
+      window.renderCollectionSetsGrid();
+    } catch (err) {
+      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudo cargar el catálogo de expansiones EUR.</p>';
+    }
+  };
+
+  window.renderCollectionSetsGrid = function() {
+    var grid = document.getElementById('colSetsGrid');
+    if (!grid) return;
+    var q = (document.getElementById('colSetsSearch')?.value || '').trim().toLowerCase();
+    var sets = (window._colEurSetsCache || []).filter(function(s) {
+      if (!q) return true;
+      var n = String(s.name || '').toLowerCase();
+      var id = String(s.id || '').toLowerCase();
+      return n.includes(q) || id.includes(q);
+    });
+
+    if (!sets.length) {
+      grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">No se encontraron expansiones con ese filtro.</p>';
+      return;
+    }
+
+    var allCol = window._collectionCache || [];
+    var countBySet = new Map();
+    allCol.forEach(function(it) {
+      var sid = String(it.set_id || '').toLowerCase();
+      if (sid) countBySet.set(sid, (countBySet.get(sid) || 0) + 1);
+    });
+
+    grid.innerHTML = sets.slice(0, 90).map(function(s) {
+      var sid = String(s.id || '');
+      var total = Number(s.cardCount?.total || s.cardCount?.official || 0);
+      var owned = countBySet.get(sid.toLowerCase()) || 0;
+      var pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
+      var name = (typeof getReadableSetName === 'function') ? getReadableSetName(s) : (s.name || sid.toUpperCase());
+      var logo = s.logo ? (s.logo + '.png') : '';
+      return (
+        '<div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 bg-white border border-slate-200 hover:border-indigo-500 transition">' +
+          '<div class="space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold uppercase">' + esc(sid) + '</span>' +
+                '<h4 class="font-extrabold text-slate-900 text-sm mt-1 truncate" title="' + esc(name) + '">' + esc(name) + '</h4>' +
+              '</div>' +
+              (logo ? '<img src="' + esc(logo) + '" onerror="this.style.display='none'" alt="" class="h-8 max-w-[84px] object-contain shrink-0" />' : '') +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<div class="flex items-center justify-between text-[11px] font-semibold">' +
+                '<span class="text-indigo-700">' + owned + ' / ' + (total || '?') + ' cartas</span>' +
+                '<span class="text-slate-500">' + pct + '%</span>' +
+              '</div>' +
+              '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">' +
+                '<div class="h-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 pt-1">' +
+            '<button type="button" onclick="window.openCollectionSetDetail('' + esc(sid) + '')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Abrir / Editar</button>' +
+            '<button type="button" onclick="window.quickAddEntireSetById('' + esc(sid) + '', this)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold" title="Añadir todas las cartas de golpe">+ Todas</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  };
+
+  window.openCollectionSetDetail = async function(setId) {
+    var setsPanel = document.getElementById('colSetsPanel');
+    var detailPanel = document.getElementById('colSetDetailPanel');
+    var grid = document.getElementById('colSetDetailGrid');
+    var titleEl = document.getElementById('colSetDetailTitle');
+    if (setsPanel) setsPanel.classList.add('hidden');
+    if (detailPanel) detailPanel.classList.remove('hidden');
+    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando cartas de la expansión...</p>';
+
+    try {
+      var res = await fetch('https://api.tcgdex.net/v2/en/sets/' + encodeURIComponent(setId));
+      var data = await res.json();
+      window._colActiveSet = { id: setId, name: data?.name || setId.toUpperCase(), total: (data?.cards || []).length };
+      window._colActiveSetCards = Array.isArray(data?.cards) ? data.cards : [];
+      if (titleEl) titleEl.textContent = window._colActiveSet.name + ' [' + setId.toUpperCase() + ']';
+      window.renderCollectionSetCards();
+    } catch (err) {
+      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudieron cargar las cartas de esta expansión.</p>';
+    }
+  };
+
+  window.closeCollectionSetDetail = function() {
+    var setsPanel = document.getElementById('colSetsPanel');
+    var detailPanel = document.getElementById('colSetDetailPanel');
+    if (detailPanel) detailPanel.classList.add('hidden');
+    if (setsPanel) setsPanel.classList.remove('hidden');
+    window.renderCollectionSetsGrid();
+  };
+
+  window.renderCollectionSetCards = function() {
+    var grid = document.getElementById('colSetDetailGrid');
+    var metaEl = document.getElementById('colSetDetailMeta');
+    var barEl = document.getElementById('colSetDetailProgressBar');
+    if (!grid || !window._colActiveSet) return;
+
+    var cards = window._colActiveSetCards || [];
+    var ownedSet = getOwnedCardIdSet();
+    var ownedCount = cards.filter(function(c) { return ownedSet.has(String(c.id)); }).length;
+    var pct = cards.length ? Math.round((ownedCount / cards.length) * 100) : 0;
+
+    if (metaEl) metaEl.textContent = ownedCount + ' / ' + cards.length + ' cartas en tu colección (' + pct + '%)';
+    if (barEl) barEl.style.width = pct + '%';
+
+    var q = (document.getElementById('colSetCardsSearch')?.value || '').trim().toLowerCase();
+    var flt = document.getElementById('colSetCardsFilter')?.value || 'all';
+
+    var list = cards.filter(function(c) {
+      var isOwned = ownedSet.has(String(c.id));
+      if (flt === 'missing' && isOwned) return false;
+      if (flt === 'owned' && !isOwned) return false;
+      if (q) {
+        var name = String(c.name || '').toLowerCase();
+        var num = String(c.localId || '').toLowerCase();
+        if (!name.includes(q) && !num.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!list.length) {
+      grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4 text-center">No hay cartas en este filtro.</p>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(c) {
+      var cid = String(c.id);
+      var isOwned = ownedSet.has(cid);
+      var img = c.image ? (String(c.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/low.webp') : '';
+      return (
+        '<button type="button" onclick="window.toggleCollectionSetCard('' + esc(cid) + '')" class="group text-left rounded-xl border-2 p-2 flex flex-col gap-1.5 transition ' +
+          (isOwned ? 'border-emerald-500 bg-emerald-50/40 shadow-sm' : 'border-slate-200 bg-white opacity-75 hover:opacity-100 hover:border-indigo-400') + '">' +
+          '<div class="relative aspect-[2.5/3.5] rounded-lg overflow-hidden bg-slate-100">' +
+            (img ? '<img src="' + esc(img) + '" loading="lazy" alt="' + esc(c.name) + '" class="w-full h-full object-cover ' + (isOwned ? '' : 'grayscale-[45%]') + '" />' : '') +
+            '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shadow ' +
+              (isOwned ? 'bg-emerald-600 text-white' : 'bg-white/90 text-slate-700 border border-slate-300') + '">' +
+              (isOwned ? '✓ Tengo' : '+ Añadir') +
+            '</span>' +
+          '</div>' +
+          '<div class="min-w-0">' +
+            '<p class="text-[11px] font-bold text-slate-900 truncate">' + esc(c.name) + '</p>' +
+            '<p class="text-[10px] text-slate-500">#' + esc(c.localId || '') + '</p>' +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
+  };
+
+  window.toggleCollectionSetCard = async function(cardId) {
+    if (!window._colActiveSet) return;
+    var card = (window._colActiveSetCards || []).find(function(c) { return String(c.id) === String(cardId); });
+    if (!card) return;
+
+    var cache = window._collectionCache || [];
+    var idx = cache.findIndex(function(it) { return String(it.card_id || '') === String(cardId); });
+    var hasUser = typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined';
+
+    if (idx >= 0) {
+      cache.splice(idx, 1);
+      window._collectionCache = cache;
+      saveLocalColCache();
+      if (hasUser) {
+        await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', String(cardId)).catch(function() {});
+      }
+      if (typeof toast === 'function') toast('Carta quitada de tu colección');
+    } else {
+      var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
+      var newItem = {
+        id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        user_id: hasUser ? currentUser.id : 'guest',
+        card_id: String(card.id),
+        set_id: String(window._colActiveSet.id),
+        title: card.name + (card.localId ? ' #' + card.localId : ''),
+        set_name: window._colActiveSet.name,
+        category: 'raw',
+        language: 'ES',
+        condition: 'NM',
+        quantity: 1,
+        estimated_value: 0,
+        image_url: img
+      };
+      cache.unshift(newItem);
+      window._collectionCache = cache;
+      saveLocalColCache();
+      if (hasUser) {
+        await sb.from('collection_items').upsert({
+          user_id: currentUser.id,
+          card_id: newItem.card_id,
+          set_id: newItem.set_id,
+          title: newItem.title,
+          set_name: newItem.set_name,
+          category: 'raw',
+          language: 'ES',
+          condition: 'NM',
+          quantity: 1,
+          estimated_value: 0,
+          image_url: img
+        }, { onConflict: 'user_id,card_id' }).catch(function() {});
+      }
+      if (typeof toast === 'function') toast('Carta añadida a tu colección');
+    }
+
+    window.renderCollectionSetCards();
+    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+  };
+
+  window.addBulkCardsToCollection = async function(setObj, cards) {
+    if (!setObj || !Array.isArray(cards) || !cards.length) return;
+    var owned = getOwnedCardIdSet();
+    var cache = window._collectionCache || [];
+    var hasUser = typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined';
+    var toInsertDb = [];
+
+    cards.forEach(function(card) {
+      var cid = String(card.id);
+      if (owned.has(cid)) return;
+      var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
+      var item = {
+        id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        user_id: hasUser ? currentUser.id : 'guest',
+        card_id: cid,
+        set_id: String(setObj.id),
+        title: card.name + (card.localId ? ' #' + card.localId : ''),
+        set_name: setObj.name || setObj.id.toUpperCase(),
+        category: 'raw',
+        language: 'ES',
+        condition: 'NM',
+        quantity: 1,
+        estimated_value: 0,
+        image_url: img
+      };
+      cache.unshift(item);
+      owned.add(cid);
+      toInsertDb.push({
+        user_id: hasUser ? currentUser.id : null,
+        card_id: item.card_id,
+        set_id: item.set_id,
+        title: item.title,
+        set_name: item.set_name,
+        category: 'raw',
+        language: 'ES',
+        condition: 'NM',
+        quantity: 1,
+        estimated_value: 0,
+        image_url: img
+      });
+    });
+
+    window._collectionCache = cache;
+    saveLocalColCache();
+
+    if (hasUser && toInsertDb.length) {
+      for (var i = 0; i < toInsertDb.length; i += 100) {
+        var chunk = toInsertDb.slice(i, i + 100);
+        await sb.from('collection_items').upsert(chunk, { onConflict: 'user_id,card_id', ignoreDuplicates: true }).catch(function() {});
+      }
+    }
+
+    if (typeof toast === 'function') {
+      toast('Se añadieron ' + toInsertDb.length + ' cartas de ' + (setObj.name || setObj.id) + '. Ya puedes desmarcar las que te falten.');
+    }
+    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+    window.renderCollectionSetsGrid();
+    if (window._colActiveSet && window._colActiveSet.id === setObj.id) window.renderCollectionSetCards();
+  };
+
+  window.quickAddEntireSetById = async function(setId, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    try {
+      var res = await fetch('https://api.tcgdex.net/v2/en/sets/' + encodeURIComponent(setId));
+      var data = await res.json();
+      await window.addBulkCardsToCollection({ id: setId, name: data?.name || setId.toUpperCase() }, data?.cards || []);
+    } catch (_) {
+      if (typeof toast === 'function') toast('Error al descargar las cartas de ' + setId);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '+ Todas'; }
+    }
+  };
+
+  window.addCurrentSetAllCards = async function() {
+    if (!window._colActiveSet || !window._colActiveSetCards.length) return;
+    await window.addBulkCardsToCollection(window._colActiveSet, window._colActiveSetCards);
+  };
+
+  window.removeCurrentSetAllCards = async function() {
+    if (!window._colActiveSet) return;
+    var sid = String(window._colActiveSet.id);
+    window._collectionCache = (window._collectionCache || []).filter(function(it) {
+      return String(it.set_id || '').toLowerCase() !== sid.toLowerCase();
+    });
+    saveLocalColCache();
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+      await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('set_id', sid).catch(function() {});
+    }
+    if (typeof toast === 'function') toast('Se quitaron las cartas de ' + window._colActiveSet.name);
+    window.renderCollectionSetCards();
+    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+  };
+})();
+</script>
+<!-- NODOTCG_V454_COLLECTION_SETS_END -->
 
 </body>
 </html>
