@@ -4518,13 +4518,24 @@
         listEl.innerHTML = '<p class="p-4 text-slate-500 text-center">Sin notificaciones aún.</p>';
         return;
       }
-      listEl.innerHTML = userNotifsCache.map(n => `
-        <button type="button" onclick="openNotification('${n.id}', '${n.listing_id || ''}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition ${n.is_read ? 'opacity-70' : 'bg-amber-50/70'}">
-          <p class="font-semibold text-slate-900 ${n.is_read ? '' : 'text-red-700'}">${n.title}</p>
-          ${n.message ? `<p class="text-[11px] text-slate-600 mt-0.5">${n.message}</p>` : ''}
-          <p class="text-[10px] text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('es-ES')}</p>
-        </button>
-      `).join('');
+      listEl.innerHTML = userNotifsCache.map(n => {
+        const reasonText = n.reason || n.removal_reason || (n.meta && (n.meta.reason || n.meta.removal_reason)) || '';
+        const isDeleted = n.type === 'listing_deleted' || /eliminad|borrad|retirad/i.test(String(n.title || ''));
+        const safeTitle = String(n.title || 'Notificación').replace(/[<>&"]/g, '');
+        const safeMsg = String(n.message || n.body || '').replace(/[<>&"]/g, '');
+        const safeReason = String(reasonText).replace(/[<>&"]/g, '');
+        return `
+          <button type="button" onclick="openNotification('${n.id}', '${n.listing_id || ''}')" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition border-b border-slate-100 ${n.is_read ? 'opacity-80' : 'bg-red-50/40'}">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-semibold text-slate-900 ${n.is_read ? '' : 'text-red-700'}">${safeTitle}</p>
+              ${isDeleted ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-semibold">Anuncio borrado</span>' : ''}
+            </div>
+            ${safeMsg ? `<p class="text-[11px] text-slate-600 mt-0.5">${safeMsg}</p>` : ''}
+            ${safeReason ? `<p class="text-[11px] text-red-800 bg-red-100/80 rounded px-2 py-1 mt-1"><strong>Motivo:</strong> ${safeReason}</p>` : ''}
+            <p class="text-[10px] text-slate-400 mt-1">${new Date(n.created_at).toLocaleString('es-ES')}</p>
+          </button>
+        `;
+      }).join('');
     }
 
     async function openNotification(notifId, listingId) {
@@ -12206,6 +12217,129 @@ ${url}`);
   };
 })();
 </script>
+
+
+<!-- NODOTCG_V453_PATCH_START -->
+<script>
+(function() {
+  function forceCloseAuthModal() {
+    var modal = document.getElementById('authModal');
+    if (typeof closeModal === 'function') {
+      try { closeModal('authModal'); } catch (_) {}
+    }
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex', 'open', 'active', 'is-visible');
+      modal.setAttribute('aria-hidden', 'true');
+      if (modal.tagName === 'DIALOG' && modal.open) {
+        try { modal.close(); } catch (_) {}
+      }
+    }
+    var form = document.getElementById('authForm') || modal?.querySelector('form');
+    if (form && typeof form.reset === 'function') {
+      try { form.reset(); } catch (_) {}
+    }
+  }
+
+  if (typeof sb !== 'undefined' && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
+    sb.auth.onAuthStateChange(function(event) {
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        forceCloseAuthModal();
+        if (typeof loadNotifications === 'function') {
+          loadNotifications().catch(function() {});
+        }
+      }
+    });
+  }
+
+  window.notifyListingDeleted = async function(userId, listingId, title, reason) {
+    if (!userId || typeof sb === 'undefined') return;
+    var payload = {
+      user_id: userId,
+      listing_id: listingId || null,
+      type: 'listing_deleted',
+      title: 'Anuncio eliminado: ' + (title || 'Publicación'),
+      message: 'Un moderador o el sistema ha retirado tu anuncio.',
+      reason: reason || 'No cumple las normas del mercadillo.',
+      is_read: false
+    };
+    var res = await sb.from('user_notifications').insert(payload);
+    if (res.error) {
+      await sb.from('notifications').insert({
+        user_id: userId,
+        type: 'listing_deleted',
+        title: payload.title,
+        body: payload.message,
+        reason: payload.reason,
+        meta: { listing_id: listingId || null }
+      }).catch(function() {});
+    }
+  };
+
+  window.nodoGroupCardsByExpansion = function(cards, ownedSet) {
+    var owned = ownedSet instanceof Set ? ownedSet : new Set(ownedSet || []);
+    var groups = new Map();
+    (cards || []).forEach(function(card) {
+      var setId = String(card.set_id || card.set_code || card.expansion_id || card.expansion || 'otras').toLowerCase().trim() || 'otras';
+      var setName = card.set_name || card.expansion_name || card.expansion || 'Otras expansiones';
+      if (!groups.has(setId)) {
+        groups.set(setId, { setId: setId, setName: setName, cards: [], ownedCount: 0 });
+      }
+      var g = groups.get(setId);
+      var cardId = String(card.id || card.card_id || card.code || '');
+      var isOwned = owned.has(cardId);
+      g.cards.push(Object.assign({}, card, { _id: cardId, _owned: isOwned }));
+      if (isOwned) g.ownedCount += 1;
+    });
+    return Array.from(groups.values()).sort(function(a, b) {
+      return a.setName.localeCompare(b.setName, 'es');
+    });
+  };
+
+  window.nodoAddEntireExpansion = async function(setId, expansionCards) {
+    if (typeof currentUser === 'undefined' || !currentUser) {
+      if (typeof toast === 'function') toast('Inicia sesión para añadir cartas a tu colección.');
+      return;
+    }
+    if (typeof sb === 'undefined' || !Array.isArray(expansionCards) || !expansionCards.length) return;
+    var rows = expansionCards.map(function(c) {
+      return {
+        user_id: currentUser.id,
+        card_id: String(c.id || c.card_id || c.code),
+        set_id: setId,
+        category: c.category || 'raw',
+        quantity: 1
+      };
+    });
+    var res = await sb.from('collection_items').upsert(rows, { onConflict: 'user_id,card_id', ignoreDuplicates: true });
+    if (res.error && typeof toast === 'function') {
+      toast('No se pudo añadir toda la expansión: ' + res.error.message);
+      return;
+    }
+    if (typeof toast === 'function') {
+      toast('Expansión añadida (' + rows.length + ' cartas). Ya puedes retirar las que no tengas.');
+    }
+    if (typeof loadCollection === 'function') loadCollection().catch(function() {});
+  };
+
+  window.nodoToggleCardOwned = async function(cardId, currentlyOwned, setId) {
+    if (typeof currentUser === 'undefined' || !currentUser || typeof sb === 'undefined') return;
+    if (currentlyOwned) {
+      await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', String(cardId));
+    } else {
+      await sb.from('collection_items').upsert({
+        user_id: currentUser.id,
+        card_id: String(cardId),
+        set_id: setId || null,
+        category: 'raw',
+        quantity: 1
+      }, { onConflict: 'user_id,card_id' });
+    }
+    if (typeof loadCollection === 'function') loadCollection().catch(function() {});
+  };
+})();
+</script>
+<!-- NODOTCG_V453_PATCH_END -->
 
 </body>
 </html>
