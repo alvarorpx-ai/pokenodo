@@ -341,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.55</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.56</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -493,7 +493,15 @@
           <input id="colSetsSearch" type="text" oninput="window.renderCollectionSetsGrid()" placeholder="Buscar expansión EUR (ej. 151, Destinos de Paldea, Prismatic, Surging...)" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm" />
           <button type="button" onclick="window.loadCollectionEurSets(true)" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Actualizar catálogo</button>
         </div>
-        <div id="colSetsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        <div id="colEraChips" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" data-era="all" onclick="window.setColEra('all')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Todas</button>
+          <button type="button" data-era="2025-2026" onclick="window.setColEra('2025-2026')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold">Mega / 2025–2026</button>
+          <button type="button" data-era="2023-2025" onclick="window.setColEra('2023-2025')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold">Escarlata y Púrpura</button>
+          <button type="button" data-era="2020-2023" onclick="window.setColEra('2020-2023')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold">Espada y Escudo</button>
+          <button type="button" data-era="2017-2019" onclick="window.setColEra('2017-2019')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold">Sol y Luna</button>
+          <button type="button" data-era="older" onclick="window.setColEra('older')" class="col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold">Clásicas / Anteriores</button>
+        </div>
+        <div id="colSetsGrid" class="space-y-4"></div>
       </div>
 
       <!-- Vista: Checklist de una Expansión (para quitar las que no tienes) -->
@@ -2204,7 +2212,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.55',
+      version: '4.56',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -12387,7 +12395,6 @@ ${url}`);
 
 
 <!-- NODOTCG_V454_COLLECTION_SETS_START -->
-<!-- Quick Add Card Modal (Colección) -->
 <div id="colQuickCardModal" class="hidden fixed inset-0 z-[80] bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) window.closeColQuickCardModal()">
   <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
     <div class="flex items-start justify-between gap-3">
@@ -12436,25 +12443,26 @@ ${url}`);
 
       <div>
         <label class="block font-bold text-slate-700 mb-1">Valor estimado (€/ud.)</label>
-        <input id="cqcValue" type="number" step="0.01" min="0" value="0.15" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold" />
-        <p id="cqcPriceHint" class="text-[10px] text-slate-400 mt-1">Puedes ajustarlo o dejar el valor orientativo.</p>
+        <input id="cqcValue" type="number" step="0.01" min="0" value="0.00" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold" />
+        <p id="cqcPriceHint" class="text-[10px] text-slate-500 mt-1">Consultando Cardmarket...</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2 pt-1">
-      <button type="button" id="cqcRemoveBtn" onclick="window.removeCqcCard()" class="hidden px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-xs">Quitar</button>
+      <button type="button" id="cqcRemoveBtn" onclick="window.removeCqcCard()" class="hidden px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Eliminar de colección</button>
       <button type="button" onclick="window.closeColQuickCardModal()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold">Cancelar</button>
-      <button type="button" id="cqcSaveBtn" onclick="window.saveCqcCard()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Guardar en colección</button>
+      <button type="button" id="cqcSaveBtn" onclick="window.saveCqcCard()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Guardar</button>
     </div>
   </div>
 </div>
 
 <script>
 (function() {
-  if (window.__NODOTCG_V455_COL_SETS__) return;
-  window.__NODOTCG_V455_COL_SETS__ = true;
+  if (window.__NODOTCG_V456_COL_SETS__) return;
+  window.__NODOTCG_V456_COL_SETS__ = true;
 
   window._colViewMode = 'items';
+  window._colEra = 'all';
   window._colEurSetsCache = [];
   window._colActiveSet = null;
   window._colActiveSetCards = [];
@@ -12468,20 +12476,26 @@ ${url}`);
       return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m];
     });
   }
-
-  function escAttr(s) {
-    return esc(s).replace(/`/g, '&#96;');
-  }
+  function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
 
   function getLocalColKey() {
     var uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
     return 'nodotcg_collection_' + uid;
   }
-
   function saveLocalColCache() {
-    try {
-      localStorage.setItem(getLocalColKey(), JSON.stringify(window._collectionCache || []));
-    } catch (_) {}
+    try { localStorage.setItem(getLocalColKey(), JSON.stringify(window._collectionCache || [])); } catch (_) {}
+  }
+
+  function refreshCollectionViewsNow() {
+    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+    if (typeof window.updateHubSummaries === 'function') window.updateHubSummaries();
+    if (window._colViewMode === 'sets') {
+      if (document.getElementById('colSetDetailPanel') && !document.getElementById('colSetDetailPanel').classList.contains('hidden')) {
+        window.renderCollectionSetCards();
+      } else {
+        window.renderCollectionSetsGrid();
+      }
+    }
   }
 
   function getOwnedCardMap() {
@@ -12492,18 +12506,20 @@ ${url}`);
     return m;
   }
 
-  function estimateCardPrice(card) {
+  function classifyEra(setObj) {
+    var id = String(setObj?.id || '').toLowerCase();
+    if (id.startsWith('me') || id.includes('30th')) return { key: '2025-2026', label: 'Era Mega / 2025–2026' };
+    if (id.startsWith('sv') || id.startsWith('sve') || id.startsWith('svp')) return { key: '2023-2025', label: 'Escarlata y Púrpura (2023–2025)' };
+    if (id.startsWith('swsh')) return { key: '2020-2023', label: 'Espada y Escudo (2020–2023)' };
+    if (id.startsWith('sm')) return { key: '2017-2019', label: 'Sol y Luna (2017–2019)' };
+    return { key: 'older', label: 'Clásicas y anteriores' };
+  }
+
+  function getCardmarketPriceFromCard(card) {
     var cm = card && card.pricing && card.pricing.cardmarket;
-    if (cm) {
-      var p = Number(cm.trend || cm.avg30 || cm.avg || cm.low || 0);
-      if (p > 0) return Number(p.toFixed(2));
-    }
-    var r = String((card && card.rarity) || '').toLowerCase();
-    if (r.includes('hyper') || r.includes('special illustration') || r.includes('secret')) return 12.0;
-    if (r.includes('illustration') || r.includes('ultra') || r.includes('full art')) return 4.5;
-    if (r.includes('double rare') || r.includes('ex') || r.includes('v ')) return 2.0;
-    if (r.includes('holo') || r.includes('rare')) return 0.5;
-    return 0.15;
+    if (!cm) return 0;
+    var p = Number(cm.trend || cm.avg30 || cm.avg7 || cm.avg || cm.low || 0);
+    return p > 0 ? Number(p.toFixed(2)) : 0;
   }
 
   async function fetchSetDataWithFallback(setId) {
@@ -12513,13 +12529,22 @@ ${url}`);
         var res = await fetch('https://api.tcgdex.net/v2/' + langs[i] + '/sets/' + encodeURIComponent(setId));
         if (!res.ok) continue;
         var data = await res.json();
-        if (data && Array.isArray(data.cards) && data.cards.length) {
-          return data;
-        }
+        if (data && Array.isArray(data.cards) && data.cards.length) return data;
       } catch (_) {}
     }
     return null;
   }
+
+  window.setColEra = function(era) {
+    window._colEra = era || 'all';
+    document.querySelectorAll('.col-era-btn').forEach(function(b) {
+      var active = b.dataset.era === window._colEra;
+      b.className = active
+        ? 'col-era-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold'
+        : 'col-era-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 font-semibold';
+    });
+    window.renderCollectionSetsGrid();
+  };
 
   window.setCollectionViewMode = function(mode) {
     window._colViewMode = mode === 'sets' ? 'sets' : 'items';
@@ -12553,7 +12578,7 @@ ${url}`);
 
   window.loadCollectionEurSets = async function(force) {
     var grid = document.getElementById('colSetsGrid');
-    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando colecciones EUR desde TCGdex...</p>';
+    if (grid) grid.innerHTML = '<p class="text-sm text-slate-500 p-4">Cargando colecciones EUR desde TCGdex...</p>';
     if (!force && window._colEurSetsCache && window._colEurSetsCache.length) {
       window.renderCollectionSetsGrid();
       return;
@@ -12568,7 +12593,7 @@ ${url}`);
       window._colEurSetsCache = sets;
       window.renderCollectionSetsGrid();
     } catch (err) {
-      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudo cargar el catálogo de colecciones.</p>';
+      if (grid) grid.innerHTML = '<p class="text-sm text-red-600 p-4">No se pudo cargar el catálogo de colecciones.</p>';
     }
   };
 
@@ -12576,7 +12601,11 @@ ${url}`);
     var grid = document.getElementById('colSetsGrid');
     if (!grid) return;
     var q = (document.getElementById('colSetsSearch')?.value || '').trim().toLowerCase();
+    var eraFilter = window._colEra || 'all';
+
     var sets = (window._colEurSetsCache || []).filter(function(s) {
+      var era = classifyEra(s);
+      if (eraFilter !== 'all' && era.key !== eraFilter) return false;
       if (!q) return true;
       var n = String(s.name || '').toLowerCase();
       var id = String(s.id || '').toLowerCase();
@@ -12584,7 +12613,7 @@ ${url}`);
     });
 
     if (!sets.length) {
-      grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">No se encontraron colecciones con ese filtro.</p>';
+      grid.innerHTML = '<p class="text-sm text-slate-500 p-4">No hay colecciones en este filtro.</p>';
       return;
     }
 
@@ -12599,39 +12628,58 @@ ${url}`);
       valBySet.set(sid, (valBySet.get(sid) || 0) + Number(it.estimated_value || 0) * qty);
     });
 
-    grid.innerHTML = sets.slice(0, 90).map(function(s) {
-      var sid = String(s.id || '');
-      var total = Number(s.cardCount?.total || s.cardCount?.official || 0);
-      var owned = countBySet.get(sid.toLowerCase()) || 0;
-      var setVal = valBySet.get(sid.toLowerCase()) || 0;
-      var pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
-      var name = (typeof getReadableSetName === 'function') ? getReadableSetName(s) : (s.name || sid.toUpperCase());
-      var logo = s.logo ? (s.logo + '.png') : '';
+    var groups = new Map();
+    sets.slice(0, 120).forEach(function(s) {
+      var era = classifyEra(s);
+      if (!groups.has(era.key)) groups.set(era.key, { label: era.label, items: [] });
+      groups.get(era.key).items.push(s);
+    });
+
+    grid.innerHTML = Array.from(groups.entries()).map(function(entry, gIdx) {
+      var gKey = entry[0], gObj = entry[1];
+      var isOpen = (eraFilter !== 'all' || Boolean(q) || gIdx < 2);
+      var cardsHtml = gObj.items.map(function(s) {
+        var sid = String(s.id || '');
+        var total = Number(s.cardCount?.total || s.cardCount?.official || 0);
+        var owned = countBySet.get(sid.toLowerCase()) || 0;
+        var setVal = valBySet.get(sid.toLowerCase()) || 0;
+        var pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
+        var name = (typeof getReadableSetName === 'function') ? getReadableSetName(s) : (s.name || sid.toUpperCase());
+        var logo = s.logo ? (String(s.logo).endsWith('.png') || String(s.logo).endsWith('.webp') ? s.logo : s.logo + '.png') : '';
+        return (
+          '<div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 bg-white border border-slate-200 hover:border-indigo-500 transition">' +
+            '<div class="space-y-2">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold uppercase">' + esc(sid) + '</span>' +
+                  '<h4 class="font-extrabold text-slate-900 text-sm mt-1 truncate" title="' + escAttr(name) + '">' + esc(name) + '</h4>' +
+                '</div>' +
+                (logo ? '<img src="' + escAttr(logo) + '" onerror="this.closest(\'div\').style.display=\'none\'" alt="" class="h-8 max-w-[84px] object-contain shrink-0" />' : '') +
+              '</div>' +
+              '<div class="space-y-1">' +
+                '<div class="flex items-center justify-between text-[11px] font-semibold">' +
+                  '<span class="text-indigo-700">' + owned + ' / ' + (total || '?') + ' cartas' + (setVal > 0 ? ' · ~' + setVal.toFixed(2) + ' €' : '') + '</span>' +
+                  '<span class="text-slate-500">' + pct + '%</span>' +
+                '</div>' +
+                '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 pt-1">' +
+              '<button type="button" onclick="window.openCollectionSetDetail(\'' + escAttr(sid) + '\')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Abrir / Editar</button>' +
+              '<button type="button" onclick="window.quickAddEntireSetById(\'' + escAttr(sid) + '\', this)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Todas</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
       return (
-        '<div class="poke-card rounded-2xl p-4 flex flex-col justify-between gap-3 bg-white border border-slate-200 hover:border-indigo-500 transition">' +
-          '<div class="space-y-2">' +
-            '<div class="flex items-start justify-between gap-2">' +
-              '<div class="min-w-0">' +
-                '<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px] font-bold uppercase">' + esc(sid) + '</span>' +
-                '<h4 class="font-extrabold text-slate-900 text-sm mt-1 truncate" title="' + escAttr(name) + '">' + esc(name) + '</h4>' +
-              '</div>' +
-              (logo ? '<img src="' + escAttr(logo) + '" onerror="this.style.display=\'none\'" alt="" class="h-8 max-w-[84px] object-contain shrink-0" />' : '') +
-            '</div>' +
-            '<div class="space-y-1">' +
-              '<div class="flex items-center justify-between text-[11px] font-semibold">' +
-                '<span class="text-indigo-700">' + owned + ' / ' + (total || '?') + ' cartas' + (setVal > 0 ? ' · ~' + setVal.toFixed(2) + ' €' : '') + '</span>' +
-                '<span class="text-slate-500">' + pct + '%</span>' +
-              '</div>' +
-              '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">' +
-                '<div class="h-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="flex items-center gap-2 pt-1">' +
-            '<button type="button" onclick="window.openCollectionSetDetail(\'' + escAttr(sid) + '\')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Abrir / Editar</button>' +
-            '<button type="button" onclick="window.quickAddEntireSetById(\'' + escAttr(sid) + '\', this)" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold" title="Añadir todas las cartas de golpe">+ Todas</button>' +
-          '</div>' +
-        '</div>'
+        '<details class="rounded-2xl border border-slate-200 bg-white/80 p-3.5" ' + (isOpen ? 'open' : '') + '>' +
+          '<summary class="cursor-pointer font-extrabold text-sm text-slate-900 flex items-center justify-between select-none">' +
+            '<span>' + esc(gObj.label) + '</span>' +
+            '<span class="text-xs font-semibold text-indigo-700">' + gObj.items.length + ' colecciones</span>' +
+          '</summary>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mt-3">' + cardsHtml + '</div>' +
+        '</details>'
       );
     }).join('');
   };
@@ -12650,7 +12698,7 @@ ${url}`);
       window._colActiveSet = { id: setId, name: setId.toUpperCase(), total: 0 };
       window._colActiveSetCards = [];
       if (titleEl) titleEl.textContent = setId.toUpperCase();
-      if (grid) grid.innerHTML = '<div class="col-span-full rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">TCGdex todavía no tiene cartas cargadas para <strong>' + esc(setId.toUpperCase()) + '</strong>. Prueba otra colección o añádelas manualmente.</div>';
+      if (grid) grid.innerHTML = '<div class="col-span-full rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">TCGdex todavía no tiene cartas cargadas para <strong>' + esc(setId.toUpperCase()) + '</strong>.</div>';
       return;
     }
     window._colActiveSet = { id: setId, name: data.name || setId.toUpperCase(), total: data.cards.length };
@@ -12660,10 +12708,8 @@ ${url}`);
   };
 
   window.closeCollectionSetDetail = function() {
-    var setsPanel = document.getElementById('colSetsPanel');
-    var detailPanel = document.getElementById('colSetDetailPanel');
-    if (detailPanel) detailPanel.classList.add('hidden');
-    if (setsPanel) setsPanel.classList.remove('hidden');
+    document.getElementById('colSetDetailPanel')?.classList.add('hidden');
+    document.getElementById('colSetsPanel')?.classList.remove('hidden');
     window.renderCollectionSetsGrid();
   };
 
@@ -12685,13 +12731,11 @@ ${url}`);
       }
     });
     var pct = cards.length ? Math.round((ownedCount / cards.length) * 100) : 0;
-
-    if (metaEl) metaEl.textContent = ownedCount + ' / ' + cards.length + ' cartas en tu colección (' + pct + '%) · Valor est.: ' + estTotal.toFixed(2) + ' €';
+    if (metaEl) metaEl.textContent = ownedCount + ' / ' + cards.length + ' cartas (' + pct + '%) · Valor est.: ' + estTotal.toFixed(2) + ' €';
     if (barEl) barEl.style.width = pct + '%';
 
     var q = (document.getElementById('colSetCardsSearch')?.value || '').trim().toLowerCase();
     var flt = document.getElementById('colSetCardsFilter')?.value || 'all';
-
     var list = cards.filter(function(c) {
       var isOwned = ownedMap.has(String(c.id));
       if (flt === 'missing' && isOwned) return false;
@@ -12761,25 +12805,27 @@ ${url}`);
     window.setCqcLang(owned ? (owned.language || window._cqcLang) : window._cqcLang);
     document.getElementById('cqcCond').value = owned ? (owned.condition || 'NM') : 'NM';
     document.getElementById('cqcQty').value = owned ? Math.max(1, Number(owned.quantity || 1)) : 1;
-    var estVal = owned && Number(owned.estimated_value || 0) > 0 ? Number(owned.estimated_value) : estimateCardPrice(card);
+    var estVal = owned && Number(owned.estimated_value || 0) > 0 ? Number(owned.estimated_value) : 0;
     document.getElementById('cqcValue').value = estVal.toFixed(2);
-    document.getElementById('cqcPriceHint').textContent = 'Valor orientativo inicial. Consultando referencia de mercado...';
+    document.getElementById('cqcPriceHint').textContent = 'Consultando precio en Cardmarket...';
     document.getElementById('cqcRemoveBtn').classList.toggle('hidden', !owned);
     document.getElementById('cqcSaveBtn').textContent = owned ? 'Actualizar carta' : 'Añadir a colección';
     document.getElementById('colQuickCardModal').classList.remove('hidden');
 
-    // Fetch live Cardmarket trend in background for exact value
     try {
       var res = await fetch('https://api.tcgdex.net/v2/en/cards/' + encodeURIComponent(cardId));
       if (res.ok) {
         var full = await res.json();
-        var cm = full?.pricing?.cardmarket || {};
-        var liveP = Number(cm.trend || cm.avg30 || cm.avg || cm.low || 0);
-        if (liveP > 0 && window._cqcCard && String(window._cqcCard.id) === String(cardId)) {
-          if (!owned || Number(owned.estimated_value || 0) === 0) {
-            document.getElementById('cqcValue').value = liveP.toFixed(2);
+        var liveP = getCardmarketPriceFromCard(full);
+        if (window._cqcCard && String(window._cqcCard.id) === String(cardId)) {
+          if (liveP > 0) {
+            if (!owned || Number(owned.estimated_value || 0) === 0) {
+              document.getElementById('cqcValue').value = liveP.toFixed(2);
+            }
+            document.getElementById('cqcPriceHint').textContent = 'Cardmarket ref.: ' + liveP.toFixed(2) + ' €';
+          } else {
+            document.getElementById('cqcPriceHint').textContent = 'Sin precio en Cardmarket para esta carta (puedes ponerlo a mano).';
           }
-          document.getElementById('cqcPriceHint').textContent = 'Ref. Cardmarket (trend): ' + liveP.toFixed(2) + ' €';
         }
       }
     } catch (_) {}
@@ -12822,26 +12868,27 @@ ${url}`);
 
     window._collectionCache = cache;
     saveLocalColCache();
+    refreshCollectionViewsNow();
 
     if (hasUser) {
-      await sb.from('collection_items').upsert({
-        user_id: currentUser.id,
-        card_id: item.card_id,
-        set_id: item.set_id,
-        title: item.title,
-        set_name: item.set_name,
-        category: 'raw',
-        language: lang,
-        condition: cond,
-        quantity: qty,
-        estimated_value: val,
-        image_url: img
-      }, { onConflict: 'user_id,card_id' }).catch(function() {});
+      try {
+        await sb.from('collection_items').upsert({
+          user_id: currentUser.id,
+          card_id: item.card_id,
+          set_id: item.set_id,
+          title: item.title,
+          set_name: item.set_name,
+          category: 'raw',
+          language: lang,
+          condition: cond,
+          quantity: qty,
+          estimated_value: val,
+          image_url: img
+        }, { onConflict: 'user_id,card_id' });
+      } catch (_) {}
     }
 
     window.closeColQuickCardModal();
-    window.renderCollectionSetCards();
-    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
     if (typeof toast === 'function') toast(item.title + ' guardada (' + lang + ' · ' + val.toFixed(2) + ' €)');
   };
 
@@ -12851,27 +12898,46 @@ ${url}`);
     var cid = String(card.id);
     window._collectionCache = (window._collectionCache || []).filter(function(it) { return String(it.card_id || '') !== cid; });
     saveLocalColCache();
+    refreshCollectionViewsNow();
     if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
-      await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', cid).catch(function() {});
+      try { await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', cid); } catch (_) {}
     }
     window.closeColQuickCardModal();
-    window.renderCollectionSetCards();
-    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
-    if (typeof toast === 'function') toast('Carta quitada de tu colección');
+    if (typeof toast === 'function') toast('Carta eliminada de tu colección');
   };
+
+  async function enrichBulkPricesFromCardmarket(setId, cards) {
+    var sample = cards.slice(0, 24);
+    var prices = new Map();
+    for (var i = 0; i < sample.length; i += 6) {
+      var chunk = sample.slice(i, i + 6);
+      await Promise.all(chunk.map(async function(c) {
+        try {
+          var r = await fetch('https://api.tcgdex.net/v2/en/cards/' + encodeURIComponent(c.id));
+          if (r.ok) {
+            var full = await r.json();
+            var p = getCardmarketPriceFromCard(full);
+            if (p > 0) prices.set(String(c.id), p);
+          }
+        } catch (_) {}
+      }));
+    }
+    return prices;
+  }
 
   window.addBulkCardsToCollection = async function(setObj, cards) {
     if (!setObj || !Array.isArray(cards) || !cards.length) return;
     var owned = getOwnedCardMap();
     var cache = window._collectionCache || [];
     var hasUser = typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined';
+    var cmPrices = await enrichBulkPricesFromCardmarket(setObj.id, cards);
     var toInsertDb = [];
     var addedVal = 0;
 
     cards.forEach(function(card) {
       var cid = String(card.id);
       if (owned.has(cid)) return;
-      var estP = estimateCardPrice(card);
+      var estP = cmPrices.get(cid) || 0;
       addedVal += estP;
       var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
       var item = {
@@ -12907,20 +12973,18 @@ ${url}`);
 
     window._collectionCache = cache;
     saveLocalColCache();
+    refreshCollectionViewsNow();
 
     if (hasUser && toInsertDb.length) {
       for (var i = 0; i < toInsertDb.length; i += 100) {
         var chunk = toInsertDb.slice(i, i + 100);
-        await sb.from('collection_items').upsert(chunk, { onConflict: 'user_id,card_id', ignoreDuplicates: true }).catch(function() {});
+        try { await sb.from('collection_items').upsert(chunk, { onConflict: 'user_id,card_id', ignoreDuplicates: true }); } catch (_) {}
       }
     }
 
     if (typeof toast === 'function') {
-      toast('Añadidas ' + toInsertDb.length + ' cartas de ' + (setObj.name || setObj.id) + ' (valor est. ~' + addedVal.toFixed(2) + ' €).');
+      toast('Añadidas ' + toInsertDb.length + ' cartas de ' + (setObj.name || setObj.id) + (addedVal > 0 ? ' (Cardmarket ref. ~' + addedVal.toFixed(2) + ' €)' : ''));
     }
-    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
-    window.renderCollectionSetsGrid();
-    if (window._colActiveSet && window._colActiveSet.id === setObj.id) window.renderCollectionSetCards();
   };
 
   window.quickAddEntireSetById = async function(setId, btn) {
@@ -12951,12 +13015,11 @@ ${url}`);
       return String(it.set_id || '').toLowerCase() !== sid.toLowerCase();
     });
     saveLocalColCache();
+    refreshCollectionViewsNow();
     if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
-      await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('set_id', sid).catch(function() {});
+      try { await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('set_id', sid); } catch (_) {}
     }
     if (typeof toast === 'function') toast('Se quitaron las cartas de ' + window._colActiveSet.name);
-    window.renderCollectionSetCards();
-    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
   };
 })();
 </script>
