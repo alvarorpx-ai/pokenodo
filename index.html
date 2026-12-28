@@ -341,7 +341,7 @@
       <div class="poke-pokeball-banner rounded-3xl p-6 sm:p-8 text-white shadow-lg border-2 border-slate-900 flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-2 max-w-2xl">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.54</span>
+            <span id="homeVersionBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold border border-slate-900 shadow-sm">Nodo TCG · v4.55</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-[11px] font-semibold border border-white/15">Comunidad España</span>
           </div>
           <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">Plataforma de coleccionismo y compraventa Pokémon TCG en España. Registra tus singles, slabs y sellado en privado o público, compra y vende en el mercadillo local por provincia y encuentra tiendas verificadas y máquinas vending.</p>
@@ -482,9 +482,9 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" id="colViewItemsBtn" onclick="window.setCollectionViewMode('items')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold shadow-sm">Mis artículos</button>
-          <button type="button" id="colViewSetsBtn" onclick="window.setCollectionViewMode('sets')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Expansiones (EUR)</button>
+          <button type="button" id="colViewSetsBtn" onclick="window.setCollectionViewMode('sets')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Añadir por colección</button>
         </div>
-        <span class="text-[11px] text-slate-500">Añade una expansión completa en 1 clic y desmarca las que te falten</span>
+        <span class="text-[11px] text-slate-500">Añade una colección completa en 1 clic, elige idioma/estado o desmarca las que te falten</span>
       </div>
 
       <!-- Vista: Explorador de Expansiones EUR -->
@@ -500,7 +500,7 @@
       <div id="colSetDetailPanel" class="hidden space-y-4">
         <div class="poke-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="window.closeCollectionSetDetail()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold shrink-0">← Expansiones</button>
+            <button type="button" onclick="window.closeCollectionSetDetail()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold shrink-0">← Colecciones</button>
             <div class="min-w-0">
               <h3 id="colSetDetailTitle" class="text-lg font-extrabold text-slate-900 truncate">Expansión</h3>
               <p id="colSetDetailMeta" class="text-xs text-slate-500">0 / 0 cartas en tu colección</p>
@@ -2204,7 +2204,7 @@
     }
 
     const POKENODO_CONFIG = Object.freeze({
-      version: '4.54',
+      version: '4.55',
       listingExpiryDays: 60,
       renewThresholdDays: 30,
       maxPhotosPerListing: 8,
@@ -12387,15 +12387,81 @@ ${url}`);
 
 
 <!-- NODOTCG_V454_COLLECTION_SETS_START -->
+<!-- Quick Add Card Modal (Colección) -->
+<div id="colQuickCardModal" class="hidden fixed inset-0 z-[80] bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) window.closeColQuickCardModal()">
+  <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="cqcImg" src="" alt="" class="w-14 h-20 object-cover rounded-lg bg-slate-100 border border-slate-200 shrink-0" />
+        <div class="min-w-0">
+          <h4 id="cqcTitle" class="font-extrabold text-slate-900 text-sm truncate">Carta</h4>
+          <p id="cqcMeta" class="text-[11px] text-slate-500 truncate">#000</p>
+        </div>
+      </div>
+      <button type="button" onclick="window.closeColQuickCardModal()" class="text-slate-500 hover:text-slate-900 px-1.5 py-0.5 rounded">✕</button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-slate-700 mb-1.5">Idioma</label>
+        <div id="cqcLangBtns" class="flex flex-wrap gap-1.5">
+          <button type="button" data-lang="ES" onclick="window.setCqcLang('ES')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">ES</button>
+          <button type="button" data-lang="EN" onclick="window.setCqcLang('EN')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">EN</button>
+          <button type="button" data-lang="FR" onclick="window.setCqcLang('FR')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">FR</button>
+          <button type="button" data-lang="DE" onclick="window.setCqcLang('DE')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">DE</button>
+          <button type="button" data-lang="IT" onclick="window.setCqcLang('IT')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">IT</button>
+          <button type="button" data-lang="JP" onclick="window.setCqcLang('JP')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">JP</button>
+          <button type="button" data-lang="ZH" onclick="window.setCqcLang('ZH')" class="cqc-lang px-2.5 py-1.5 rounded-lg border font-bold">ZH</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Estado / Acabado</label>
+          <select id="cqcCond" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold">
+            <option value="NM">NM (Normal)</option>
+            <option value="Reverse">Reverse Holo</option>
+            <option value="Holo">Holo</option>
+            <option value="EX">EX</option>
+            <option value="GD">GD</option>
+            <option value="PL">PL</option>
+            <option value="PO">PO</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Copias</label>
+          <input id="cqcQty" type="number" min="1" value="1" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Valor estimado (€/ud.)</label>
+        <input id="cqcValue" type="number" step="0.01" min="0" value="0.15" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 font-semibold" />
+        <p id="cqcPriceHint" class="text-[10px] text-slate-400 mt-1">Puedes ajustarlo o dejar el valor orientativo.</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pt-1">
+      <button type="button" id="cqcRemoveBtn" onclick="window.removeCqcCard()" class="hidden px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-xs">Quitar</button>
+      <button type="button" onclick="window.closeColQuickCardModal()" class="px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold">Cancelar</button>
+      <button type="button" id="cqcSaveBtn" onclick="window.saveCqcCard()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">Guardar en colección</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
-  if (window.__NODOTCG_V454_COL_SETS__) return;
-  window.__NODOTCG_V454_COL_SETS__ = true;
+  if (window.__NODOTCG_V455_COL_SETS__) return;
+  window.__NODOTCG_V455_COL_SETS__ = true;
 
   window._colViewMode = 'items';
   window._colEurSetsCache = [];
   window._colActiveSet = null;
   window._colActiveSetCards = [];
+  window._cqcCard = null;
+  window._cqcLang = (function() {
+    try { return localStorage.getItem('nodotcg_last_col_lang') || 'ES'; } catch (_) { return 'ES'; }
+  })();
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, function(m) {
@@ -12418,12 +12484,41 @@ ${url}`);
     } catch (_) {}
   }
 
-  function getOwnedCardIdSet() {
-    var s = new Set();
+  function getOwnedCardMap() {
+    var m = new Map();
     (window._collectionCache || []).forEach(function(it) {
-      if (it.card_id) s.add(String(it.card_id));
+      if (it.card_id) m.set(String(it.card_id), it);
     });
-    return s;
+    return m;
+  }
+
+  function estimateCardPrice(card) {
+    var cm = card && card.pricing && card.pricing.cardmarket;
+    if (cm) {
+      var p = Number(cm.trend || cm.avg30 || cm.avg || cm.low || 0);
+      if (p > 0) return Number(p.toFixed(2));
+    }
+    var r = String((card && card.rarity) || '').toLowerCase();
+    if (r.includes('hyper') || r.includes('special illustration') || r.includes('secret')) return 12.0;
+    if (r.includes('illustration') || r.includes('ultra') || r.includes('full art')) return 4.5;
+    if (r.includes('double rare') || r.includes('ex') || r.includes('v ')) return 2.0;
+    if (r.includes('holo') || r.includes('rare')) return 0.5;
+    return 0.15;
+  }
+
+  async function fetchSetDataWithFallback(setId) {
+    var langs = ['en', 'es'];
+    for (var i = 0; i < langs.length; i++) {
+      try {
+        var res = await fetch('https://api.tcgdex.net/v2/' + langs[i] + '/sets/' + encodeURIComponent(setId));
+        if (!res.ok) continue;
+        var data = await res.json();
+        if (data && Array.isArray(data.cards) && data.cards.length) {
+          return data;
+        }
+      } catch (_) {}
+    }
+    return null;
   }
 
   window.setCollectionViewMode = function(mode) {
@@ -12458,7 +12553,7 @@ ${url}`);
 
   window.loadCollectionEurSets = async function(force) {
     var grid = document.getElementById('colSetsGrid');
-    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando expansiones EUR desde TCGdex...</p>';
+    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando colecciones EUR desde TCGdex...</p>';
     if (!force && window._colEurSetsCache && window._colEurSetsCache.length) {
       window.renderCollectionSetsGrid();
       return;
@@ -12473,7 +12568,7 @@ ${url}`);
       window._colEurSetsCache = sets;
       window.renderCollectionSetsGrid();
     } catch (err) {
-      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudo cargar el catálogo de expansiones EUR.</p>';
+      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudo cargar el catálogo de colecciones.</p>';
     }
   };
 
@@ -12489,21 +12584,26 @@ ${url}`);
     });
 
     if (!sets.length) {
-      grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">No se encontraron expansiones con ese filtro.</p>';
+      grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">No se encontraron colecciones con ese filtro.</p>';
       return;
     }
 
     var allCol = window._collectionCache || [];
     var countBySet = new Map();
+    var valBySet = new Map();
     allCol.forEach(function(it) {
       var sid = String(it.set_id || '').toLowerCase();
-      if (sid) countBySet.set(sid, (countBySet.get(sid) || 0) + 1);
+      if (!sid) return;
+      var qty = Math.max(1, Number(it.quantity || 1));
+      countBySet.set(sid, (countBySet.get(sid) || 0) + 1);
+      valBySet.set(sid, (valBySet.get(sid) || 0) + Number(it.estimated_value || 0) * qty);
     });
 
     grid.innerHTML = sets.slice(0, 90).map(function(s) {
       var sid = String(s.id || '');
       var total = Number(s.cardCount?.total || s.cardCount?.official || 0);
       var owned = countBySet.get(sid.toLowerCase()) || 0;
+      var setVal = valBySet.get(sid.toLowerCase()) || 0;
       var pct = total > 0 ? Math.min(100, Math.round((owned / total) * 100)) : 0;
       var name = (typeof getReadableSetName === 'function') ? getReadableSetName(s) : (s.name || sid.toUpperCase());
       var logo = s.logo ? (s.logo + '.png') : '';
@@ -12519,7 +12619,7 @@ ${url}`);
             '</div>' +
             '<div class="space-y-1">' +
               '<div class="flex items-center justify-between text-[11px] font-semibold">' +
-                '<span class="text-indigo-700">' + owned + ' / ' + (total || '?') + ' cartas</span>' +
+                '<span class="text-indigo-700">' + owned + ' / ' + (total || '?') + ' cartas' + (setVal > 0 ? ' · ~' + setVal.toFixed(2) + ' €' : '') + '</span>' +
                 '<span class="text-slate-500">' + pct + '%</span>' +
               '</div>' +
               '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">' +
@@ -12543,18 +12643,20 @@ ${url}`);
     var titleEl = document.getElementById('colSetDetailTitle');
     if (setsPanel) setsPanel.classList.add('hidden');
     if (detailPanel) detailPanel.classList.remove('hidden');
-    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando cartas de la expansión...</p>';
+    if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-slate-500 p-4">Cargando cartas de la colección...</p>';
 
-    try {
-      var res = await fetch('https://api.tcgdex.net/v2/en/sets/' + encodeURIComponent(setId));
-      var data = await res.json();
-      window._colActiveSet = { id: setId, name: data?.name || setId.toUpperCase(), total: (data?.cards || []).length };
-      window._colActiveSetCards = Array.isArray(data?.cards) ? data.cards : [];
-      if (titleEl) titleEl.textContent = window._colActiveSet.name + ' [' + setId.toUpperCase() + ']';
-      window.renderCollectionSetCards();
-    } catch (err) {
-      if (grid) grid.innerHTML = '<p class="col-span-full text-sm text-red-600 p-4">No se pudieron cargar las cartas de esta expansión.</p>';
+    var data = await fetchSetDataWithFallback(setId);
+    if (!data || !data.cards || !data.cards.length) {
+      window._colActiveSet = { id: setId, name: setId.toUpperCase(), total: 0 };
+      window._colActiveSetCards = [];
+      if (titleEl) titleEl.textContent = setId.toUpperCase();
+      if (grid) grid.innerHTML = '<div class="col-span-full rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">TCGdex todavía no tiene cartas cargadas para <strong>' + esc(setId.toUpperCase()) + '</strong>. Prueba otra colección o añádelas manualmente.</div>';
+      return;
     }
+    window._colActiveSet = { id: setId, name: data.name || setId.toUpperCase(), total: data.cards.length };
+    window._colActiveSetCards = data.cards;
+    if (titleEl) titleEl.textContent = window._colActiveSet.name + ' [' + setId.toUpperCase() + ']';
+    window.renderCollectionSetCards();
   };
 
   window.closeCollectionSetDetail = function() {
@@ -12572,18 +12674,26 @@ ${url}`);
     if (!grid || !window._colActiveSet) return;
 
     var cards = window._colActiveSetCards || [];
-    var ownedSet = getOwnedCardIdSet();
-    var ownedCount = cards.filter(function(c) { return ownedSet.has(String(c.id)); }).length;
+    var ownedMap = getOwnedCardMap();
+    var ownedCount = 0;
+    var estTotal = 0;
+    cards.forEach(function(c) {
+      var it = ownedMap.get(String(c.id));
+      if (it) {
+        ownedCount += 1;
+        estTotal += Number(it.estimated_value || 0) * Math.max(1, Number(it.quantity || 1));
+      }
+    });
     var pct = cards.length ? Math.round((ownedCount / cards.length) * 100) : 0;
 
-    if (metaEl) metaEl.textContent = ownedCount + ' / ' + cards.length + ' cartas en tu colección (' + pct + '%)';
+    if (metaEl) metaEl.textContent = ownedCount + ' / ' + cards.length + ' cartas en tu colección (' + pct + '%) · Valor est.: ' + estTotal.toFixed(2) + ' €';
     if (barEl) barEl.style.width = pct + '%';
 
     var q = (document.getElementById('colSetCardsSearch')?.value || '').trim().toLowerCase();
     var flt = document.getElementById('colSetCardsFilter')?.value || 'all';
 
     var list = cards.filter(function(c) {
-      var isOwned = ownedSet.has(String(c.id));
+      var isOwned = ownedMap.has(String(c.id));
       if (flt === 'missing' && isOwned) return false;
       if (flt === 'owned' && !isOwned) return false;
       if (q) {
@@ -12601,95 +12711,168 @@ ${url}`);
 
     grid.innerHTML = list.map(function(c) {
       var cid = String(c.id);
-      var isOwned = ownedSet.has(cid);
+      var ownedItem = ownedMap.get(cid);
+      var isOwned = Boolean(ownedItem);
       var img = c.image ? (String(c.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/low.webp') : '';
       return (
-        '<button type="button" onclick="window.toggleCollectionSetCard(\'' + escAttr(cid) + '\')" class="group text-left rounded-xl border-2 p-2 flex flex-col gap-1.5 transition ' +
-          (isOwned ? 'border-emerald-500 bg-emerald-50/40 shadow-sm' : 'border-slate-200 bg-white opacity-75 hover:opacity-100 hover:border-indigo-400') + '">' +
+        '<button type="button" onclick="window.openColQuickCardModal(\'' + escAttr(cid) + '\')" class="group text-left rounded-xl border-2 p-2 flex flex-col gap-1.5 transition ' +
+          (isOwned ? 'border-emerald-500 bg-emerald-50/40 shadow-sm' : 'border-slate-200 bg-white opacity-80 hover:opacity-100 hover:border-indigo-400') + '">' +
           '<div class="relative aspect-[2.5/3.5] rounded-lg overflow-hidden bg-slate-100">' +
-            (img ? '<img src="' + escAttr(img) + '" loading="lazy" alt="' + escAttr(c.name) + '" class="w-full h-full object-cover ' + (isOwned ? '' : 'grayscale-[45%]') + '" />' : '') +
+            (img ? '<img src="' + escAttr(img) + '" loading="lazy" alt="' + escAttr(c.name) + '" class="w-full h-full object-cover ' + (isOwned ? '' : 'grayscale-[35%]') + '" />' : '') +
             '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold shadow ' +
-              (isOwned ? 'bg-emerald-600 text-white' : 'bg-white/90 text-slate-700 border border-slate-300') + '">' +
-              (isOwned ? '✓ Tengo' : '+ Añadir') +
+              (isOwned ? 'bg-emerald-600 text-white' : 'bg-white/95 text-slate-700 border border-slate-300') + '">' +
+              (isOwned ? ('✓ ' + esc(ownedItem.language || 'ES') + (Number(ownedItem.quantity || 1) > 1 ? ' x' + ownedItem.quantity : '')) : '+ Añadir') +
             '</span>' +
           '</div>' +
-          '<div class="min-w-0">' +
-            '<p class="text-[11px] font-bold text-slate-900 truncate">' + esc(c.name) + '</p>' +
-            '<p class="text-[10px] text-slate-500">#' + esc(c.localId || '') + '</p>' +
+          '<div class="min-w-0 flex items-center justify-between gap-1">' +
+            '<div class="min-w-0">' +
+              '<p class="text-[11px] font-bold text-slate-900 truncate">' + esc(c.name) + '</p>' +
+              '<p class="text-[10px] text-slate-500">#' + esc(c.localId || '') + '</p>' +
+            '</div>' +
+            (isOwned && Number(ownedItem.estimated_value || 0) > 0 ? '<span class="text-[10px] font-bold text-emerald-700 shrink-0">' + Number(ownedItem.estimated_value).toFixed(2) + '€</span>' : '') +
           '</div>' +
         '</button>'
       );
     }).join('');
   };
 
-  window.toggleCollectionSetCard = async function(cardId) {
+  window.setCqcLang = function(lang) {
+    window._cqcLang = lang || 'ES';
+    try { localStorage.setItem('nodotcg_last_col_lang', window._cqcLang); } catch (_) {}
+    document.querySelectorAll('.cqc-lang').forEach(function(b) {
+      var active = b.dataset.lang === window._cqcLang;
+      b.className = active
+        ? 'cqc-lang px-2.5 py-1.5 rounded-lg border-2 border-indigo-600 bg-indigo-600 text-white font-bold'
+        : 'cqc-lang px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-bold';
+    });
+  };
+
+  window.openColQuickCardModal = async function(cardId) {
     if (!window._colActiveSet) return;
     var card = (window._colActiveSetCards || []).find(function(c) { return String(c.id) === String(cardId); });
     if (!card) return;
+    window._cqcCard = card;
 
-    var cache = window._collectionCache || [];
-    var idx = cache.findIndex(function(it) { return String(it.card_id || '') === String(cardId); });
+    var owned = getOwnedCardMap().get(String(cardId));
+    var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/low.webp') : '';
+    document.getElementById('cqcImg').src = img || '';
+    document.getElementById('cqcTitle').textContent = card.name || 'Carta';
+    document.getElementById('cqcMeta').textContent = (window._colActiveSet.name || '') + ' · #' + (card.localId || '');
+    window.setCqcLang(owned ? (owned.language || window._cqcLang) : window._cqcLang);
+    document.getElementById('cqcCond').value = owned ? (owned.condition || 'NM') : 'NM';
+    document.getElementById('cqcQty').value = owned ? Math.max(1, Number(owned.quantity || 1)) : 1;
+    var estVal = owned && Number(owned.estimated_value || 0) > 0 ? Number(owned.estimated_value) : estimateCardPrice(card);
+    document.getElementById('cqcValue').value = estVal.toFixed(2);
+    document.getElementById('cqcPriceHint').textContent = 'Valor orientativo inicial. Consultando referencia de mercado...';
+    document.getElementById('cqcRemoveBtn').classList.toggle('hidden', !owned);
+    document.getElementById('cqcSaveBtn').textContent = owned ? 'Actualizar carta' : 'Añadir a colección';
+    document.getElementById('colQuickCardModal').classList.remove('hidden');
+
+    // Fetch live Cardmarket trend in background for exact value
+    try {
+      var res = await fetch('https://api.tcgdex.net/v2/en/cards/' + encodeURIComponent(cardId));
+      if (res.ok) {
+        var full = await res.json();
+        var cm = full?.pricing?.cardmarket || {};
+        var liveP = Number(cm.trend || cm.avg30 || cm.avg || cm.low || 0);
+        if (liveP > 0 && window._cqcCard && String(window._cqcCard.id) === String(cardId)) {
+          if (!owned || Number(owned.estimated_value || 0) === 0) {
+            document.getElementById('cqcValue').value = liveP.toFixed(2);
+          }
+          document.getElementById('cqcPriceHint').textContent = 'Ref. Cardmarket (trend): ' + liveP.toFixed(2) + ' €';
+        }
+      }
+    } catch (_) {}
+  };
+
+  window.closeColQuickCardModal = function() {
+    document.getElementById('colQuickCardModal')?.classList.add('hidden');
+    window._cqcCard = null;
+  };
+
+  window.saveCqcCard = async function() {
+    var card = window._cqcCard;
+    if (!card || !window._colActiveSet) return;
+    var cid = String(card.id);
+    var lang = window._cqcLang || 'ES';
+    var cond = document.getElementById('cqcCond').value || 'NM';
+    var qty = Math.max(1, Number(document.getElementById('cqcQty').value || 1));
+    var val = Math.max(0, Number(document.getElementById('cqcValue').value || 0));
+    var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
     var hasUser = typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined';
 
-    if (idx >= 0) {
-      cache.splice(idx, 1);
-      window._collectionCache = cache;
-      saveLocalColCache();
-      if (hasUser) {
-        await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', String(cardId)).catch(function() {});
-      }
-      if (typeof toast === 'function') toast('Carta quitada de tu colección');
-    } else {
-      var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
-      var newItem = {
-        id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        user_id: hasUser ? currentUser.id : 'guest',
-        card_id: String(card.id),
-        set_id: String(window._colActiveSet.id),
-        title: card.name + (card.localId ? ' #' + card.localId : ''),
-        set_name: window._colActiveSet.name,
+    var cache = window._collectionCache || [];
+    var idx = cache.findIndex(function(it) { return String(it.card_id || '') === cid; });
+    var item = {
+      id: idx >= 0 ? cache[idx].id : ('col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+      user_id: hasUser ? currentUser.id : 'guest',
+      card_id: cid,
+      set_id: String(window._colActiveSet.id),
+      title: card.name + (card.localId ? ' #' + card.localId : ''),
+      set_name: window._colActiveSet.name,
+      category: 'raw',
+      language: lang,
+      condition: cond,
+      quantity: qty,
+      estimated_value: val,
+      image_url: img
+    };
+    if (idx >= 0) cache[idx] = item;
+    else cache.unshift(item);
+
+    window._collectionCache = cache;
+    saveLocalColCache();
+
+    if (hasUser) {
+      await sb.from('collection_items').upsert({
+        user_id: currentUser.id,
+        card_id: item.card_id,
+        set_id: item.set_id,
+        title: item.title,
+        set_name: item.set_name,
         category: 'raw',
-        language: 'ES',
-        condition: 'NM',
-        quantity: 1,
-        estimated_value: 0,
+        language: lang,
+        condition: cond,
+        quantity: qty,
+        estimated_value: val,
         image_url: img
-      };
-      cache.unshift(newItem);
-      window._collectionCache = cache;
-      saveLocalColCache();
-      if (hasUser) {
-        await sb.from('collection_items').upsert({
-          user_id: currentUser.id,
-          card_id: newItem.card_id,
-          set_id: newItem.set_id,
-          title: newItem.title,
-          set_name: newItem.set_name,
-          category: 'raw',
-          language: 'ES',
-          condition: 'NM',
-          quantity: 1,
-          estimated_value: 0,
-          image_url: img
-        }, { onConflict: 'user_id,card_id' }).catch(function() {});
-      }
-      if (typeof toast === 'function') toast('Carta añadida a tu colección');
+      }, { onConflict: 'user_id,card_id' }).catch(function() {});
     }
 
+    window.closeColQuickCardModal();
     window.renderCollectionSetCards();
     if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+    if (typeof toast === 'function') toast(item.title + ' guardada (' + lang + ' · ' + val.toFixed(2) + ' €)');
+  };
+
+  window.removeCqcCard = async function() {
+    var card = window._cqcCard;
+    if (!card) return;
+    var cid = String(card.id);
+    window._collectionCache = (window._collectionCache || []).filter(function(it) { return String(it.card_id || '') !== cid; });
+    saveLocalColCache();
+    if (typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined') {
+      await sb.from('collection_items').delete().eq('user_id', currentUser.id).eq('card_id', cid).catch(function() {});
+    }
+    window.closeColQuickCardModal();
+    window.renderCollectionSetCards();
+    if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
+    if (typeof toast === 'function') toast('Carta quitada de tu colección');
   };
 
   window.addBulkCardsToCollection = async function(setObj, cards) {
     if (!setObj || !Array.isArray(cards) || !cards.length) return;
-    var owned = getOwnedCardIdSet();
+    var owned = getOwnedCardMap();
     var cache = window._collectionCache || [];
     var hasUser = typeof currentUser !== 'undefined' && currentUser && typeof sb !== 'undefined';
     var toInsertDb = [];
+    var addedVal = 0;
 
     cards.forEach(function(card) {
       var cid = String(card.id);
       if (owned.has(cid)) return;
+      var estP = estimateCardPrice(card);
+      addedVal += estP;
       var img = card.image ? (String(card.image).replace(/\/(high|low)\.(webp|png|jpg)$/i, '') + '/high.webp') : null;
       var item = {
         id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -12699,14 +12882,14 @@ ${url}`);
         title: card.name + (card.localId ? ' #' + card.localId : ''),
         set_name: setObj.name || setObj.id.toUpperCase(),
         category: 'raw',
-        language: 'ES',
+        language: window._cqcLang || 'ES',
         condition: 'NM',
         quantity: 1,
-        estimated_value: 0,
+        estimated_value: estP,
         image_url: img
       };
       cache.unshift(item);
-      owned.add(cid);
+      owned.set(cid, item);
       toInsertDb.push({
         user_id: hasUser ? currentUser.id : null,
         card_id: item.card_id,
@@ -12714,10 +12897,10 @@ ${url}`);
         title: item.title,
         set_name: item.set_name,
         category: 'raw',
-        language: 'ES',
+        language: item.language,
         condition: 'NM',
         quantity: 1,
-        estimated_value: 0,
+        estimated_value: estP,
         image_url: img
       });
     });
@@ -12733,7 +12916,7 @@ ${url}`);
     }
 
     if (typeof toast === 'function') {
-      toast('Se añadieron ' + toInsertDb.length + ' cartas de ' + (setObj.name || setObj.id) + '. Ya puedes desmarcar las que te falten.');
+      toast('Añadidas ' + toInsertDb.length + ' cartas de ' + (setObj.name || setObj.id) + ' (valor est. ~' + addedVal.toFixed(2) + ' €).');
     }
     if (typeof window.renderCollectionSection === 'function') window.renderCollectionSection();
     window.renderCollectionSetsGrid();
@@ -12743,9 +12926,12 @@ ${url}`);
   window.quickAddEntireSetById = async function(setId, btn) {
     if (btn) { btn.disabled = true; btn.textContent = '...'; }
     try {
-      var res = await fetch('https://api.tcgdex.net/v2/en/sets/' + encodeURIComponent(setId));
-      var data = await res.json();
-      await window.addBulkCardsToCollection({ id: setId, name: data?.name || setId.toUpperCase() }, data?.cards || []);
+      var data = await fetchSetDataWithFallback(setId);
+      if (!data || !data.cards || !data.cards.length) {
+        if (typeof toast === 'function') toast('TCGdex aún no tiene cartas publicadas para ' + setId.toUpperCase());
+        return;
+      }
+      await window.addBulkCardsToCollection({ id: setId, name: data.name || setId.toUpperCase() }, data.cards);
     } catch (_) {
       if (typeof toast === 'function') toast('Error al descargar las cartas de ' + setId);
     } finally {
